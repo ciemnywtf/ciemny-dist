@@ -1,0 +1,843 @@
+local StrToNumber = tonumber;
+local Byte = string.byte;
+local Char = string.char;
+local Sub = string.sub;
+local Subg = string.gsub;
+local Rep = string.rep;
+local Concat = table.concat;
+local Insert = table.insert;
+local LDExp = math.ldexp;
+local GetFEnv = getfenv or function()
+	return _ENV;
+end;
+local Setmetatable = setmetatable;
+local PCall = pcall;
+local Select = select;
+local Unpack = unpack or table.unpack;
+local ToNumber = tonumber;
+local function VMCall(ByteString, vmenv, ...)
+	local DIP = 1;
+	local repeatNext;
+	ByteString = Subg(Sub(ByteString, 5), "..", function(byte)
+		if (Byte(byte, 2) == 81) then
+			repeatNext = StrToNumber(Sub(byte, 1, 1));
+			return "";
+		else
+			local a = Char(StrToNumber(byte, 16));
+			if repeatNext then
+				local b = Rep(a, repeatNext);
+				repeatNext = nil;
+				return b;
+			else
+				return a;
+			end
+		end
+	end);
+	local function gBit(Bit, Start, End)
+		if End then
+			local Res = (Bit / (2 ^ (Start - 1))) % (2 ^ (((End - 1) - (Start - 1)) + 1));
+			return Res - (Res % 1);
+		else
+			local Plc = 2 ^ (Start - 1);
+			return (((Bit % (Plc + Plc)) >= Plc) and 1) or 0;
+		end
+	end
+	local function gBits8()
+		local a = Byte(ByteString, DIP, DIP);
+		DIP = DIP + 1;
+		return a;
+	end
+	local function gBits16()
+		local a, b = Byte(ByteString, DIP, DIP + 2);
+		DIP = DIP + 2;
+		return (b * 256) + a;
+	end
+	local function gBits32()
+		local a, b, c, d = Byte(ByteString, DIP, DIP + 3);
+		DIP = DIP + 4;
+		return (d * 16777216) + (c * 65536) + (b * 256) + a;
+	end
+	local function gFloat()
+		local Left = gBits32();
+		local Right = gBits32();
+		local IsNormal = 1;
+		local Mantissa = (gBit(Right, 1, 20) * (2 ^ 32)) + Left;
+		local Exponent = gBit(Right, 21, 31);
+		local Sign = ((gBit(Right, 32) == 1) and -1) or 1;
+		if (Exponent == 0) then
+			if (Mantissa == 0) then
+				return Sign * 0;
+			else
+				Exponent = 1;
+				IsNormal = 0;
+			end
+		elseif (Exponent == 2047) then
+			return ((Mantissa == 0) and (Sign * (1 / 0))) or (Sign * NaN);
+		end
+		return LDExp(Sign, Exponent - 1023) * (IsNormal + (Mantissa / (2 ^ 52)));
+	end
+	local function gString(Len)
+		local Str;
+		if not Len then
+			Len = gBits32();
+			if (Len == 0) then
+				return "";
+			end
+		end
+		Str = Sub(ByteString, DIP, (DIP + Len) - 1);
+		DIP = DIP + Len;
+		local FStr = {};
+		for Idx = 1, #Str do
+			FStr[Idx] = Char(Byte(Sub(Str, Idx, Idx)));
+		end
+		return Concat(FStr);
+	end
+	local gInt = gBits32;
+	local function _R(...)
+		return {...}, Select("#", ...);
+	end
+	local function Deserialize()
+		local Instrs = {};
+		local Functions = {};
+		local Lines = {};
+		local Chunk = {Instrs,Functions,nil,Lines};
+		local ConstCount = gBits32();
+		local Consts = {};
+		for Idx = 1, ConstCount do
+			local Type = gBits8();
+			local Cons;
+			if (Type == 1) then
+				Cons = gBits8() ~= 0;
+			elseif (Type == 2) then
+				Cons = gFloat();
+			elseif (Type == 3) then
+				Cons = gString();
+			end
+			Consts[Idx] = Cons;
+		end
+		Chunk[3] = gBits8();
+		for Idx = 1, gBits32() do
+			local Descriptor = gBits8();
+			if (gBit(Descriptor, 1, 1) == 0) then
+				local Type = gBit(Descriptor, 2, 3);
+				local Mask = gBit(Descriptor, 4, 6);
+				local Inst = {gBits16(),gBits16(),nil,nil};
+				if (Type == 0) then
+					Inst[3] = gBits16();
+					Inst[4] = gBits16();
+				elseif (Type == 1) then
+					Inst[3] = gBits32();
+				elseif (Type == 2) then
+					Inst[3] = gBits32() - (2 ^ 16);
+				elseif (Type == 3) then
+					Inst[3] = gBits32() - (2 ^ 16);
+					Inst[4] = gBits16();
+				end
+				if (gBit(Mask, 1, 1) == 1) then
+					Inst[2] = Consts[Inst[2]];
+				end
+				if (gBit(Mask, 2, 2) == 1) then
+					Inst[3] = Consts[Inst[3]];
+				end
+				if (gBit(Mask, 3, 3) == 1) then
+					Inst[4] = Consts[Inst[4]];
+				end
+				Instrs[Idx] = Inst;
+			end
+		end
+		for Idx = 1, gBits32() do
+			Functions[Idx - 1] = Deserialize();
+		end
+		return Chunk;
+	end
+	local function Wrap(Chunk, Upvalues, Env)
+		local Instr = Chunk[1];
+		local Proto = Chunk[2];
+		local Params = Chunk[3];
+		return function(...)
+			local Instr = Instr;
+			local Proto = Proto;
+			local Params = Params;
+			local _R = _R;
+			local VIP = 1;
+			local Top = -1;
+			local Vararg = {};
+			local Args = {...};
+			local PCount = Select("#", ...) - 1;
+			local Lupvals = {};
+			local Stk = {};
+			for Idx = 0, PCount do
+				if (Idx >= Params) then
+					Vararg[Idx - Params] = Args[Idx + 1];
+				else
+					Stk[Idx] = Args[Idx + 1];
+				end
+			end
+			local Varargsz = (PCount - Params) + 1;
+			local Inst;
+			local Enum;
+			while true do
+				Inst = Instr[VIP];
+				Enum = Inst[1];
+				if (Enum <= 57) then
+					if (Enum <= 28) then
+						if (Enum <= 13) then
+							if (Enum <= 6) then
+								if (Enum <= 2) then
+									if (Enum <= 0) then
+										local A = Inst[2];
+										Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
+									elseif (Enum == 1) then
+										Stk[Inst[2]] = Stk[Inst[3]] * Inst[4];
+									else
+										do
+											return Stk[Inst[2]];
+										end
+									end
+								elseif (Enum <= 4) then
+									if (Enum > 3) then
+										local A = Inst[2];
+										local C = Inst[4];
+										local CB = A + 2;
+										local Result = {Stk[A](Stk[A + 1], Stk[CB])};
+										for Idx = 1, C do
+											Stk[CB + Idx] = Result[Idx];
+										end
+										local R = Result[1];
+										if R then
+											Stk[CB] = R;
+											VIP = Inst[3];
+										else
+											VIP = VIP + 1;
+										end
+									else
+										Stk[Inst[2]] = Stk[Inst[3]] % Inst[4];
+									end
+								elseif (Enum > 5) then
+									local A = Inst[2];
+									local Results = {Stk[A](Unpack(Stk, A + 1, Top))};
+									local Edx = 0;
+									for Idx = A, Inst[4] do
+										Edx = Edx + 1;
+										Stk[Idx] = Results[Edx];
+									end
+								else
+									Stk[Inst[2]] = #Stk[Inst[3]];
+								end
+							elseif (Enum <= 9) then
+								if (Enum <= 7) then
+									local NewProto = Proto[Inst[3]];
+									local NewUvals;
+									local Indexes = {};
+									NewUvals = Setmetatable({}, {__index=function(_, Key)
+										local Val = Indexes[Key];
+										return Val[1][Val[2]];
+									end,__newindex=function(_, Key, Value)
+										local Val = Indexes[Key];
+										Val[1][Val[2]] = Value;
+									end});
+									for Idx = 1, Inst[4] do
+										VIP = VIP + 1;
+										local Mvm = Instr[VIP];
+										if (Mvm[1] == 34) then
+											Indexes[Idx - 1] = {Stk,Mvm[3]};
+										else
+											Indexes[Idx - 1] = {Upvalues,Mvm[3]};
+										end
+										Lupvals[#Lupvals + 1] = Indexes;
+									end
+									Stk[Inst[2]] = Wrap(NewProto, NewUvals, Env);
+								elseif (Enum > 8) then
+									local A = Inst[2];
+									do
+										return Stk[A](Unpack(Stk, A + 1, Inst[3]));
+									end
+								elseif (Stk[Inst[2]] ~= Stk[Inst[4]]) then
+									VIP = VIP + 1;
+								else
+									VIP = Inst[3];
+								end
+							elseif (Enum <= 11) then
+								if (Enum > 10) then
+									local A = Inst[2];
+									local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
+									Top = (Limit + A) - 1;
+									local Edx = 0;
+									for Idx = A, Top do
+										Edx = Edx + 1;
+										Stk[Idx] = Results[Edx];
+									end
+								else
+									Stk[Inst[2]]();
+								end
+							elseif (Enum == 12) then
+								local A = Inst[2];
+								Stk[A] = Stk[A]();
+							else
+								do
+									return;
+								end
+							end
+						elseif (Enum <= 20) then
+							if (Enum <= 16) then
+								if (Enum <= 14) then
+									local A = Inst[2];
+									do
+										return Stk[A], Stk[A + 1];
+									end
+								elseif (Enum == 15) then
+									local A = Inst[2];
+									local B = Stk[Inst[3]];
+									Stk[A + 1] = B;
+									Stk[A] = B[Inst[4]];
+								else
+									Stk[Inst[2]] = Upvalues[Inst[3]];
+								end
+							elseif (Enum <= 18) then
+								if (Enum == 17) then
+									Stk[Inst[2]] = Inst[3];
+								elseif (Inst[2] < Stk[Inst[4]]) then
+									VIP = VIP + 1;
+								else
+									VIP = Inst[3];
+								end
+							elseif (Enum > 19) then
+								if (Stk[Inst[2]] == Inst[4]) then
+									VIP = VIP + 1;
+								else
+									VIP = Inst[3];
+								end
+							else
+								Stk[Inst[2]] = Upvalues[Inst[3]];
+							end
+						elseif (Enum <= 24) then
+							if (Enum <= 22) then
+								if (Enum == 21) then
+									VIP = Inst[3];
+								else
+									Stk[Inst[2]] = Stk[Inst[3]][Stk[Inst[4]]];
+								end
+							elseif (Enum == 23) then
+								local A = Inst[2];
+								do
+									return Unpack(Stk, A, Top);
+								end
+							else
+								Stk[Inst[2]][Inst[3]] = Stk[Inst[4]];
+							end
+						elseif (Enum <= 26) then
+							if (Enum > 25) then
+								Stk[Inst[2]] = {};
+							elseif (Stk[Inst[2]] == Stk[Inst[4]]) then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						elseif (Enum == 27) then
+							Stk[Inst[2]] = Stk[Inst[3]];
+						else
+							do
+								return;
+							end
+						end
+					elseif (Enum <= 42) then
+						if (Enum <= 35) then
+							if (Enum <= 31) then
+								if (Enum <= 29) then
+									Stk[Inst[2]] = Stk[Inst[3]] + Inst[4];
+								elseif (Enum > 30) then
+									local A = Inst[2];
+									do
+										return Stk[A](Unpack(Stk, A + 1, Inst[3]));
+									end
+								else
+									Stk[Inst[2]] = Stk[Inst[3]] / Inst[4];
+								end
+							elseif (Enum <= 33) then
+								if (Enum > 32) then
+									Stk[Inst[2]] = Stk[Inst[3]] / Inst[4];
+								else
+									local A = Inst[2];
+									local Results, Limit = _R(Stk[A]());
+									Top = (Limit + A) - 1;
+									local Edx = 0;
+									for Idx = A, Top do
+										Edx = Edx + 1;
+										Stk[Idx] = Results[Edx];
+									end
+								end
+							elseif (Enum > 34) then
+								Stk[Inst[2]] = Stk[Inst[3]][Stk[Inst[4]]];
+							else
+								Stk[Inst[2]] = Stk[Inst[3]];
+							end
+						elseif (Enum <= 38) then
+							if (Enum <= 36) then
+								local A = Inst[2];
+								Stk[A] = Stk[A](Unpack(Stk, A + 1, Inst[3]));
+							elseif (Enum == 37) then
+								Stk[Inst[2]] = Stk[Inst[3]][Inst[4]];
+							else
+								Stk[Inst[2]][Inst[3]] = Stk[Inst[4]];
+							end
+						elseif (Enum <= 40) then
+							if (Enum > 39) then
+								Stk[Inst[2]] = Inst[3];
+							else
+								Stk[Inst[2]] = Inst[3] + Stk[Inst[4]];
+							end
+						elseif (Enum == 41) then
+							for Idx = Inst[2], Inst[3] do
+								Stk[Idx] = nil;
+							end
+						else
+							local A = Inst[2];
+							local Results, Limit = _R(Stk[A](Stk[A + 1]));
+							Top = (Limit + A) - 1;
+							local Edx = 0;
+							for Idx = A, Top do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+						end
+					elseif (Enum <= 49) then
+						if (Enum <= 45) then
+							if (Enum <= 43) then
+								Stk[Inst[2]] = {};
+							elseif (Enum > 44) then
+								local A = Inst[2];
+								Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
+							else
+								local A = Inst[2];
+								Stk[A](Unpack(Stk, A + 1, Top));
+							end
+						elseif (Enum <= 47) then
+							if (Enum > 46) then
+								if (Inst[2] < Stk[Inst[4]]) then
+									VIP = Inst[3];
+								else
+									VIP = VIP + 1;
+								end
+							else
+								Stk[Inst[2]] = Stk[Inst[3]] + Stk[Inst[4]];
+							end
+						elseif (Enum == 48) then
+							local A = Inst[2];
+							local Results = {Stk[A]()};
+							local Limit = Inst[4];
+							local Edx = 0;
+							for Idx = A, Limit do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+						else
+							Stk[Inst[2]] = #Stk[Inst[3]];
+						end
+					elseif (Enum <= 53) then
+						if (Enum <= 51) then
+							if (Enum > 50) then
+								local A = Inst[2];
+								local Results = {Stk[A]()};
+								local Limit = Inst[4];
+								local Edx = 0;
+								for Idx = A, Limit do
+									Edx = Edx + 1;
+									Stk[Idx] = Results[Edx];
+								end
+							else
+								Stk[Inst[2]] = Stk[Inst[3]] % Inst[4];
+							end
+						elseif (Enum == 52) then
+							if (Stk[Inst[2]] == Inst[4]) then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						else
+							Stk[Inst[2]][Stk[Inst[3]]] = Stk[Inst[4]];
+						end
+					elseif (Enum <= 55) then
+						if (Enum > 54) then
+							if not Stk[Inst[2]] then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						else
+							local A = Inst[2];
+							local Results = {Stk[A](Stk[A + 1])};
+							local Edx = 0;
+							for Idx = A, Inst[4] do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+						end
+					elseif (Enum > 56) then
+						local A = Inst[2];
+						Stk[A](Unpack(Stk, A + 1, Top));
+					else
+						local A = Inst[2];
+						local B = Stk[Inst[3]];
+						Stk[A + 1] = B;
+						Stk[A] = B[Inst[4]];
+					end
+				elseif (Enum <= 86) then
+					if (Enum <= 71) then
+						if (Enum <= 64) then
+							if (Enum <= 60) then
+								if (Enum <= 58) then
+									Stk[Inst[2]] = Stk[Inst[3]][Inst[4]];
+								elseif (Enum == 59) then
+									local A = Inst[2];
+									local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Top)));
+									Top = (Limit + A) - 1;
+									local Edx = 0;
+									for Idx = A, Top do
+										Edx = Edx + 1;
+										Stk[Idx] = Results[Edx];
+									end
+								else
+									local B = Inst[3];
+									local K = Stk[B];
+									for Idx = B + 1, Inst[4] do
+										K = K .. Stk[Idx];
+									end
+									Stk[Inst[2]] = K;
+								end
+							elseif (Enum <= 62) then
+								if (Enum == 61) then
+									local A = Inst[2];
+									Stk[A] = Stk[A](Unpack(Stk, A + 1, Inst[3]));
+								else
+									VIP = Inst[3];
+								end
+							elseif (Enum > 63) then
+								local A = Inst[2];
+								local Index = Stk[A];
+								local Step = Stk[A + 2];
+								if (Step > 0) then
+									if (Index > Stk[A + 1]) then
+										VIP = Inst[3];
+									else
+										Stk[A + 3] = Index;
+									end
+								elseif (Index < Stk[A + 1]) then
+									VIP = Inst[3];
+								else
+									Stk[A + 3] = Index;
+								end
+							else
+								local A = Inst[2];
+								local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
+								Top = (Limit + A) - 1;
+								local Edx = 0;
+								for Idx = A, Top do
+									Edx = Edx + 1;
+									Stk[Idx] = Results[Edx];
+								end
+							end
+						elseif (Enum <= 67) then
+							if (Enum <= 65) then
+								local A = Inst[2];
+								local Step = Stk[A + 2];
+								local Index = Stk[A] + Step;
+								Stk[A] = Index;
+								if (Step > 0) then
+									if (Index <= Stk[A + 1]) then
+										VIP = Inst[3];
+										Stk[A + 3] = Index;
+									end
+								elseif (Index >= Stk[A + 1]) then
+									VIP = Inst[3];
+									Stk[A + 3] = Index;
+								end
+							elseif (Enum == 66) then
+								if (Inst[2] < Stk[Inst[4]]) then
+									VIP = Inst[3];
+								else
+									VIP = VIP + 1;
+								end
+							else
+								Stk[Inst[2]] = Stk[Inst[3]] % Stk[Inst[4]];
+							end
+						elseif (Enum <= 69) then
+							if (Enum == 68) then
+								Stk[Inst[2]] = Stk[Inst[3]] * Inst[4];
+							else
+								local A = Inst[2];
+								Stk[A](Unpack(Stk, A + 1, Inst[3]));
+							end
+						elseif (Enum > 70) then
+							if Stk[Inst[2]] then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						elseif (Stk[Inst[2]] ~= Stk[Inst[4]]) then
+							VIP = VIP + 1;
+						else
+							VIP = Inst[3];
+						end
+					elseif (Enum <= 78) then
+						if (Enum <= 74) then
+							if (Enum <= 72) then
+								local A = Inst[2];
+								local Results, Limit = _R(Stk[A]());
+								Top = (Limit + A) - 1;
+								local Edx = 0;
+								for Idx = A, Top do
+									Edx = Edx + 1;
+									Stk[Idx] = Results[Edx];
+								end
+							elseif (Enum > 73) then
+								local A = Inst[2];
+								do
+									return Stk[A](Unpack(Stk, A + 1, Top));
+								end
+							else
+								Stk[Inst[2]] = Env[Inst[3]];
+							end
+						elseif (Enum <= 76) then
+							if (Enum > 75) then
+								local A = Inst[2];
+								do
+									return Stk[A](Unpack(Stk, A + 1, Top));
+								end
+							else
+								local B = Inst[3];
+								local K = Stk[B];
+								for Idx = B + 1, Inst[4] do
+									K = K .. Stk[Idx];
+								end
+								Stk[Inst[2]] = K;
+							end
+						elseif (Enum == 77) then
+							Stk[Inst[2]][Inst[3]] = Inst[4];
+						else
+							local NewProto = Proto[Inst[3]];
+							local NewUvals;
+							local Indexes = {};
+							NewUvals = Setmetatable({}, {__index=function(_, Key)
+								local Val = Indexes[Key];
+								return Val[1][Val[2]];
+							end,__newindex=function(_, Key, Value)
+								local Val = Indexes[Key];
+								Val[1][Val[2]] = Value;
+							end});
+							for Idx = 1, Inst[4] do
+								VIP = VIP + 1;
+								local Mvm = Instr[VIP];
+								if (Mvm[1] == 34) then
+									Indexes[Idx - 1] = {Stk,Mvm[3]};
+								else
+									Indexes[Idx - 1] = {Upvalues,Mvm[3]};
+								end
+								Lupvals[#Lupvals + 1] = Indexes;
+							end
+							Stk[Inst[2]] = Wrap(NewProto, NewUvals, Env);
+						end
+					elseif (Enum <= 82) then
+						if (Enum <= 80) then
+							if (Enum > 79) then
+								local A = Inst[2];
+								do
+									return Unpack(Stk, A, Top);
+								end
+							else
+								local A = Inst[2];
+								local Index = Stk[A];
+								local Step = Stk[A + 2];
+								if (Step > 0) then
+									if (Index > Stk[A + 1]) then
+										VIP = Inst[3];
+									else
+										Stk[A + 3] = Index;
+									end
+								elseif (Index < Stk[A + 1]) then
+									VIP = Inst[3];
+								else
+									Stk[A + 3] = Index;
+								end
+							end
+						elseif (Enum == 81) then
+							local A = Inst[2];
+							Stk[A] = Stk[A](Stk[A + 1]);
+						elseif (Stk[Inst[2]] == Stk[Inst[4]]) then
+							VIP = VIP + 1;
+						else
+							VIP = Inst[3];
+						end
+					elseif (Enum <= 84) then
+						if (Enum == 83) then
+							if (Stk[Inst[2]] < Stk[Inst[4]]) then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						elseif (Stk[Inst[2]] < Stk[Inst[4]]) then
+							VIP = VIP + 1;
+						else
+							VIP = Inst[3];
+						end
+					elseif (Enum == 85) then
+						Stk[Inst[2]] = Wrap(Proto[Inst[3]], nil, Env);
+					else
+						local A = Inst[2];
+						Stk[A](Stk[A + 1]);
+					end
+				elseif (Enum <= 100) then
+					if (Enum <= 93) then
+						if (Enum <= 89) then
+							if (Enum <= 87) then
+								local A = Inst[2];
+								Stk[A] = Stk[A]();
+							elseif (Enum > 88) then
+								Stk[Inst[2]] = Stk[Inst[3]] % Stk[Inst[4]];
+							elseif not Stk[Inst[2]] then
+								VIP = VIP + 1;
+							else
+								VIP = Inst[3];
+							end
+						elseif (Enum <= 91) then
+							if (Enum > 90) then
+								local A = Inst[2];
+								local Step = Stk[A + 2];
+								local Index = Stk[A] + Step;
+								Stk[A] = Index;
+								if (Step > 0) then
+									if (Index <= Stk[A + 1]) then
+										VIP = Inst[3];
+										Stk[A + 3] = Index;
+									end
+								elseif (Index >= Stk[A + 1]) then
+									VIP = Inst[3];
+									Stk[A + 3] = Index;
+								end
+							else
+								Stk[Inst[2]] = Stk[Inst[3]] - Stk[Inst[4]];
+							end
+						elseif (Enum > 92) then
+							Stk[Inst[2]] = Stk[Inst[3]] - Stk[Inst[4]];
+						else
+							Stk[Inst[2]] = Stk[Inst[3]] + Inst[4];
+						end
+					elseif (Enum <= 96) then
+						if (Enum <= 94) then
+							local A = Inst[2];
+							local Results = {Stk[A](Stk[A + 1])};
+							local Edx = 0;
+							for Idx = A, Inst[4] do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+						elseif (Enum > 95) then
+							for Idx = Inst[2], Inst[3] do
+								Stk[Idx] = nil;
+							end
+						else
+							local A = Inst[2];
+							do
+								return Unpack(Stk, A, A + Inst[3]);
+							end
+						end
+					elseif (Enum <= 98) then
+						if (Enum > 97) then
+							Stk[Inst[2]]();
+						else
+							Stk[Inst[2]][Stk[Inst[3]]] = Inst[4];
+						end
+					elseif (Enum > 99) then
+						Stk[Inst[2]][Stk[Inst[3]]] = Stk[Inst[4]];
+					else
+						Stk[Inst[2]] = Inst[3] + Stk[Inst[4]];
+					end
+				elseif (Enum <= 107) then
+					if (Enum <= 103) then
+						if (Enum <= 101) then
+							local A = Inst[2];
+							do
+								return Stk[A], Stk[A + 1];
+							end
+						elseif (Enum == 102) then
+							local A = Inst[2];
+							local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Top)));
+							Top = (Limit + A) - 1;
+							local Edx = 0;
+							for Idx = A, Top do
+								Edx = Edx + 1;
+								Stk[Idx] = Results[Edx];
+							end
+						else
+							do
+								return Stk[Inst[2]];
+							end
+						end
+					elseif (Enum <= 105) then
+						if (Enum > 104) then
+							local A = Inst[2];
+							Stk[A](Unpack(Stk, A + 1, Inst[3]));
+						else
+							Stk[Inst[2]] = Stk[Inst[3]] + Stk[Inst[4]];
+						end
+					elseif (Enum > 106) then
+						if (Inst[2] < Stk[Inst[4]]) then
+							VIP = VIP + 1;
+						else
+							VIP = Inst[3];
+						end
+					elseif Stk[Inst[2]] then
+						VIP = VIP + 1;
+					else
+						VIP = Inst[3];
+					end
+				elseif (Enum <= 111) then
+					if (Enum <= 109) then
+						if (Enum == 108) then
+							Stk[Inst[2]][Inst[3]] = Inst[4];
+						else
+							Stk[Inst[2]] = Wrap(Proto[Inst[3]], nil, Env);
+						end
+					elseif (Enum > 110) then
+						local A = Inst[2];
+						Stk[A](Stk[A + 1]);
+					else
+						local A = Inst[2];
+						local Results = {Stk[A](Unpack(Stk, A + 1, Top))};
+						local Edx = 0;
+						for Idx = A, Inst[4] do
+							Edx = Edx + 1;
+							Stk[Idx] = Results[Edx];
+						end
+					end
+				elseif (Enum <= 113) then
+					if (Enum > 112) then
+						Stk[Inst[2]] = Env[Inst[3]];
+					else
+						Stk[Inst[2]][Stk[Inst[3]]] = Inst[4];
+					end
+				elseif (Enum == 114) then
+					local A = Inst[2];
+					local C = Inst[4];
+					local CB = A + 2;
+					local Result = {Stk[A](Stk[A + 1], Stk[CB])};
+					for Idx = 1, C do
+						Stk[CB + Idx] = Result[Idx];
+					end
+					local R = Result[1];
+					if R then
+						Stk[CB] = R;
+						VIP = Inst[3];
+					else
+						VIP = VIP + 1;
+					end
+				else
+					local A = Inst[2];
+					Stk[A] = Stk[A](Stk[A + 1]);
+				end
+				VIP = VIP + 1;
+			end
+		end;
+	end
+	return Wrap(Deserialize(), {}, vmenv)(...);
+end
+return VMCall("LOL!D63Q0003063Q00737472696E6703043Q006368617203043Q00627974652Q033Q0073756203053Q0062697433322Q033Q0062697403043Q0062786F7203053Q007461626C6503063Q00636F6E63617403063Q00696E7365727403353Q00D9D7CF35F5E18851C3C2CC6BE1B2D316C4C1CE36E3A9C411DFD7DE2BF2F5C411DC8CD82CE3B6C907C6D7DD6AEEAEC551DCC2D22BA903083Q007EB1A3BB4586DBA703053Q0074837A8BAC03053Q009C43AD4AA503043Q0067616D65030A3Q004765745365727669636503073Q0004BB480FB9345503073Q002654D72976DC46030A3Q0062032C21FB42002B11FB03053Q009E3076427203103Q009E3715245AABEBBE30233361B3F2A82103073Q009BCB44705613C503083Q006AD431F45471EBFF03083Q009826BD569C201885030B3Q00D443B356CF52B550F554A203043Q00269C37C7030F3Q009C78702D037BE8579B786E3E1A77FF03083Q0023C81D1C4873149A030B3Q002FB6C3CB982D382CACD4CD03073Q005479DFB1BFED4C030B3Q004C6F63616C506C6179657203043Q007479706503073Q0067657467656E7603083Q00BD43C7A32E593FCF03083Q00A1DB36A9C05A3050030C3Q005F4369656D6E79487562554903063Q00612Q73657274030A3Q006C6F6164737472696E6703073Q00482Q7470476574030B3Q004A4D12200657096B45570103043Q004529226003093Q0043726561746548756203093Q009BC2DA0F3123B3D1C303063Q004BDCA3B76A6203093Q0037B48221DC10A98A3B03053Q00B962DAEB5703073Q00FD3935F5D7A5C503063Q00CAAB5C4786BE03073Q000ED425A628CC2903043Q00E849A14C030C3Q0098D0475010A2F1575F39AED003053Q007EDBB9223D030D3Q0028C74D2Q7165F7CE02D857667B03083Q00876CAE3E121E179303083Q00E5D80FDE0E9C14D103083Q00A7D6894AAB78CE53030A3Q00A6FF2458F5A285E41D5303063Q00C7EB90523D980100030A3Q003406BC2E0334B624140203043Q004B6776D92Q0103093Q00ED417D049B11C8476403063Q007EA7341074D903073Q00E12026AAA114EC03073Q009CA84E40E0D47903063Q0029E1A6C20EFE03043Q00AE678EC5030E3Q0061295333164EFD532C6939294BFD03073Q009836483F58453E026Q004940030E3Q00FED1E34CE4CBF959C6F2EF502QC103043Q003CB4A48E026Q005940030A3Q007E4B092Q25FF1B5F561103073Q0072383E6549478D03073Q0099E7CFCD99CFF003043Q00A4D889BB030C3Q00E1E727B7A2DD04DEEA38B6A303073Q006BB28651D2C69E030D3Q000B0F94C3AE140785CEBE31008503053Q00CA586EE2A60003083Q004F6E556E6C6F616403093Q0043726561746554616203083Q0080D206F575F3A3C903063Q0096CDBD70901803013Q004D03073Q00138DAC5905840203083Q007045E4DF2C64E87103013Q005603073Q00E71A14C0BF738803073Q00E6B47F67B3D61C03013Q00532Q033Q00A4105D03073Q0080EC653F26842103013Q004803103Q004372656174654D6F64756C654361726403043Q0082A81C4103073Q00AFCCC97124D68B03123Q0064C434CE0544D830CE446AC323D90942C22103053Q006427AC55BC03043Q00897DAA8303053Q0053CD18D9E0032B3Q002QD5C838E2898D37F3C8DD71A6CCC33BEFCBC429E385C728EBD5817DE7CBC97DF1C4C131A6CBC23EEACCDD03043Q005D86A5AD03093Q0096F3D2F12ECFA66BAD03083Q001EDE92A1A25AAED2030D3Q00CC40791EEC4F7C39F14F641FF603043Q006A852E1003043Q0071247FF903063Q00203840139C3A03083Q007FD0F55754F6855E03073Q00E03AA885363A9203093Q00705842E97C878B245703083Q006B39362B9D15E6E703093Q00F48532FDB8D2C8DE8F03073Q00AFBBEB7195D9BC030C3Q00412Q64546F2Q676C65526F77030B3Q000FBF8449E7395A33A0925803073Q00185CCFE12C8319030A3Q0053702Q6564422Q6F7374030A3Q0061C6B55C5B5F44DCAB5803063Q001D2BB3D82C7B03093Q004A756D70422Q6F7374030D3Q0094D72645B3D03449FDF33541AD03043Q002CDDB94003073Q00496E664A756D7003063Q002FE84B537A1103053Q00136187283F03063Q004E6F636C6970030D3Q00412Q645374652Q706572526F7703093Q00995D3F301C21AB593703063Q0051CE3C535B4F026Q003040026Q006940030E3Q0057616C6B53702Q656456616C756503093Q0064BEDD621FCC5AA15C03083Q00C42ECBB0124FA32D025Q00406F40030E3Q004A756D70506F77657256616C756503043Q009623731B03073Q008FD8421E7E449B030A3Q008CDD012QC7B1DEE6A2DC03083Q0081CAA86DABA5C3B703043Q00065D24DB03073Q0086423857B8BE7403293Q000E3404B40FEE32752F3908BF16FC32753D3F0DFB1DEA333E7C3004B910EE2F217C3D00BC11FF282Q3B03083Q00555C5169DB798B4103083Q00D8AB404472DBF8B703063Q00BF9DD330251C03093Q00F611FD0833DE13DB1203053Q005ABF7F947C03093Q0057890D1F798929127C03043Q007718E74E03043Q006086EE2803043Q004D2EE78303103Q008951A553B35BB800FC148545A842B35203043Q0020DA34D603043Q006A1222AB03083Q003A2E7751C891D02503273Q000A8224A5E49C1000C070BFACAF202E9E70BEACB73922827CECA8B3326B9F35BEBFB8246B843FBC03073Q00564BEC50CCC9DD03083Q0057596784F08F774503063Q00EB122117E59E03093Q0079B4C8AF59BBCD945E03043Q00DB30DAA103093Q00CB7F5F41DA41E7E17503073Q008084111C29BB2F030C3Q00412Q64416374696F6E526F7703153Q0033370C35540F72252F4F1337082E1D3237142C581303053Q003D6152665A03063Q009E2BA144CE5903083Q0069CC4ECB2BA7377E03123Q008DA5335E3F0BD01C95A5335E2001D547A0B803083Q0031C5CA437E7364A72Q033Q001F54CF03073Q003E573BBF49E03603043Q00A2FC413703073Q001AEC9D2C52722C03193Q002927D05624379B4C3E2895763F22C1526709D4562F6EFD4E2803043Q003B4A4EB503043Q0001D4495903053Q00D345B12Q3A03063Q00666F726D617403163Q0087E978F6ECE2B3A53CF1A9D7F7C278F8ECE2B3A53CF103063Q00ABD78519958903073Q00506C616365496403063Q0047616D65496403093Q002QC921C9F839E841E903083Q002281A8529A8F509C03093Q00ADB320385C4F9D90A103073Q00E9E5D2536B282E030D3Q00E84C3BC20CC04E01C204D5572103053Q0065A12252B603403Q00C40258FADEE6C21BE6044FFBC9F18322A80056FACEEE876EA00356BEC8F2872DE10C55F7C1E7866EFB0E4BF7CBF6C228E71F19EAD3EB916ED80158FDDECB866703083Q004E886D399EBB82E203083Q001B27E9F0303BFCF503043Q00915E5F9903133Q00DEC204CC0E93F4DE17DA5CB3BDE41AC347A3F803063Q00D79DAD74B52E03043Q0016BB9BEB03053Q00BA55D4EB9203093Q00547261636B436F2Q6E030B3Q004A756D705265717565737403073Q00436F2Q6E65637403073Q005374652Q70656403093Q0048656172746265617403053Q0049646C656403043Q007461736B03053Q00737061776E03053Q007072696E74032F3Q0075133E7F431E2E34590431470E3C387B4A15333A7B1E3E6C4B02247B4250213F5D5038740E203B7B4D151E7E0E553303043Q001A2E7057005C022Q0012713Q00013Q0020255Q0002001271000100013Q002025000100010003001271000200013Q002025000200020004001271000300053Q0006580003000A000100010004153Q000A0001001271000300063Q0006470003000F00013Q0004153Q000F000100202500040003000700065800040010000100010004153Q0010000100025500045Q001271000500083Q002025000500050009001271000600083Q00202500060006000A00060700070001000100062Q00223Q00064Q00228Q00223Q00044Q00223Q00014Q00223Q00024Q00223Q00054Q001B000800073Q0012110009000B3Q001211000A000C4Q003D0008000A00022Q001B000900073Q001211000A000D3Q001211000B000E4Q003D0009000B0002001271000A000F3Q002038000A000A00102Q001B000C00073Q001211000D00113Q001211000E00124Q003F000C000E4Q002D000A3Q0002001271000B000F3Q002038000B000B00102Q001B000D00073Q001211000E00133Q001211000F00144Q003F000D000F4Q002D000B3Q0002001271000C000F3Q002038000C000C00102Q001B000E00073Q001211000F00153Q001211001000164Q003F000E00104Q002D000C3Q0002001271000D000F3Q002038000D000D00102Q001B000F00073Q001211001000173Q001211001100184Q003F000F00114Q002D000D3Q0002001271000E000F3Q002038000E000E00102Q001B001000073Q001211001100193Q0012110012001A4Q003F001000124Q002D000E3Q0002001271000F000F3Q002038000F000F00102Q001B001100073Q0012110012001B3Q0012110013001C4Q003F001100134Q002D000F3Q00020012710010000F3Q0020380010001000102Q001B001200073Q0012110013001D3Q0012110014001E4Q003F001200144Q002D00103Q00020020250011000A001F001271001200203Q001271001300214Q00730012000200022Q001B001300073Q001211001400223Q001211001500234Q003D00130015000200065200120063000100130004153Q00630001001271001200214Q005700120001000200202500120012002400065800120064000100010004153Q006400012Q0060001200123Q00065800120075000100010004153Q00750001001271001300253Q001271001400263Q0012710015000F3Q0020380015001500272Q001B001700084Q001B001800073Q001211001900283Q001211001A00294Q003D0018001A00022Q004B0017001700182Q003F001500174Q003B00146Q002D00133Q00022Q00570013000100022Q001B001200133Q00202500130012002A2Q001A00143Q00042Q001B001500073Q0012110016002B3Q0012110017002C4Q003D0015001700022Q001B001600073Q0012110017002D3Q0012110018002E4Q003D0016001800022Q00640014001500162Q001B001500073Q0012110016002F3Q001211001700304Q003D0015001700022Q00640014001500092Q001B001500073Q001211001600313Q001211001700324Q003D0015001700022Q001B001600073Q001211001700333Q001211001800344Q003D0016001800022Q00640014001500162Q001B001500073Q001211001600353Q001211001700364Q003D0015001700022Q001B001600073Q001211001700373Q001211001800384Q003D0016001800022Q00640014001500162Q00730013000200020006580013009B000100010004153Q009B00012Q000D3Q00014Q001A00143Q000B2Q001B001500073Q001211001600393Q0012110017003A4Q003D00150017000200207000140015003B2Q001B001500073Q0012110016003C3Q0012110017003D4Q003D00150017000200207000140015003E2Q001B001500073Q0012110016003F3Q001211001700404Q003D00150017000200207000140015003B2Q001B001500073Q001211001600413Q001211001700424Q003D00150017000200207000140015003E2Q001B001500073Q001211001600433Q001211001700444Q003D00150017000200207000140015003B2Q001B001500073Q001211001600453Q001211001700464Q003D0015001700020020700014001500472Q001B001500073Q001211001600483Q001211001700494Q003D00150017000200207000140015004A2Q001B001500073Q0012110016004B3Q0012110017004C4Q003D00150017000200207000140015003B2Q001B001500073Q0012110016004D3Q0012110017004E4Q003D00150017000200207000140015003E2Q001B001500073Q0012110016004F3Q001211001700504Q003D0015001700022Q001A00166Q00640014001500162Q001B001500073Q001211001600513Q001211001700524Q003D00150017000200207000140015005300060700150002000100022Q00223Q00114Q00223Q00073Q00060700160003000100022Q00223Q00144Q00223Q00073Q00060700170004000100022Q00223Q00144Q00223Q000D3Q002038001800130054000607001A0005000100042Q00223Q00144Q00223Q00164Q00223Q00174Q00223Q00154Q00690018001A00010020380018001300552Q001B001A00073Q001211001B00563Q001211001C00574Q003D001A001C0002001211001B00584Q003D0018001B00020020380019001300552Q001B001B00073Q001211001C00593Q001211001D005A4Q003D001B001D0002001211001C005B4Q003D0019001C0002002038001A001300552Q001B001C00073Q001211001D005C3Q001211001E005D4Q003D001C001E0002001211001D005E4Q003D001A001D0002002038001B001300552Q001B001D00073Q001211001E005F3Q001211001F00604Q003D001D001F0002001211001E00614Q003D001B001E0002002038001C001300622Q001B001E00184Q001A001F3Q00072Q001B002000073Q001211002100633Q001211002200644Q003D0020002200022Q001B002100073Q001211002200653Q001211002300664Q003D0021002300022Q0064001F002000212Q001B002000073Q001211002100673Q001211002200684Q003D0020002200022Q001B002100073Q001211002200693Q0012110023006A4Q003D0021002300022Q0064001F002000212Q001B002000073Q0012110021006B3Q0012110022006C4Q003D002000220002002070001F0020003E2Q001B002000073Q0012110021006D3Q0012110022006E4Q003D0020002200022Q001B002100073Q0012110022006F3Q001211002300704Q003D0021002300022Q0064001F002000212Q001B002000073Q001211002100713Q001211002200724Q003D002000220002002070001F0020003E2Q001B002000073Q001211002100733Q001211002200744Q003D002000220002002070001F0020003B2Q001B002000073Q001211002100753Q001211002200764Q003D00200022000200060700210006000100032Q00223Q00144Q00223Q00164Q00223Q00154Q0064001F002000212Q003D001C001F0002002038001D001C00772Q001B001F00073Q001211002000783Q001211002100794Q003D001F0021000200202500200014007A00060700210007000100012Q00223Q00144Q0069001D00210001002038001D001C00772Q001B001F00073Q0012110020007B3Q0012110021007C4Q003D001F0021000200202500200014007D00060700210008000100012Q00223Q00144Q0069001D00210001002038001D001C00772Q001B001F00073Q0012110020007E3Q0012110021007F4Q003D001F0021000200202500200014008000060700210009000100012Q00223Q00144Q0069001D00210001002038001D001C00772Q001B001F00073Q001211002000813Q001211002100824Q003D001F002100020020250020001400830006070021000A000100022Q00223Q00144Q00223Q00164Q0069001D00210001002038001D001C00842Q001B001F00073Q001211002000853Q001211002100864Q003D001F00210002001211002000873Q001211002100883Q0020250022001400890006070023000B000100012Q00223Q00144Q0069001D00230001002038001D001C00842Q001B001F00073Q0012110020008A3Q0012110021008B4Q003D001F00210002001211002000473Q0012110021008C3Q00202500220014008D0006070023000C000100012Q00223Q00144Q0069001D00230001002038001D001300622Q001B001F00194Q001A00203Q00052Q001B002100073Q0012110022008E3Q0012110023008F4Q003D0021002300022Q001B002200073Q001211002300903Q001211002400914Q003D0022002400022Q00640020002100222Q001B002100073Q001211002200923Q001211002300934Q003D0021002300022Q001B002200073Q001211002300943Q001211002400954Q003D0022002400022Q00640020002100222Q001B002100073Q001211002200963Q001211002300974Q003D00210023000200207000200021003E2Q001B002100073Q001211002200983Q001211002300994Q003D00210023000200207000200021003B2Q001B002100073Q0012110022009A3Q0012110023009B4Q003D0021002300020006070022000D000100042Q00223Q00144Q00223Q00074Q00223Q000D4Q00223Q00174Q00640020002100222Q003D001D00200002002038001E001300622Q001B0020001A4Q001A00213Q00052Q001B002200073Q0012110023009C3Q0012110024009D4Q003D0022002400022Q001B002300073Q0012110024009E3Q0012110025009F4Q003D0023002500022Q00640021002200232Q001B002200073Q001211002300A03Q001211002400A14Q003D0022002400022Q001B002300073Q001211002400A23Q001211002500A34Q003D0023002500022Q00640021002200232Q001B002200073Q001211002300A43Q001211002400A54Q003D00220024000200207000210022003E2Q001B002200073Q001211002300A63Q001211002400A74Q003D00220024000200207000210022003E2Q001B002200073Q001211002300A83Q001211002400A94Q003D0022002400020006070023000E000100012Q00223Q00144Q00640021002200232Q003D001E00210002002038001F001E00AA2Q001B002100073Q001211002200AB3Q001211002300AC4Q003D0021002300022Q001B002200073Q001211002300AD3Q001211002400AE4Q003D0022002400020006070023000F000100022Q00223Q000F4Q00223Q00114Q0069001F00230001002038001F001E00AA2Q001B002100073Q001211002200AF3Q001211002300B04Q003D0021002300022Q001B002200073Q001211002300B13Q001211002400B24Q003D00220024000200060700230010000100042Q00223Q00074Q00223Q000E4Q00223Q000F4Q00223Q00114Q0069001F00230001002038001F001300622Q001B0021001B4Q001A00223Q00062Q001B002300073Q001211002400B33Q001211002500B44Q003D0023002500022Q001B002400073Q001211002500B53Q001211002600B64Q003D0024002600022Q00640022002300242Q001B002300073Q001211002400B73Q001211002500B84Q003D002300250002001271002400013Q0020250024002400B92Q001B002500073Q001211002600BA3Q001211002700BB4Q003D0025002700020012710026000F3Q0020250026002600BC0012710027000F3Q0020250027002700BD2Q003D0024002700022Q00640022002300242Q001B002300073Q001211002400BE3Q001211002500BF4Q003D00230025000200207000220023003B2Q001B002300073Q001211002400C03Q001211002500C14Q003D00230025000200207000220023003E2Q001B002300073Q001211002400C23Q001211002500C34Q003D0023002500022Q001B002400073Q001211002500C43Q001211002600C54Q003D0024002600022Q00640022002300242Q001B002300073Q001211002400C63Q001211002500C74Q003D00230025000200207000220023003E2Q003D001F002200020020380020001F00AA2Q001B002200073Q001211002300C83Q001211002400C94Q003D0022002400022Q001B002300073Q001211002400CA3Q001211002500CB4Q003D00230025000200060700240011000100012Q00223Q00074Q00690020002400010020380020001300CC0020250022000C00CD0020380022002200CE00060700240012000100032Q00223Q00134Q00223Q00144Q00223Q00154Q003F002200244Q002C00203Q00010020380020001300CC0020250022000B00CF0020380022002200CE00060700240013000100052Q00223Q00134Q00223Q00144Q00223Q00114Q00223Q00074Q00223Q000D4Q003F002200244Q002C00203Q00010020380020001300CC0020250022000B00D00020380022002200CE00060700240014000100032Q00223Q00134Q00223Q00144Q00223Q00154Q003F002200244Q002C00203Q00010020380020001300CC0020250022001100D10020380022002200CE00060700240015000100032Q00223Q00134Q00223Q00144Q00223Q00104Q003F002200244Q002C00203Q0001001271002000D23Q0020250020002000D300060700210016000100052Q00223Q00134Q00223Q001C4Q00223Q00154Q00223Q00074Q00223Q00144Q0056002000020001001271002000D43Q001271002100013Q0020250021002100B92Q001B002200073Q001211002300D53Q001211002400D64Q003D0022002400022Q001B002300093Q0012710024000F3Q0020250024002400BC2Q003F002100244Q002C00203Q00012Q000D3Q00013Q00173Q00043Q00026Q00F041028Q00026Q00F03F027Q004002183Q00200300023Q00010020030001000100012Q001B3Q00023Q001211000200023Q001211000300033Q000E2F0002000900013Q0004153Q00090001000E6B00020016000100010004153Q0016000100200300043Q00040020030005000100040006460004000E000100050004153Q000E00012Q002E0002000200032Q005D00063Q000400201E0006000600042Q005D00070001000500201E0007000700040020440003000300042Q001B000100074Q001B3Q00063Q0004153Q000500012Q0002000200024Q000D3Q00017Q00023Q00026Q00F03F026Q00704002264Q001A00025Q001211000300014Q000500045Q001211000500013Q00044F0003002100012Q001300076Q001B000800024Q0013000900014Q0013000A00024Q0013000B00034Q0013000C00044Q001B000D6Q001B000E00063Q00201D000F000600012Q003F000C000F4Q002D000B3Q00022Q0013000C00034Q0013000D00044Q001B000E00014Q0005000F00014Q0043000F0006000F001027000F0001000F2Q0005001000014Q004300100006001000102700100001001000201D0010001000012Q003F000D00104Q003B000C6Q002D000A3Q0002002003000A000A00022Q002A0009000A4Q002C00073Q00010004410003000500012Q0013000300054Q001B000400024Q001F000300044Q001700036Q000D3Q00017Q00073Q0003093Q00436861726163746572030E3Q0046696E6446697273744368696C6403103Q00EB1A8FF6C4CC06862QC5CC1BB2F6D8D703053Q00AAA36FE29703153Q0046696E6446697273744368696C644F66436C612Q7303083Q003925BF394038201503073Q00497150D2582E5700144Q00137Q0020255Q00010006583Q0006000100010004153Q000600012Q0060000100024Q0065000100033Q00203800013Q00022Q0013000300013Q001211000400033Q001211000500044Q003F000300054Q002D00013Q000200203800023Q00052Q0013000400013Q001211000500063Q001211000600074Q003F000400064Q003B00026Q001700016Q000D3Q00017Q000C3Q0003053Q007061697273030C3Q005361766564436F2Q6C69646503063Q00747970656F6603083Q00A822DE06E68F2FC803053Q0087E14CAD7203063Q00506172656E742Q033Q0049734103083Q0038ECABB59CBCB50E03073Q00C77A8DD8D0CCDD030A3Q0043616E436F2Q6C69646503053Q007461626C6503053Q00636C65617200223Q0012713Q00014Q001300015Q0020250001000100022Q00363Q000200020004153Q001A0001001271000500034Q001B000600034Q00730005000200022Q0013000600013Q001211000700043Q001211000800054Q003D0006000800020006520005001A000100060004153Q001A00010020250005000300060006470005001A00013Q0004153Q001A00010020380005000300072Q0013000700013Q001211000800083Q001211000900094Q003F000700094Q002D00053Q00020006470005001A00013Q0004153Q001A00010010180003000A00040006043Q0005000100020004153Q000500010012713Q000B3Q0020255Q000C2Q001300015Q0020250001000100022Q00563Q000200012Q000D3Q00017Q00073Q00030D3Q0053617665644C69676874696E67030A3Q004272696768746E652Q7303093Q00436C6F636B54696D65030D3Q00476C6F62616C536861646F777303073Q00416D6269656E74030E3Q004F7574642Q6F72416D6269656E742Q00204Q00137Q0020255Q00010006473Q001F00013Q0004153Q001F00012Q00133Q00014Q001300015Q0020250001000100010020250001000100020010183Q000200012Q00133Q00014Q001300015Q0020250001000100010020250001000100030010183Q000300012Q00133Q00014Q001300015Q0020250001000100010020250001000100040010183Q000400012Q00133Q00014Q001300015Q0020250001000100010020250001000100050010183Q000500012Q00133Q00014Q001300015Q0020250001000100010020250001000100060010183Q000600012Q00137Q00304D3Q000100072Q000D3Q00017Q00083Q00030A3Q004D6F76656D656E744F6E010003063Q004E6F636C6970030A3Q0046752Q6C62726967687403093Q0057616C6B53702Q6564026Q00304003093Q004A756D70506F776572026Q00494000114Q00137Q00304D3Q000100022Q00137Q00304D3Q000300022Q00137Q00304D3Q000400022Q00133Q00014Q000A3Q000100012Q00133Q00024Q000A3Q000100012Q00133Q00034Q00333Q000100010006470001001000013Q0004153Q0010000100304D00010005000600304D0001000700082Q000D3Q00017Q00053Q00030A3Q004D6F76656D656E744F6E03093Q0057616C6B53702Q6564026Q00304003093Q004A756D70506F776572026Q004940010D4Q001300015Q001018000100013Q0006583Q000C000100010004153Q000C00012Q0013000100014Q000A0001000100012Q0013000100024Q00330001000100020006470002000C00013Q0004153Q000C000100304D00020002000300304D0002000400052Q000D3Q00017Q00013Q00030A3Q0053702Q6564422Q6F737401034Q001300015Q001018000100014Q000D3Q00017Q00013Q0003093Q004A756D70422Q6F737401034Q001300015Q001018000100014Q000D3Q00017Q00013Q0003073Q00496E664A756D7001034Q001300015Q001018000100014Q000D3Q00017Q00013Q0003063Q004E6F636C697001074Q001300015Q001018000100013Q0006583Q0006000100010004153Q000600012Q0013000100014Q000A0001000100012Q000D3Q00017Q00013Q00030E3Q0057616C6B53702Q656456616C756501034Q001300015Q001018000100014Q000D3Q00017Q00013Q00030E3Q004A756D70506F77657256616C756501034Q001300015Q001018000100014Q000D3Q00017Q00113Q00030A3Q0046752Q6C627269676874030D3Q0053617665644C69676874696E67030A3Q00A03FAC4DD4541F873EB603073Q0071E24DC52ABC20030A3Q004272696768746E652Q7303093Q00191AFBB63122FDB83F03043Q00D55A769403093Q00436C6F636B54696D65030D3Q007C22BB544C571DBC57495439A703053Q002D3B4ED436030D3Q00476C6F62616C536861646F777303073Q00315B81828320B903083Q00907036E3EBE64ECD03073Q00416D6269656E74030E3Q009C3D1BF8DF54A10902FED95EBD3C03063Q003BD3486F9CB0030E3Q004F7574642Q6F72416D6269656E7401324Q001300015Q001018000100013Q0006473Q002F00013Q0004153Q002F00012Q001300015Q00202500010001000200065800010031000100010004153Q003100012Q001300016Q001A00023Q00052Q0013000300013Q001211000400033Q001211000500044Q003D0003000500022Q0013000400023Q0020250004000400052Q00640002000300042Q0013000300013Q001211000400063Q001211000500074Q003D0003000500022Q0013000400023Q0020250004000400082Q00640002000300042Q0013000300013Q001211000400093Q0012110005000A4Q003D0003000500022Q0013000400023Q00202500040004000B2Q00640002000300042Q0013000300013Q0012110004000C3Q0012110005000D4Q003D0003000500022Q0013000400023Q00202500040004000E2Q00640002000300042Q0013000300013Q0012110004000F3Q001211000500104Q003D0003000500022Q0013000400023Q0020250004000400112Q00640002000300040010180001000200020004153Q003100012Q0013000100034Q000A0001000100012Q000D3Q00017Q00013Q0003073Q00416E746941464B01034Q001300015Q001018000100014Q000D3Q00017Q00043Q0003173Q0054656C65706F7274546F506C616365496E7374616E636503043Q0067616D6503073Q00506C616365496403053Q004A6F62496400094Q00137Q0020385Q0001001271000200023Q002025000200020003001271000300023Q0020250003000300042Q0013000400014Q00693Q000400012Q000D3Q00017Q00153Q0003053Q007063612Q6C03043Q007479706503063Q00D863365DF33403073Q00A8AB1744349D5303053Q00E070F7A12003073Q00E7941195CD454D03043Q006461746103053Q0094A6C5F75203063Q009FE0C7A79B3703063Q0069706169727303053Q00E3F23EDEF203043Q00B297935C03023Q00696403043Q0067616D6503053Q004A6F62496403073Q00706C6179696E67028Q00030A3Q006D6178506C6179657273026Q00F03F03173Q0054656C65706F7274546F506C616365496E7374616E636503073Q00506C616365496400533Q0012713Q00013Q00060700013Q000100012Q00108Q00363Q000200010006473Q000F00013Q0004153Q000F0001001271000200024Q001B000300014Q00730002000200022Q001300035Q001211000400033Q001211000500044Q003D00030005000200064600020010000100030004153Q001000012Q000D3Q00013Q001271000200013Q00060700030001000100022Q00103Q00014Q00223Q00014Q00360002000200030006470002005200013Q0004153Q00520001001271000400024Q001B000500034Q00730004000200022Q001300055Q001211000600053Q001211000700064Q003D00050007000200065200040052000100050004153Q00520001001271000400023Q0020250005000300072Q00730004000200022Q001300055Q001211000600083Q001211000700094Q003D00050007000200065200040052000100050004153Q005200010012710004000A3Q0020250005000300072Q00360004000200060004153Q00500001001271000900024Q001B000A00084Q00730009000200022Q0013000A5Q001211000B000B3Q001211000C000C4Q003D000A000C0002000652000900500001000A0004153Q0050000100202500090008000D0006470009005000013Q0004153Q0050000100202500090008000D001271000A000E3Q002025000A000A000F000646000900500001000A0004153Q0050000100202500090008001000065800090042000100010004153Q00420001001211000900113Q002025000A00080012000658000A0046000100010004153Q00460001001211000A00133Q000653000900500001000A0004153Q005000012Q0013000900023Q002038000900090014001271000B000E3Q002025000B000B0015002025000C0008000D2Q0013000D00034Q00690009000D00012Q000D3Q00013Q0006040004002D000100020004153Q002D00012Q000D3Q00013Q00023Q00073Q0003043Q0067616D6503073Q00482Q747047657403063Q00737472696E6703063Q00666F726D6174034A3Q00EF16EED9F458B586E003F7CCF44CE8C6E50EF5D1A901F5C4A814AB86E003F7CCF44DBFCDA811FFDBF107E8DAA832EFCBEB0BF996F40DE8DDC810FECCF55FDBDAE444F6C0EA0BEE94B25203043Q00A987629A03073Q00506C6163654964000E3Q0012713Q00013Q0020385Q0002001271000200033Q0020250002000200042Q001300035Q001211000400053Q001211000500064Q003D000300050002001271000400013Q0020250004000400072Q003F000200044Q004A8Q00178Q000D3Q00017Q00013Q00030A3Q004A534F4E4465636F646500064Q00137Q0020385Q00012Q0013000200014Q001F3Q00024Q00178Q000D3Q00017Q00073Q0003043Q0074797065030C3Q00736574636C6970626F61726403083Q00C49418FD2DE757CC03073Q0038A2E1769E598E03053Q007063612Q6C031B3Q005411D4BF3182134AC4A631DB5317C4E125DF1356F18A37CE6E22D603063Q00B83C65A0CF4200113Q0012713Q00013Q001271000100024Q00733Q000200022Q001300015Q001211000200033Q001211000300044Q003D0001000300020006523Q0010000100010004153Q001000010012713Q00053Q001271000100024Q001300025Q001211000300063Q001211000400074Q003F000200044Q002C5Q00012Q000D3Q00017Q00093Q0003093Q00497352752Q6E696E67030A3Q004D6F76656D656E744F6E03073Q00496E664A756D7003063Q004865616C7468028Q00030B3Q004368616E6765537461746503043Q00456E756D03113Q0048756D616E6F696453746174655479706503073Q004A756D70696E67001A4Q00137Q0020385Q00012Q00733Q000200020006473Q001900013Q0004153Q001900012Q00133Q00013Q0020255Q00020006473Q001900013Q0004153Q001900012Q00133Q00013Q0020255Q00030006473Q001900013Q0004153Q001900012Q00133Q00024Q00333Q000100010006470001001900013Q0004153Q00190001002025000200010004000E6B00050019000100020004153Q00190001002038000200010006001271000400073Q0020250004000400080020250004000400092Q00690002000400012Q000D3Q00017Q00183Q0003093Q00497352752Q6E696E67030A3Q004D6F76656D656E744F6E03063Q004E6F636C697003093Q0043686172616374657203063Q00697061697273030E3Q0047657444657363656E64616E74732Q033Q0049734103083Q0013836FB901836EA803043Q00DC51E21C030C3Q005361766564436F2Q6C69646500030A3Q0043616E436F2Q6C6964650100030A3Q0046752Q6C627269676874030A3Q004272696768746E652Q73027Q004003093Q00436C6F636B54696D65026Q002C40030D3Q00476C6F62616C536861646F777303073Q00416D6269656E7403063Q00436F6C6F723303073Q0066726F6D524742025Q00406640030E3Q004F7574642Q6F72416D6269656E7400464Q00137Q0020385Q00012Q00733Q000200020006583Q0006000100010004153Q000600012Q000D3Q00014Q00133Q00013Q0020255Q00020006473Q002B00013Q0004153Q002B00012Q00133Q00013Q0020255Q00030006473Q002B00013Q0004153Q002B00012Q00133Q00023Q0020255Q00040006473Q002B00013Q0004153Q002B0001001271000100053Q00203800023Q00062Q002A000200034Q000600013Q00030004153Q002900010020380006000500072Q0013000800033Q001211000900083Q001211000A00094Q003F0008000A4Q002D00063Q00020006470006002900013Q0004153Q002900012Q0013000600013Q00202500060006000A2Q0016000600060005002634000600280001000B0004153Q002800012Q0013000600013Q00202500060006000A00202500070005000C2Q006400060005000700304D0005000C000D00060400010017000100020004153Q001700012Q00133Q00013Q0020255Q000E0006473Q004500013Q0004153Q004500012Q00133Q00043Q00304D3Q000F00102Q00133Q00043Q00304D3Q001100122Q00133Q00043Q00304D3Q0013000D2Q00133Q00043Q001271000100153Q002025000100010016001211000200173Q001211000300173Q001211000400174Q003D0001000400020010183Q001400012Q00133Q00043Q001271000100153Q002025000100010016001211000200173Q001211000300173Q001211000400174Q003D0001000400020010183Q001800012Q000D3Q00017Q000A3Q0003093Q00497352752Q6E696E67030A3Q004D6F76656D656E744F6E03063Q004865616C7468028Q00030A3Q0053702Q6564422Q6F737403093Q0057616C6B53702Q6564030E3Q0057616C6B53702Q656456616C756503093Q004A756D70422Q6F737403093Q004A756D70506F776572030E3Q004A756D70506F77657256616C756500204Q00137Q0020385Q00012Q00733Q000200020006473Q000900013Q0004153Q000900012Q00133Q00013Q0020255Q00020006583Q000A000100010004153Q000A00012Q000D3Q00014Q00133Q00024Q00333Q000100010006470001001F00013Q0004153Q001F0001002025000200010003000E6B0004001F000100020004153Q001F00012Q0013000200013Q0020250002000200050006470002001800013Q0004153Q001800012Q0013000200013Q0020250002000200070010180001000600022Q0013000200013Q0020250002000200080006470002001F00013Q0004153Q001F00012Q0013000200013Q00202500020002000A0010180001000900022Q000D3Q00017Q00033Q0003093Q00497352752Q6E696E6703073Q00416E746941464B03053Q007063612Q6C000E4Q00137Q0020385Q00012Q00733Q000200020006473Q000D00013Q0004153Q000D00012Q00133Q00013Q0020255Q00020006473Q000D00013Q0004153Q000D00010012713Q00033Q00060700013Q000100012Q00103Q00024Q00563Q000200012Q000D3Q00013Q00013Q00043Q0003113Q0043617074757265436F6E74726F2Q6C6572030C3Q00436C69636B42752Q746F6E3203073Q00566563746F72322Q033Q006E6577000A4Q00137Q0020385Q00012Q00563Q000200012Q00137Q0020385Q0002001271000200033Q0020250002000200042Q0020000200014Q002C5Q00012Q000D3Q00017Q00143Q0003093Q00497352752Q6E696E67030B3Q005374617475734C6162656C03043Q006D61746803053Q00666C2Q6F7203093Q0057616C6B53702Q6564028Q0003093Q004A756D70506F77657203043Q005465787403063Q00737472696E6703063Q00666F726D617403193Q0024E6D8BEEE870F95A8CBB08217959EBBC4C810D98BEBB0820003063Q00A773B5E29B8A03063Q004E6F636C697003023Q00CD0C03073Q00A68242873C1B112Q033Q006B6CE803053Q0050242AAE1503043Q007461736B03043Q0077616974026Q66D63F003D4Q00137Q0020385Q00012Q00733Q000200020006473Q003C00013Q0004153Q003C00012Q00133Q00013Q0020255Q00020006473Q003700013Q0004153Q003700012Q00133Q00024Q00333Q000100010006470001001300013Q0004153Q00130001001271000200033Q0020250002000200040020250003000100052Q007300020002000200065800020014000100010004153Q00140001001211000200063Q0006470001001C00013Q0004153Q001C0001001271000300033Q0020250003000300040020250004000100072Q00730003000200020006580003001D000100010004153Q001D0001001211000300064Q0013000400013Q002025000400040002001271000500093Q00202500050005000A2Q0013000600033Q0012110007000B3Q0012110008000C4Q003D0006000800022Q001B000700024Q001B000800034Q0013000900043Q00202500090009000D0006470009003100013Q0004153Q003100012Q0013000900033Q001211000A000E3Q001211000B000F4Q003D0009000B000200065800090035000100010004153Q003500012Q0013000900033Q001211000A00103Q001211000B00114Q003D0009000B00022Q003D0005000900020010180004000800050012713Q00123Q0020255Q0013001211000100144Q00563Q000200010004155Q00012Q000D3Q00017Q00", GetFEnv(), ...);
