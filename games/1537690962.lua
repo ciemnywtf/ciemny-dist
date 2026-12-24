@@ -25,9 +25,13 @@ local function LUAOBFUSACTOR_DECRYPT_STR_0(LUAOBFUSACTOR_STR, LUAOBFUSACTOR_KEY)
 	return obf_tableconcat(result);
 end
 do
-	local env = ((type(getgenv) == LUAOBFUSACTOR_DECRYPT_STR_0("\215\214\213\38\242\178\200\16", "\126\177\163\187\69\134\219\167")) and getgenv()) or _G;
-	local oldConns = rawget(env, LUAOBFUSACTOR_DECRYPT_STR_0("\28\238\35\192\241\45\212\11\209\240\34\222\30\205\249\46\200\9\202\242\45\222", "\156\67\173\74\165"));
-	if (type(oldConns) == LUAOBFUSACTOR_DECRYPT_STR_0("\32\182\75\26\185", "\38\84\215\41\118\220\70")) then
+	local CONFIG = {[LUAOBFUSACTOR_DECRYPT_STR_0("\223\194\214\32", "\126\177\163\187\69\134\219\167")]=LUAOBFUSACTOR_DECRYPT_STR_0("\32\196\47\200\242\58", "\156\67\173\74\165"),[LUAOBFUSACTOR_DECRYPT_STR_0("\48\184\68\23\181\40", "\38\84\215\41\118\220\70")]=LUAOBFUSACTOR_DECRYPT_STR_0("\30\1\54\20", "\158\48\118\66\114"),[LUAOBFUSACTOR_DECRYPT_STR_0("\167\43\23\57\71\160\227\191", "\155\203\68\112\86\19\197")]="C",[LUAOBFUSACTOR_DECRYPT_STR_0("\74\210\49\243\105\117\228\255\67", "\152\38\189\86\156\32\24\133")]="",[LUAOBFUSACTOR_DECRYPT_STR_0("\255\95\181\79\239\67\170\71\239", "\38\156\55\199")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\169\115\117\37\18\96\243\76\166\110", "\35\200\29\28\72\115\20\154")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\26\183\208\209\138\41\18\22\177\197", "\84\121\223\177\191\237\76")]=true};
+	local THEME = {[LUAOBFUSACTOR_DECRYPT_STR_0("\185\81", "\161\219\54\169\192\90\48\80")]=Color3.fromRGB(13, 13, 16),[LUAOBFUSACTOR_DECRYPT_STR_0("\74\67\18\33", "\69\41\34\96")]=Color3.fromRGB(14, 14, 17),[LUAOBFUSACTOR_DECRYPT_STR_0("\186\204\219\14", "\75\220\163\183\106\98")]=Color3.fromRGB(17, 17, 20),[LUAOBFUSACTOR_DECRYPT_STR_0("\7\182\142\58\220\12\174", "\185\98\218\235\87")]=Color3.fromRGB(25, 25, 31),[LUAOBFUSACTOR_DECRYPT_STR_0("\207\53\49\239\218\175\217", "\202\171\92\71\134\190")]=Color3.fromRGB(34, 34, 41),[LUAOBFUSACTOR_DECRYPT_STR_0("\58\213\62\135\34\196", "\232\73\161\76")]=Color3.fromRGB(44, 44, 53),[LUAOBFUSACTOR_DECRYPT_STR_0("\175\220\90\73", "\126\219\185\34\61")]=Color3.fromRGB(240, 240, 245),[LUAOBFUSACTOR_DECRYPT_STR_0("\31\219\92\102\123\111\231", "\135\108\174\62\18\30\23\147")]=Color3.fromRGB(150, 150, 164),[LUAOBFUSACTOR_DECRYPT_STR_0("\183\234\41\206\22\186", "\167\214\137\74\171\120\206\83")]=Color3.fromRGB(143, 123, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\138\243\49\88\246\179\167\255", "\199\235\144\82\61\152")]=Color3.fromRGB(91, 79, 224),[LUAOBFUSACTOR_DECRYPT_STR_0("\6\21\186\46\9\2\145\34", "\75\103\118\217")]=Color3.fromRGB(217, 198, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\212\87\98\27\181\18\197\85\98", "\126\167\52\16\116\217")]=Color3.fromRGB(92, 82, 168),[LUAOBFUSACTOR_DECRYPT_STR_0("\223\38\41\148\177", "\156\168\78\64\224\212\121")]=Color3.fromRGB(255, 255, 255)};
+	local BULBS = {Color3.fromRGB(61, 220, 132),Color3.fromRGB(245, 212, 66),Color3.fromRGB(74, 163, 255),Color3.fromRGB(255, 77, 90)};
+	local ATLAS_COLORS = {[LUAOBFUSACTOR_DECRYPT_STR_0("\5\233", "\174\103\142\197")]=Color3.fromRGB(21, 22, 23),[LUAOBFUSACTOR_DECRYPT_STR_0("\69\33\91\61", "\152\54\72\63\88\69\62")]=Color3.fromRGB(30, 30, 30),[LUAOBFUSACTOR_DECRYPT_STR_0("\214\200\251\89", "\60\180\164\142")]=Color3.fromRGB(41, 74, 122),[LUAOBFUSACTOR_DECRYPT_STR_0("\94\81\9\45", "\114\56\62\101\73\71\141")]=Color3.fromRGB(42, 42, 42),[LUAOBFUSACTOR_DECRYPT_STR_0("\189\229", "\164\216\137\187")]=Color3.fromRGB(52, 53, 56),[LUAOBFUSACTOR_DECRYPT_STR_0("\214\239\39", "\107\178\134\81\210\198\158")]=Color3.fromRGB(56, 56, 56),[LUAOBFUSACTOR_DECRYPT_STR_0("\62\7\142\202", "\202\88\110\226\166")]=Color3.fromRGB(65, 67, 71),[LUAOBFUSACTOR_DECRYPT_STR_0("\196\29\131\238", "\170\163\111\226\151")]=Color3.fromRGB(163, 162, 165),[LUAOBFUSACTOR_DECRYPT_STR_0("\6\56\187\44\75", "\73\113\80\210\88\46\87")]=Color3.fromRGB(255, 255, 255)};
+	local env = ((type(getgenv) == LUAOBFUSACTOR_DECRYPT_STR_0("\135\57\195\17\243\136\35\195", "\135\225\76\173\114")) and getgenv()) or _G;
+	local oldConns = rawget(env, LUAOBFUSACTOR_DECRYPT_STR_0("\37\206\177\181\161\179\190\59\249\180\177\191\137\175\31\224\189\147\163\179\169\9", "\199\122\141\216\208\204\221"));
+	if (type(oldConns) == LUAOBFUSACTOR_DECRYPT_STR_0("\185\220\18\252\125", "\150\205\189\112\144\24")) then
 		for _, c in ipairs(oldConns) do
 			pcall(function()
 				c:Disconnect();
@@ -35,250 +39,658 @@ do
 		end
 	end
 	local conns = {};
-	rawset(env, LUAOBFUSACTOR_DECRYPT_STR_0("\111\53\43\23\243\94\15\3\6\242\81\5\22\26\251\93\19\1\29\240\94\5", "\158\48\118\66\114"), conns);
-	local CoreGui = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\136\43\2\51\84\176\242", "\155\203\68\112\86\19\197"));
-	local THEME = {[LUAOBFUSACTOR_DECRYPT_STR_0("\68\218", "\152\38\189\86\156\32\24\133")]=Color3.fromRGB(10, 10, 12),[LUAOBFUSACTOR_DECRYPT_STR_0("\255\86\181\66", "\38\156\55\199")]=Color3.fromRGB(15, 15, 18),[LUAOBFUSACTOR_DECRYPT_STR_0("\174\114\112\44", "\35\200\29\28\72\115\20\154")]=Color3.fromRGB(18, 18, 22),[LUAOBFUSACTOR_DECRYPT_STR_0("\28\179\212\210\136\34\32", "\84\121\223\177\191\237\76")]=Color3.fromRGB(24, 24, 28),[LUAOBFUSACTOR_DECRYPT_STR_0("\168\66\219\175\49\85", "\161\219\54\169\192\90\48\80")]=Color3.fromRGB(36, 36, 42),[LUAOBFUSACTOR_DECRYPT_STR_0("\77\75\22\44\77\71\18", "\69\41\34\96")]=Color3.fromRGB(28, 28, 33),[LUAOBFUSACTOR_DECRYPT_STR_0("\168\198\207\30", "\75\220\163\183\106\98")]=Color3.fromRGB(240, 240, 243),[LUAOBFUSACTOR_DECRYPT_STR_0("\17\175\137\35\220\26\174", "\185\98\218\235\87")]=Color3.fromRGB(150, 150, 158),[LUAOBFUSACTOR_DECRYPT_STR_0("\202\63\36\227\208\190", "\202\171\92\71\134\190")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\46\205\35\159\8", "\232\73\161\76")]=Color3.fromRGB(120, 130, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\188\213\77\74\60", "\126\219\185\34\61")]=Color3.fromRGB(190, 120, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\31\205\76\125\114\123\241\230\30", "\135\108\174\62\18\30\23\147")]=Color3.fromRGB(60, 60, 68)};
-	local ATLAS_COLORS = {[LUAOBFUSACTOR_DECRYPT_STR_0("\180\238", "\167\214\137\74\171\120\206\83")]=Color3.fromRGB(21, 22, 23),[LUAOBFUSACTOR_DECRYPT_STR_0("\152\249\54\88", "\199\235\144\82\61\152")]=Color3.fromRGB(30, 30, 30),[LUAOBFUSACTOR_DECRYPT_STR_0("\5\26\172\46", "\75\103\118\217")]=Color3.fromRGB(41, 74, 122),[LUAOBFUSACTOR_DECRYPT_STR_0("\193\91\124\16", "\126\167\52\16\116\217")]=Color3.fromRGB(42, 42, 42),[LUAOBFUSACTOR_DECRYPT_STR_0("\205\34", "\156\168\78\64\224\212\121")]=Color3.fromRGB(52, 53, 56),[LUAOBFUSACTOR_DECRYPT_STR_0("\3\231\179", "\174\103\142\197")]=Color3.fromRGB(56, 56, 56),[LUAOBFUSACTOR_DECRYPT_STR_0("\80\33\83\52", "\152\54\72\63\88\69\62")]=Color3.fromRGB(65, 67, 71),[LUAOBFUSACTOR_DECRYPT_STR_0("\211\214\239\69", "\60\180\164\142")]=Color3.fromRGB(163, 162, 165),[LUAOBFUSACTOR_DECRYPT_STR_0("\79\86\12\61\34", "\114\56\62\101\73\71\141")]=Color3.fromRGB(255, 255, 255)};
+	rawset(env, LUAOBFUSACTOR_DECRYPT_STR_0("\26\167\182\73\9\134\8\49\49\136\190\95\48\128\20\29\32\167\176\66\10\155", "\112\69\228\223\44\100\232\113"), conns);
+	local RUN = (tonumber(rawget(env, LUAOBFUSACTOR_DECRYPT_STR_0("\235\60\14\214\187\114\159\245\11\11\210\165\72\142\209\18\2\225\163\114", "\230\180\127\103\179\214\28"))) or 0) + 1;
+	rawset(env, LUAOBFUSACTOR_DECRYPT_STR_0("\179\38\86\67\233\79\249\173\17\83\71\247\117\232\137\8\90\116\241\79", "\128\236\101\63\38\132\33"), RUN);
+	local CoreGui = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\143\166\3\65\145\254\198", "\175\204\201\113\36\214\139"));
+	local TweenService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\115\219\48\217\10\116\201\39\202\13\68\201", "\100\39\172\85\188"));
+	local RunService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\159\109\183\179\54\191\110\176\131\54", "\83\205\24\217\224"));
+	local function connect(signal, fn)
+		local c = signal:Connect(fn);
+		table.insert(conns, c);
+		return c;
+	end
+	local function hookOnce(inst, key)
+		if (inst:GetAttribute(key) == RUN) then
+			return false;
+		end
+		inst:SetAttribute(key, RUN);
+		return true;
+	end
+	local function isOurs(inst)
+		return string.sub(inst.Name, 1, 6) == LUAOBFUSACTOR_DECRYPT_STR_0("\197\204\200\48\232\220", "\93\134\165\173");
+	end
+	local function tween(inst, time, props, style)
+		local info = TweenInfo.new(time, style or Enum['EasingStyle']['Quad'], Enum['EasingDirection'].Out);
+		local tw = TweenService:Create(inst, info, props);
+		tw:Play();
+		return tw;
+	end
 	local function colorNear(a, b, tolSq)
 		local dr = (a['R'] - b['R']) * 255;
 		local dg = (a['G'] - b['G']) * 255;
 		local db = (a['B'] - b['B']) * 255;
 		return ((dr * dr) + (dg * dg) + (db * db)) <= (tolSq or 36);
 	end
-	local function ensureStroke(parent, name, color, thickness)
-		local st = parent:FindFirstChild(name);
-		if not st then
-			st = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\141\192\232\208\170\230\208\193", "\164\216\137\187"));
-			st['Name'] = name;
-			st['ApplyStrokeMode'] = Enum['ApplyStrokeMode']['Border'];
-			st['Parent'] = parent;
+	local function ensure(parent, class, name)
+		local inst = parent:FindFirstChild(name);
+		if not inst then
+			inst = Instance.new(class);
+			inst['Name'] = name;
+			inst['Parent'] = parent;
 		end
+		return inst;
+	end
+	local function ensureStroke(parent, name, color, thickness, transparency)
+		local st = ensure(parent, LUAOBFUSACTOR_DECRYPT_STR_0("\139\219\242\214\40\193\185\123", "\30\222\146\161\162\90\174\210"), name);
+		st['ApplyStrokeMode'] = Enum['ApplyStrokeMode']['Border'];
 		st['Color'] = color;
 		st['Thickness'] = thickness or 1;
+		st['Transparency'] = transparency or 0;
 		return st;
 	end
-	local function ensureAccentGradient(parent, name, rot)
-		local g = parent:FindFirstChild(name);
-		if not g then
-			g = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\231\207\22\160\167\250\2\215\232\37", "\107\178\134\81\210\198\158"));
-			g['Name'] = name;
-			g['Parent'] = parent;
+	local function gradientOf(parent, name, rotation, colors)
+		local g = ensure(parent, LUAOBFUSACTOR_DECRYPT_STR_0("\208\103\87\24\228\74\121\15\235\90", "\106\133\46\16"), name);
+		local keys = {};
+		for i, c in ipairs(colors) do
+			keys[i] = ColorSequenceKeypoint.new((i - 1) / (#colors - 1), c);
 		end
-		g['Rotation'] = rot or 0;
-		g['Color'] = ColorSequence.new({ColorSequenceKeypoint.new(0, THEME.glowA),ColorSequenceKeypoint.new(0.5, THEME.accent),ColorSequenceKeypoint.new(1, THEME.glowB)});
+		g['Color'] = ColorSequence.new(keys);
+		g['Rotation'] = rotation or 0;
 		return g;
 	end
+	local function hasLayout(inst)
+		return inst:FindFirstChildWhichIsA(LUAOBFUSACTOR_DECRYPT_STR_0("\109\9\84\238\83\68\107\52\106\240\95\108\89\57\124\233\78", "\32\56\64\19\156\58")) ~= nil;
+	end
+	local function heightOf(obj)
+		local h = obj['AbsoluteSize']['Y'];
+		if (h > 0) then
+			return h;
+		end
+		if ((obj['Size']['Y']['Scale'] == 0) and (obj['Size']['Y']['Offset'] > 0)) then
+			return obj['Size']['Y']['Offset'];
+		end
+		return nil;
+	end
+	local function setCorner(obj, px)
+		local corner = obj:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\111\225\198\89\72\252\133\72", "\224\58\168\133\54\58\146"));
+		if (corner and (corner['CornerRadius']['Scale'] >= 0.5)) then
+			return;
+		end
+		if not corner then
+			corner = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\108\127\104\242\103\136\130\25", "\107\57\54\43\157\21\230\231"));
+			corner['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\248\130\20\248\183\197\236\212\153\31\240\171", "\175\187\235\113\149\217\188");
+			corner['Parent'] = obj;
+		end
+		corner['CornerRadius'] = UDim.new(0, px);
+	end
+	local LOGO_FILE = LUAOBFUSACTOR_DECRYPT_STR_0("\63\166\132\65\237\96\71\48\160\134\67\173\105\118\59", "\24\92\207\225\44\131\25");
+	local LOGO_PNG = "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";
+	local function decodeBase64(data)
+		local alphabet = LUAOBFUSACTOR_DECRYPT_STR_0("\106\241\155\104\62\91\108\251\145\102\48\81\102\253\151\124\42\79\120\231\141\122\44\69\114\233\185\78\24\121\78\213\191\68\18\119\64\223\181\66\20\109\90\193\171\88\14\107\92\203\161\86\75\44\25\128\236\25\77\42\19\138\243\3", "\29\43\179\216\44\123");
+		local value = {};
+		for i = 1, 64 do
+			value[string.byte(alphabet, i)] = i - 1;
+		end
+		local out, bits, count = {}, 0, 0;
+		for i = 1, #data do
+			local v = value[string.byte(data, i)];
+			if v then
+				bits = (bits * 64) + v;
+				count = count + 6;
+				if (count >= 8) then
+					count = count - 8;
+					local unit = 2 ^ count;
+					local byte = math.floor(bits / unit);
+					bits = bits - (byte * unit);
+					out[#out + 1] = string.char(byte);
+				end
+			end
+		end
+		return table.concat(out);
+	end
+	local LOGO = CONFIG['logoImage'];
+	if ((LOGO == "") and (type(writefile) == LUAOBFUSACTOR_DECRYPT_STR_0("\187\204\46\79\169\208\47\66", "\44\221\185\64")) and (type(getcustomasset) == LUAOBFUSACTOR_DECRYPT_STR_0("\7\242\70\92\103\8\232\70", "\19\97\135\40\63"))) then
+		local ok, id = pcall(function()
+			writefile(LOGO_FILE, decodeBase64(LOGO_PNG));
+			return getcustomasset(LOGO_FILE);
+		end);
+		if (ok and (type(id) == LUAOBFUSACTOR_DECRYPT_STR_0("\189\72\33\50\33\54", "\81\206\60\83\91\79"))) then
+			LOGO = id;
+		end
+	end
+	local function logoImage(parent, size, zindex)
+		local img = ensure(parent, LUAOBFUSACTOR_DECRYPT_STR_0("\103\166\209\117\42\239\76\166\75\167", "\196\46\203\176\18\79\163\45"), LUAOBFUSACTOR_DECRYPT_STR_0("\155\43\123\19\42\226\195\183\37\113", "\143\216\66\30\126\68\155"));
+		img['BackgroundTransparency'] = 1;
+		img['BorderSizePixel'] = 0;
+		img['AnchorPoint'] = Vector2.new(0.5, 0.5);
+		img['Position'] = UDim2.fromScale(0.5, 0.5);
+		img['Size'] = size;
+		img['Image'] = LOGO;
+		img['ZIndex'] = zindex;
+		return img;
+	end
+	local animated = {};
+	local function animate(inst, root, step)
+		if (CONFIG['animations'] and hookOnce(inst, LUAOBFUSACTOR_DECRYPT_STR_0("\137\193\8\198\203\186\246\239\163\197", "\129\202\168\109\171\165\195\183"))) then
+			table.insert(animated, {[LUAOBFUSACTOR_DECRYPT_STR_0("\43\86\36\204", "\134\66\56\87\184\190\116")]=inst,[LUAOBFUSACTOR_DECRYPT_STR_0("\46\62\6\175", "\85\92\81\105\219\121\139\65")]=root,[LUAOBFUSACTOR_DECRYPT_STR_0("\238\167\85\85", "\191\157\211\48\37\28")]=step});
+		end
+	end
+	if CONFIG['animations'] then
+		local t, waited = 0, 0;
+		connect(RunService.Heartbeat, function(dt)
+			waited = waited + dt;
+			if (waited < (1 / 30)) then
+				return;
+			end
+			t = t + waited;
+			waited = 0;
+			for i = #animated, 1, -1 do
+				local a = animated[i];
+				if not a['inst']['Parent'] then
+					table.remove(animated, i);
+				elseif a['root']['Visible'] then
+					a.step(a.inst, t);
+				end
+			end
+		end);
+	end
+	local function popIn(win)
+		if (not CONFIG['animations'] or win:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\234\54\199\31\59\211\26", "\90\191\127\148\124"))) then
+			return;
+		end
+		local sc = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\77\174\29\20\121\139\43", "\119\24\231\78"));
+		sc['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\161\36\160\71\210\89\33\141\61", "\113\226\77\197\42\188\32");
+		sc['Scale'] = 0.93;
+		sc['Parent'] = win;
+		local tw = tween(sc, 0.32, {[LUAOBFUSACTOR_DECRYPT_STR_0("\9\21\245\185\63", "\213\90\118\148")]=1}, Enum['EasingStyle'].Back);
+		tw['Completed']:Connect(function()
+			sc:Destroy();
+		end);
+	end
 	local function isBarObject(inst)
-		return (inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\26\15\144", "\202\88\110\226\166")) or (inst['Parent'] and (inst['Parent']['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\225\14\144", "\170\163\111\226\151")));
+		return (inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\121\47\166", "\45\59\78\212\54")) or (inst['Parent'] and (inst['Parent']['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\50\87\145", "\144\112\54\227\235\230\78\205")));
 	end
 	local function isTabSidebarBtn(inst)
-		if not inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\37\53\170\44\108\34\61\5\63\188", "\73\113\80\210\88\46\87")) then
+		if not inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\135\45\23\232\242\78\167\60\0\242", "\59\211\72\111\156\176")) then
 			return false;
 		end
 		local p = inst['Parent'];
-		return p and (p['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\178\47\223\29\235\141\37\195\21\193\147\45\192\23", "\135\225\76\173\114")) and p['Parent'] and (p['Parent']['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\46\236\186\146\185\169\179\21\227\171", "\199\122\141\216\208\204\221"));
+		return p and (p['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\125\132\241\34\66\139\234\35\73\161\241\44\67\130", "\77\46\231\131")) and p['Parent'] and (p['Parent']['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\142\85\180\98\175\64\162\79\180\71", "\32\218\52\214"));
 	end
-	local function mapBgColor(inst, c)
+	local function roleFor(inst, c)
 		if colorNear(c, ATLAS_COLORS.blue) then
-			return (isBarObject(inst) and THEME['card']) or THEME['glowA'];
+			return (isBarObject(inst) and LUAOBFUSACTOR_DECRYPT_STR_0("\77\22\35\172", "\58\46\119\81\200\145\208\37")) or LUAOBFUSACTOR_DECRYPT_STR_0("\42\143\51\169\167\169", "\86\75\236\80\204\201\221");
 		elseif colorNear(c, ATLAS_COLORS.bg) then
-			return THEME['bg'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\112\70", "\235\18\33\23\229\158");
 		elseif colorNear(c, ATLAS_COLORS.side) then
-			return THEME['card'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\83\187\211\191", "\219\48\218\161");
 		elseif colorNear(c, ATLAS_COLORS.fold) then
-			return THEME['fold'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\226\126\112\77", "\128\132\17\28\41\187\47");
 		elseif colorNear(c, ATLAS_COLORS.el) then
-			return THEME['element'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\4\62\3\55\88\15\38", "\61\97\82\102\90");
 		elseif colorNear(c, ATLAS_COLORS.div) then
-			return THEME['divider'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\168\39\189\66\195\82\12", "\105\204\78\203\43\167\55\126");
 		elseif colorNear(c, ATLAS_COLORS.fill) then
-			return THEME['glowA'];
-		elseif ((inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\143\210\8", "\150\205\189\112\144\24")) and inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\3\150\190\65\1", "\112\69\228\223\44\100\232\113")) and colorNear(c, ATLAS_COLORS.gray)) then
-			return THEME['element'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\164\169\32\27\29\16", "\49\197\202\67\126\115\100\167");
+		elseif ((inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\21\84\199", "\62\87\59\191\73\224\54")) and inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\193\16\251\196\226", "\169\135\98\154")) and colorNear(c, ATLAS_COLORS.gray)) then
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\206\123\33\89\248\61\220", "\168\171\23\68\52\157\83");
 		elseif (isTabSidebarBtn(inst) and colorNear(c, ATLAS_COLORS.white)) then
-			return THEME['glowA'];
-		elseif ((inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\231\26\6\193\181\116\164\219\7", "\230\180\127\103\179\214\28")) and inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\170\23\94\75\225", "\128\236\101\63\38\132\33")) and colorNear(c, ATLAS_COLORS.white)) then
-			return THEME['glowA'];
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\245\114\246\168\43\57", "\231\148\17\149\205\69\77");
+		elseif ((inst['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\179\162\198\233\84\247\162\168\223", "\159\224\199\167\155\55")) and inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\209\225\61\223\242", "\178\151\147\92")) and colorNear(c, ATLAS_COLORS.white)) then
+			return LUAOBFUSACTOR_DECRYPT_STR_0("\137\241\73\63\23\66\110", "\26\236\157\44\82\114\44");
 		end
 		return nil;
+	end
+	local function outline(obj)
+		local parent = obj['Parent'];
+		if (parent and parent:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\13\59\220\116\40\36\208\88\62", "\59\74\78\181")) and (parent['BackgroundTransparency'] < 1) and (parent['BackgroundColor3'] == obj['BackgroundColor3'])) then
+			return;
+		end
+		local st = ensureStroke(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\6\216\95\87\189\60\254\79\78\191\44\223\95", "\211\69\177\58\58"), THEME.stroke, 1, 0.25);
+		if not hookOnce(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\148\236\124\248\231\210\159\234\111\240\251", "\171\215\133\25\149\137")) then
+			return;
+		end
+		local inside, typing = false, false;
+		local function refresh()
+			local on = inside or typing;
+			tween(st, 0.16, {[LUAOBFUSACTOR_DECRYPT_STR_0("\194\199\62\245\253", "\34\129\168\82\154\143\80\156")]=((on and THEME['accent']) or THEME['stroke']),[LUAOBFUSACTOR_DECRYPT_STR_0("\177\160\50\5\91\94\136\151\183\61\8\81", "\233\229\210\83\107\40\46")]=((on and 0) or 0.25)});
+		end
+		connect(obj.MouseEnter, function()
+			inside = true;
+			refresh();
+		end);
+		connect(obj.MouseLeave, function()
+			inside = false;
+			refresh();
+		end);
+		local box = (obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\245\71\42\194\39\206\90", "\101\161\34\82\182")) and obj) or obj:FindFirstChildWhichIsA(LUAOBFUSACTOR_DECRYPT_STR_0("\220\8\65\234\249\237\154", "\78\136\109\57\158\187\130\226"));
+		if box then
+			connect(box.Focused, function()
+				typing = true;
+				refresh();
+			end);
+			connect(box.FocusLost, function()
+				typing = false;
+				refresh();
+			end);
+		end
+	end
+	local function sliderHandle(fill)
+		local track = fill['Parent'];
+		if (not (track and track:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\25\42\240\222\60\53\252\242\42", "\145\94\95\153"))) or (fill['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\223\194\12", "\215\157\173\116\181\46"))) then
+			return;
+		end
+		if ((fill['Size']['Y']['Scale'] < 1) or (fill['Position']['X']['Scale'] ~= 0) or hasLayout(fill)) then
+			return;
+		end
+		local size = track['AbsoluteSize'];
+		if ((size['X'] > 0) and (size['X'] < (size['Y'] * 3))) then
+			return;
+		end
+		local h = heightOf(track);
+		local knob = ensure(fill, LUAOBFUSACTOR_DECRYPT_STR_0("\19\166\138\255\223", "\186\85\212\235\146"), LUAOBFUSACTOR_DECRYPT_STR_0("\225\136\19\243\55\247\115\204\142\20", "\56\162\225\118\158\89\142"));
+		knob['AnchorPoint'] = Vector2.new(0.5, 0.5);
+		knob['BorderSizePixel'] = 0;
+		knob['BackgroundColor3'] = THEME['white'];
+		knob['ZIndex'] = fill['ZIndex'] + 1;
+		if (h and (h <= 10)) then
+			knob['Position'] = UDim2.new(1, 0, 0.5, 0);
+			knob['Size'] = UDim2.fromOffset(12, 12);
+			ensureStroke(knob, LUAOBFUSACTOR_DECRYPT_STR_0("\127\12\197\162\44\193\119\11\207\173\16\209\82\2", "\184\60\101\160\207\66"), THEME.bg, 2);
+		else
+			knob['Position'] = UDim2.new(1, -3, 0.5, 0);
+			knob['Size'] = UDim2.new(0, 3, 1, -8);
+		end
+		ensure(knob, LUAOBFUSACTOR_DECRYPT_STR_0("\4\171\95\179\35\140\121\174", "\220\81\226\28"), LUAOBFUSACTOR_DECRYPT_STR_0("\48\220\135\246\228\222\48\218\144\245\239\213", "\167\115\181\226\155\138"))['CornerRadius'] = UDim.new(1, 0);
+	end
+	local function decorate(obj, role)
+		if (isBarObject(obj) or (obj['Parent'] and obj['Parent']:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\209\33\245\89\126\127\225\247\43", "\166\130\66\135\60\27\17")))) then
+			return;
+		end
+		if isTabSidebarBtn(obj) then
+			setCorner(obj, 6);
+			return;
+		end
+		if ((role ~= LUAOBFUSACTOR_DECRYPT_STR_0("\66\69\194\113", "\80\36\42\174\21")) and (role ~= LUAOBFUSACTOR_DECRYPT_STR_0("\75\28\50\119\75\30\35", "\26\46\112\87")) and (role ~= LUAOBFUSACTOR_DECRYPT_STR_0("\184\32\168\113\177\171", "\212\217\67\203\20\223\223\37"))) then
+			return;
+		end
+		local h = heightOf(obj);
+		if (h and (h < 14)) then
+			setCorner(obj, math.ceil(h / 2));
+		elseif (obj['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\152\130\176", "\178\218\237\200")) then
+			setCorner(obj, 5);
+		else
+			setCorner(obj, ((role == LUAOBFUSACTOR_DECRYPT_STR_0("\176\186\234\212", "\176\214\213\134")) and 8) or 6);
+		end
+		if (role == LUAOBFUSACTOR_DECRYPT_STR_0("\245\174\181\209\166\66", "\57\148\205\214\180\200\54")) then
+			if obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\52\239\52\57\115", "\22\114\157\85\84")) then
+				sliderHandle(obj);
+			end
+		elseif (h and (h >= 14)) then
+			outline(obj);
+		end
+	end
+	local painted = setmetatable({}, {[LUAOBFUSACTOR_DECRYPT_STR_0("\251\244\30\203\89\243", "\200\164\171\115\164\61\150")]="k"});
+	local function paint(obj)
+		if (obj['BackgroundTransparency'] >= 1) then
+			return;
+		end
+		local c = obj['BackgroundColor3'];
+		if (painted[obj] == c) then
+			return;
+		end
+		local fillGrad = obj:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\157\253\6\72\141\167\210\10\73\143", "\227\222\148\99\37"));
+		local role = roleFor(obj, c);
+		if not role then
+			if (fillGrad and (c ~= THEME['white'])) then
+				fillGrad['Enabled'] = false;
+			end
+			return;
+		end
+		local target = THEME[role];
+		if ((role == LUAOBFUSACTOR_DECRYPT_STR_0("\50\81\81\243\247\39", "\153\83\50\50\150")) and obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\123\100\114\17\118", "\45\61\22\19\124\19\203"))) then
+			gradientOf(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\226\27\8\248\12\105\159\200\30\1", "\217\161\114\109\149\98\16"), 0, {THEME['accentLo'],THEME['accentHi']})['Enabled'] = true;
+			target = THEME['white'];
+		elseif fillGrad then
+			fillGrad['Enabled'] = false;
+		end
+		local knob = obj:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\49\41\61\113\178\109\57\46\55\126", "\20\114\64\88\28\220"));
+		if knob then
+			knob['Visible'] = role == LUAOBFUSACTOR_DECRYPT_STR_0("\48\2\209\177\246\196", "\221\81\97\178\212\152\176");
+		end
+		painted[obj] = target;
+		obj['BackgroundColor3'] = target;
+		decorate(obj, role);
+	end
+	local function tabMarker(btn)
+		if hasLayout(btn) then
+			return;
+		end
+		local mark = ensure(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\235\245\28\246\31", "\122\173\135\125\155"), LUAOBFUSACTOR_DECRYPT_STR_0("\167\200\5\180\49\40\252\133\195\45\184\45\58", "\168\228\161\96\217\95\81"));
+		mark['AnchorPoint'] = Vector2.new(0, 0.5);
+		mark['Position'] = UDim2.new(0, 0, 0.5, 0);
+		mark['BorderSizePixel'] = 0;
+		mark['BackgroundColor3'] = THEME['accentHi'];
+		mark['ZIndex'] = btn['ZIndex'] + 1;
+		ensure(mark, LUAOBFUSACTOR_DECRYPT_STR_0("\238\248\13\83\61\89\222\195", "\55\187\177\78\60\79"), LUAOBFUSACTOR_DECRYPT_STR_0("\14\199\90\230\72\214\163\34\220\81\238\84", "\224\77\174\63\139\38\175"))['CornerRadius'] = UDim.new(1, 0);
+		local shown = nil;
+		local function refresh()
+			local on = btn['BackgroundTransparency'] < 1;
+			if (on == shown) then
+				return;
+			end
+			shown = on;
+			tween(mark, 0.2, {[LUAOBFUSACTOR_DECRYPT_STR_0("\183\72\66\43", "\78\228\33\56")]=((on and UDim2.new(0, 3, 0.6, 0)) or UDim2.new(0, 3, 0, 0)),[LUAOBFUSACTOR_DECRYPT_STR_0("\236\127\177\8\130\220\113\167\13\129\250\108\179\13\150\222\127\160\6\139\205\103", "\229\174\30\210\99")]=((on and 0) or 1)});
+		end
+		refresh();
+		if hookOnce(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\56\228\131\92\227\36\13\26\239\174\94\226\54", "\89\123\141\230\49\141\93")) then
+			connect(btn:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\209\112\245\7\23\88\252\100\248\8\36\88\242\127\229\28\17\88\246\127\245\21", "\42\147\17\150\108\112")), refresh);
+		end
+	end
+	local function fontNamed(name, fallback)
+		local ok, f = pcall(function()
+			return Enum['Font'][name];
+		end);
+		return (ok and f) or fallback;
+	end
+	local FONT = fontNamed(LUAOBFUSACTOR_DECRYPT_STR_0("\45\179\36\115\227\237\29\149\44\113\244\197\10\162\36\106\234", "\136\111\198\77\31\135"), Enum['Font'].GothamMedium);
+	local FONT_BOLD = fontNamed(LUAOBFUSACTOR_DECRYPT_STR_0("\32\28\174\90\185\225\5\154\3\7\180\116\178\232\19", "\201\98\105\199\54\221\132\119"), Enum['Font'].GothamBold);
+	local function paintText(obj)
+		local c = obj['TextColor3'];
+		if colorNear(c, ATLAS_COLORS.white) then
+			obj['TextColor3'] = THEME['text'];
+		elseif colorNear(c, ATLAS_COLORS.gray) then
+			obj['TextColor3'] = THEME['subtext'];
+		elseif ((c['R'] < 0.25) and (c['G'] < 0.25) and (c['B'] < 0.25)) then
+			obj['TextColor3'] = THEME['text'];
+		end
+	end
+	local function insideConsole(obj)
+		local p = obj['Parent'];
+		while p and not p:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\138\15\145\36\7\59\139\172\5", "\204\217\108\227\65\98\85")) do
+			if (p['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\125\204\251\246\35\204\91", "\160\62\163\149\133\76")) then
+				return true;
+			end
+			p = p['Parent'];
+		end
+		return false;
+	end
+	local function swapFont(obj)
+		local old = obj['Font'];
+		if ((old == Enum['Font']['Code']) or (old == Enum['Font']['RobotoMono']) or (old == Enum['Font']['Unknown'])) then
+			return;
+		end
+		if ((obj['Text'] ~= "") and not string.find(obj.Text, LUAOBFUSACTOR_DECRYPT_STR_0("\147\183", "\163\182\192\109\79"))) then
+			return;
+		end
+		if insideConsole(obj) then
+			return;
+		end
+		local fitted = obj['TextFits'];
+		obj['Font'] = (string.find(old.Name, LUAOBFUSACTOR_DECRYPT_STR_0("\22\41\12\196", "\149\84\70\96\160"), 1, true) and FONT_BOLD) or FONT;
+		if (fitted and not obj['TextFits']) then
+			obj['Font'] = old;
+		end
+	end
+	local function styleText(obj)
+		if ((obj['Name'] ~= LUAOBFUSACTOR_DECRYPT_STR_0("\12\15\25\225\61", "\141\88\102\109")) and (type(obj.Text) == LUAOBFUSACTOR_DECRYPT_STR_0("\160\71\216\121\20\58", "\161\211\51\170\16\122\93\53")) and string.find(obj.Text, LUAOBFUSACTOR_DECRYPT_STR_0("\218\186\190\41\232", "\72\155\206\210"), 1, true)) then
+			obj['Text'] = (string.gsub(obj.Text, LUAOBFUSACTOR_DECRYPT_STR_0("\103\110\88\15\32", "\83\38\26\52\110"), CONFIG['name'] .. CONFIG['domain']));
+		end
+		if CONFIG['changeFont'] then
+			swapFont(obj);
+		end
+		paintText(obj);
+		if obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\108\18\63\82\122\24\63", "\38\56\119\71")) then
+			obj['PlaceholderColor3'] = THEME['subtext'];
+		end
+		if hookOnce(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\208\230\93\219\43\79\199\234\64\194\13\89\252\228", "\54\147\143\56\182\69")) then
+			connect(obj:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\226\132\231\93\252\217\141\240\91\140", "\191\182\225\159\41")), function()
+				paintText(obj);
+			end);
+		end
+	end
+	local function styleGuiObject(obj)
+		if (isOurs(obj) or (obj['Parent'] and isOurs(obj.Parent))) then
+			return;
+		end
+		if not obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\12\7\33\122\137\141\199\40\6", "\162\75\114\72\53\235\231")) then
+			return;
+		end
+		if obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\191\63\86\237\95\14\133\50\67\196\65\3\129\57", "\98\236\92\36\130\51")) then
+			obj['ScrollBarImageColor3'] = THEME['scrollbar'];
+			obj['ScrollBarThickness'] = math.min(obj.ScrollBarThickness, 4);
+		end
+		paint(obj);
+		if isTabSidebarBtn(obj) then
+			tabMarker(obj);
+		end
+		if hookOnce(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\135\16\9\183\75\177\151\55\140\22\3\177", "\80\196\121\108\218\37\200\213")) then
+			local function repaint()
+				paint(obj);
+			end
+			connect(obj:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\34\114\1\116\76\28\133\21\125\6\92\68\2\133\18\32", "\234\96\19\98\31\43\110")), repaint);
+			connect(obj:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\36\30\81\204\171\96\132\19\17\86\243\190\115\133\21\15\83\213\169\124\136\31", "\235\102\127\50\167\204\18")), repaint);
+		end
+		if (obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\100\164\237\55\104\47\82\164\249", "\78\48\193\149\67\36")) or obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\4\27\152\12\99\37\10\148\23\79", "\33\80\126\224\120")) or obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\216\173\27\208\126\227\176", "\60\140\200\99\164"))) then
+			styleText(obj);
+		end
+	end
+	local function addBulbs(bar, root)
+		local wire = ensure(bar, LUAOBFUSACTOR_DECRYPT_STR_0("\161\230\5\43\167", "\194\231\148\100\70"), LUAOBFUSACTOR_DECRYPT_STR_0("\101\69\196\174\248\209\100\89\205\161\229", "\168\38\44\161\195\150"));
+		wire['BackgroundTransparency'] = 1;
+		wire['Size'] = UDim2.new(1, 0, 0, 6);
+		wire['Position'] = UDim2.new(0, 0, 1, -5);
+		wire['ZIndex'] = 8;
+		local count = 16;
+		for i = 1, count do
+			local col = BULBS[((i - 1) % #BULBS) + 1];
+			local b = ensure(wire, LUAOBFUSACTOR_DECRYPT_STR_0("\166\238\131\123\53", "\118\224\156\226\22\80\136\214"), LUAOBFUSACTOR_DECRYPT_STR_0("\97\231\92\141\76\247\123\149\78\236", "\224\34\142\57") .. i);
+			b['AnchorPoint'] = Vector2.new(0.5, 0.5);
+			b['Position'] = UDim2.new((i - 0.5) / count, 0, 0.5, 0);
+			b['Size'] = UDim2.fromOffset(4, 5);
+			b['BorderSizePixel'] = 0;
+			b['BackgroundColor3'] = col;
+			b['ZIndex'] = 9;
+			ensure(b, LUAOBFUSACTOR_DECRYPT_STR_0("\235\142\230\210\97\255\88\28", "\110\190\199\165\189\19\145\61"), LUAOBFUSACTOR_DECRYPT_STR_0("\249\226\114\229\133\222\249\228\101\230\142\213", "\167\186\139\23\136\235"))['CornerRadius'] = UDim.new(1, 0);
+			local halo = ensureStroke(b, LUAOBFUSACTOR_DECRYPT_STR_0("\57\188\141\0\20\172\170\24\22\183\175\1\21\162", "\109\122\213\232"), col, 2, 0.7);
+			animate(b, root, function(inst, t)
+				local k = 0.5 + (0.5 * math.sin((t * 3) - (i * 0.9)));
+				inst['BackgroundTransparency'] = 0.45 * (1 - k);
+				halo['Transparency'] = 0.92 - (0.32 * k);
+			end);
+		end
 	end
 	local function styleBar(bar, subtitle)
 		if not bar then
 			return;
 		end
+		local root = bar['Parent'];
 		bar['BackgroundColor3'] = THEME['card'];
 		for _, ch in ipairs(bar:GetChildren()) do
-			if (ch:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\138\187\16\73\179", "\175\204\201\113\36\214\139")) and (ch['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\97\222\52\209\1", "\100\39\172\85\188"))) then
+			if (ch:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\200\229\163\61\235", "\80\142\151\194")) and (ch['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\37\212\118\65\6", "\44\99\166\23"))) then
 				ch['BackgroundColor3'] = THEME['card'];
 			end
 		end
-		local line = bar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\142\113\188\141\61\180\90\184\146\18\174\123\188\142\39", "\83\205\24\217\224"));
-		if not line then
-			line = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\192\215\204\48\227", "\93\134\165\173"));
-			line['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\157\251\196\207\52\215\144\127\172\211\194\193\63\192\166", "\30\222\146\161\162\90\174\210");
+		if not hasLayout(bar) then
+			local line = ensure(bar, LUAOBFUSACTOR_DECRYPT_STR_0("\90\229\40\59\54", "\196\28\151\73\86\83"), LUAOBFUSACTOR_DECRYPT_STR_0("\208\10\44\29\140\65\58\119\225\34\42\19\135\86\12", "\22\147\99\73\112\226\56\120"));
 			line['BorderSizePixel'] = 0;
 			line['ZIndex'] = 6;
-			line['Parent'] = bar;
-		end
-		line['Size'] = UDim2.new(1, 0, 0, 2);
-		line['Position'] = UDim2.new(0, 0, 1, -2);
-		line['BackgroundColor3'] = THEME['accent'];
-		line['BackgroundTransparency'] = 0.2;
-		ensureAccentGradient(line, LUAOBFUSACTOR_DECRYPT_STR_0("\198\71\117\7\235\87\87\24\228\74", "\106\133\46\16"), 0);
-		local badge = bar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\123\41\118\241\84\89\113\35\124\242\120\65\92\39\118", "\32\56\64\19\156\58"));
-		if not badge then
-			badge = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\110\205\253\66\118\243\130\95\196", "\224\58\168\133\54\58\146"));
-			badge['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\122\95\78\240\123\159\174\8\86\88\105\252\113\129\130", "\107\57\54\43\157\21\230\231");
+			line['Size'] = UDim2.new(1, 0, 0, 1);
+			line['Position'] = UDim2.new(0, 0, 1, -1);
+			line['BackgroundColor3'] = THEME['white'];
+			line['BackgroundTransparency'] = 0;
+			local lineGrad = gradientOf(line, LUAOBFUSACTOR_DECRYPT_STR_0("\155\124\231\248\131\161\82\240\244\137", "\237\216\21\130\149"), 0, {THEME['divider'],THEME['accentLo'],THEME['accentHi'],THEME['accentLo'],THEME['divider']});
+			animate(lineGrad, root, function(g, t)
+				g['Offset'] = Vector2.new(math.sin(t * 0.7) * 0.4, 0);
+			end);
+			local badge = ensure(bar, LUAOBFUSACTOR_DECRYPT_STR_0("\182\75\71\75\156\200\92\135\66", "\62\226\46\63\63\208\169"), LUAOBFUSACTOR_DECRYPT_STR_0("\198\16\80\142\17\20\6\93\234\23\119\130\27\10\42", "\62\133\121\53\227\127\109\79"));
 			badge['BorderSizePixel'] = 0;
 			badge['Font'] = Enum['Font']['GothamBold'];
-			badge['Text'] = "C";
+			badge['Text'] = ((LOGO == "") and CONFIG['logoText']) or "";
 			badge['TextColor3'] = THEME['bg'];
 			badge['TextSize'] = 11;
 			badge['ZIndex'] = 7;
-			local corner = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\238\162\50\250\171\210\202\201", "\175\187\235\113\149\217\188"));
-			corner['CornerRadius'] = UDim.new(0, 5);
-			corner['Parent'] = badge;
-			badge['Parent'] = bar;
+			badge['Size'] = ((LOGO == "") and UDim2.fromOffset(18, 18)) or UDim2.fromOffset(22, 22);
+			badge['BackgroundTransparency'] = ((LOGO == "") and 0) or 1;
+			badge['AnchorPoint'] = Vector2.new(0, 0.5);
+			badge['Position'] = UDim2.new(0, 7, 0.5, 0);
+			badge['BackgroundColor3'] = THEME['white'];
+			local corner = badge:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\37\61\17\250\196\160\167\2", "\194\112\116\82\149\182\206")) or ensure(badge, LUAOBFUSACTOR_DECRYPT_STR_0("\12\129\111\23\210\236\11\43", "\110\89\200\44\120\160\130"), LUAOBFUSACTOR_DECRYPT_STR_0("\136\202\78\75\77\83\24\66\185\205\78\84", "\45\203\163\43\38\35\42\91"));
+			corner['CornerRadius'] = UDim.new(0, 6);
+			gradientOf(badge, LUAOBFUSACTOR_DECRYPT_STR_0("\241\140\217\46\137\176\118\211\129\219\38\160\187\85\214", "\52\178\229\188\67\231\201"), 45, {THEME['white'],THEME['accentHi'],THEME['accent']});
+			if (LOGO ~= "") then
+				logoImage(badge, UDim2.fromScale(1, 1), 8);
+			end
+			if CONFIG['christmas'] then
+				addBulbs(bar, root);
+			end
 		end
-		badge['Size'] = UDim2.fromOffset(18, 18);
-		badge['AnchorPoint'] = Vector2.new(0, 0.5);
-		badge['Position'] = UDim2.new(0, 7, 0.5, 0);
-		badge['BackgroundColor3'] = THEME['accent'];
-		ensureAccentGradient(badge, LUAOBFUSACTOR_DECRYPT_STR_0("\31\166\132\65\237\96\90\61\171\134\73\196\107\121\56", "\24\92\207\225\44\131\25"), 135);
-		local title = bar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\127\218\172\64\30", "\29\43\179\216\44\123"));
-		if (title and title:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\137\220\56\88\145\216\34\73\177", "\44\221\185\64"))) then
+		local title = bar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\21\72\68\8\242", "\67\65\33\48\100\151\60"));
+		if (title and title:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\235\226\182\204\223\222\229\171\212", "\147\191\135\206\184"))) then
 			title['RichText'] = true;
-			title['Position'] = UDim2.new(0, 31, 0, 0);
+			title['Position'] = UDim2.new(0, ((LOGO == "") and 32) or 36, 0, 0);
 			title['TextColor3'] = THEME['text'];
-			local desired = string.format('ciemny<font color="#96969E">.wtf</font> <font color="#7882FF">%s</font>', subtitle);
+			local desired = string.format('<b>%s</b><font color="#9696A4">%s</font>  <font color="#8F7BFF"><b>%s</b></font>', CONFIG.name, CONFIG.domain, subtitle);
 			if (title['Text'] ~= desired) then
 				title['Text'] = desired;
 			end
-			if not title:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\34\238\77\82\125\24\207\71\80\120\4\227", "\19\97\135\40\63")) then
-				title:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\141\85\54\54\33\40\134\83\60\48\42\53", "\81\206\60\83\91\79"), true);
-				table.insert(conns, title:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\122\174\200\102", "\196\46\203\176\18\79\163\45")):Connect(function()
+			if hookOnce(title, LUAOBFUSACTOR_DECRYPT_STR_0("\167\33\163\204\214\74\154\139\39\173\196\220", "\210\228\72\198\161\184\51")) then
+				connect(title:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\2\76\235\4", "\174\86\41\147\112\19")), function()
 					if (title['Text'] ~= desired) then
 						title['RichText'] = true;
 						title['Text'] = desired;
 					end
-				end));
+				end);
 			end
 		end
 	end
+	local function glowBorder(obj, thickness)
+		local st = ensureStroke(obj, LUAOBFUSACTOR_DECRYPT_STR_0("\120\9\136\6\43\22\38\162\85\51\153\25\42\4\20", "\203\59\96\237\107\69\111\113"), THEME.white, thickness, 0);
+		local g = gradientOf(st, LUAOBFUSACTOR_DECRYPT_STR_0("\7\31\169\236\63\233\228\48\4\163\234\52\215\197\37\18", "\183\68\118\204\129\81\144"), 35, {THEME['accentHi'],THEME['accentLo'],THEME['stroke'],THEME['stroke'],THEME['stroke'],THEME['accentLo'],THEME['accent']});
+		animate(g, obj, function(inst, t)
+			inst['Rotation'] = (35 + (t * 36)) % 360;
+		end);
+	end
+	local function styleWindow(win, subtitle)
+		if not (win and win:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\40\191\113\233\14", "\226\110\205\16\132\107"))) then
+			return;
+		end
+		win['BackgroundColor3'] = THEME['bg'];
+		local old = win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\200\202\229\212\79\242\224\239\215\114\255\209\239\210\68", "\33\139\163\128\185"));
+		if old then
+			old:Destroy();
+		end
+		glowBorder(win, 1.4);
+		ensureStroke(win, LUAOBFUSACTOR_DECRYPT_STR_0("\116\81\1\211\89\65\44\223\91\87\85", "\190\55\56\100"), THEME.accentLo, 4, 0.86);
+		ensureStroke(win, LUAOBFUSACTOR_DECRYPT_STR_0("\117\166\57\19\29\250\219\87\163\51\76", "\147\54\207\92\126\115\131"), THEME.accentLo, 9, 0.93);
+		ensureStroke(win, LUAOBFUSACTOR_DECRYPT_STR_0("\46\56\48\112\3\103\37\48\57\114\94", "\30\109\81\85\29\109"), THEME.accentLo, 15, 0.965);
+		styleBar(win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\221\112\70", "\156\159\17\52\214\86\190")), subtitle);
+		if hookOnce(win, LUAOBFUSACTOR_DECRYPT_STR_0("\141\230\184\177\160\246\141\179\190\199\178\179\165", "\220\206\143\221")) then
+			if win['Visible'] then
+				popIn(win);
+			end
+			connect(win:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\176\116\62\30\218\192\215", "\178\230\29\77\119\184\172")), function()
+				if win['Visible'] then
+					popIn(win);
+				end
+			end);
+		end
+	end
 	local function styleFloatButton(btn)
-		if not (btn and btn:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\145\47\127\25\33\217\250\172\54\113\16", "\143\216\66\30\126\68\155"))) then
+		if not (btn and btn:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\220\179\11\28\114\218\224\170\30\20\121", "\152\149\222\106\123\23"))) then
 			return;
 		end
 		btn['Image'] = "";
 		btn['BackgroundColor3'] = THEME['bg'];
-		btn['BackgroundTransparency'] = 0.08;
-		local img = btn:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\131\197\12\204\192", "\129\202\168\109\171\165\195\183"));
-		if (img and img:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\5\77\62\247\220\30\227\33\76", "\134\66\56\87\184\190\116"))) then
+		btn['BackgroundTransparency'] = 0.05;
+		local img = btn:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\244\43\247\68\176", "\213\189\70\150\35"));
+		if (img and img:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\104\64\125\39\77\95\113\11\91", "\104\47\53\20"))) then
 			img['Visible'] = false;
 		end
-		local corner = btn:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\9\24\42\180\11\229\36\39", "\85\92\81\105\219\121\139\65"));
-		if not corner then
-			corner = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\200\154\115\74\110\209\248\161", "\191\157\211\48\37\28"));
-			corner['Parent'] = btn;
+		local corner = btn:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\150\101\162\19\174\1\166\94", "\111\195\44\225\124\220")) or ensure(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\237\111\35\124\185\165\221\84", "\203\184\38\96\19\203"), LUAOBFUSACTOR_DECRYPT_STR_0("\26\122\124\76\192\32\80\118\83\192\60\97", "\174\89\19\25\33"));
+		corner['CornerRadius'] = UDim.new(0, 14);
+		local old = btn:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\12\27\87\67\249\158\59\38\30\94\125\227\149\4\36\23", "\107\79\114\50\46\151\231"));
+		if old then
+			old:Destroy();
 		end
-		corner['CornerRadius'] = UDim.new(0, 12);
-		ensureStroke(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\252\22\241\17\52\198\47\253\16\54\236\11\230\19\49\218", "\90\191\127\148\124"), THEME.glowA, 1.6);
-		local lbl = btn:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\91\142\43\26\118\158\30\30\116\139\26\18\96\147", "\119\24\231\78"));
-		if not lbl then
-			lbl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\182\40\189\94\240\65\19\135\33", "\113\226\77\197\42\188\32"));
-			lbl['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\25\31\241\184\52\15\196\188\54\26\192\176\34\2", "\213\90\118\148");
+		glowBorder(btn, 1.8);
+		ensureStroke(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\26\175\176\36\132\32\159\193\53\169\228", "\160\89\198\213\73\234\89\215"), THEME.accentLo, 5, 0.85);
+		if (LOGO ~= "") then
+			local letter = btn:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\107\120\177\243\203\81\65\189\242\201\124\116\172\234", "\165\40\17\212\158"));
+			if letter then
+				letter:Destroy();
+			end
+			logoImage(btn, UDim2.fromScale(0.82, 0.82), btn['ZIndex'] + 2);
+		else
+			local lbl = ensure(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\209\220\16\39\10\228\219\13\63", "\70\133\185\104\83"), LUAOBFUSACTOR_DECRYPT_STR_0("\39\76\65\39\199\29\117\77\38\197\48\64\92\62", "\169\100\37\36\74"));
 			lbl['Size'] = UDim2.fromScale(1, 1);
 			lbl['BackgroundTransparency'] = 1;
 			lbl['Font'] = Enum['Font']['GothamBold'];
-			lbl['Text'] = "C";
-			lbl['TextSize'] = 20;
-			lbl['TextColor3'] = THEME['accent'];
+			lbl['Text'] = CONFIG['logoText'];
+			lbl['TextSize'] = 22;
+			lbl['TextColor3'] = THEME['white'];
 			lbl['ZIndex'] = btn['ZIndex'] + 2;
-			ensureAccentGradient(lbl, LUAOBFUSACTOR_DECRYPT_STR_0("\120\39\177\91\67\66\30\189\90\65\124\60\181\82", "\45\59\78\212\54"), 45);
-			lbl['Parent'] = btn;
+			gradientOf(lbl, LUAOBFUSACTOR_DECRYPT_STR_0("\35\142\167\93\14\158\146\89\12\139\133\66\1\131", "\48\96\231\194"), 45, {THEME['white'],THEME['accentHi'],THEME['accent']});
 		end
-	end
-	local function styleGuiObject(obj)
-		if obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\35\85\145\132\138\34\164\254\23\112\145\138\139\43", "\144\112\54\227\235\230\78\205")) then
-			obj['ScrollBarImageColor3'] = THEME['scrollbar'];
-		end
-		if (obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\148\61\6\211\210\81\182\43\27", "\59\211\72\111\156\176")) and (obj['BackgroundTransparency'] < 1)) then
-			local mapped = mapBgColor(obj, obj.BackgroundColor3);
-			if (mapped and (obj['BackgroundColor3'] ~= mapped)) then
-				obj['BackgroundColor3'] = mapped;
-			end
-			if not obj:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\109\142\230\32\64\158\193\42\102\136\236\38", "\77\46\231\131")) then
-				obj:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\153\93\179\77\180\77\148\71\146\91\185\75", "\32\218\52\214"), true);
-				table.insert(conns, obj:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\108\22\50\163\246\162\74\79\64\19\18\167\253\191\87\9", "\58\46\119\81\200\145\208\37")):Connect(function()
-					if (obj['BackgroundTransparency'] < 1) then
-						local m = mapBgColor(obj, obj.BackgroundColor3);
-						if (m and (obj['BackgroundColor3'] ~= m)) then
-							obj['BackgroundColor3'] = m;
-						end
-					end
-				end));
-			end
-		end
-		if (obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\31\137\40\184\133\188\52\46\128", "\86\75\236\80\204\201\221")) or obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\70\68\111\145\220\158\102\85\120\139", "\235\18\33\23\229\158")) or obj:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\100\191\217\175\114\181\217", "\219\48\218\161"))) then
-			if ((obj['Name'] ~= LUAOBFUSACTOR_DECRYPT_STR_0("\199\120\121\68\213\86\201\231\126\114\107\218\75\231\225", "\128\132\17\28\41\187\47")) and (obj['Name'] ~= LUAOBFUSACTOR_DECRYPT_STR_0("\34\59\3\55\83\24\2\15\54\81\53\55\30\46", "\61\97\82\102\90")) and (obj['Name'] ~= LUAOBFUSACTOR_DECRYPT_STR_0("\152\39\191\71\194", "\105\204\78\203\43\167\55\126"))) then
-				if ((type(obj.Text) == LUAOBFUSACTOR_DECRYPT_STR_0("\182\190\49\23\29\3", "\49\197\202\67\126\115\100\167")) and string.find(obj.Text, LUAOBFUSACTOR_DECRYPT_STR_0("\22\79\211\40\147", "\62\87\59\191\73\224\54"), 1, true)) then
-					obj['Text'] = string.gsub(obj.Text, LUAOBFUSACTOR_DECRYPT_STR_0("\198\22\246\200\244", "\169\135\98\154"), LUAOBFUSACTOR_DECRYPT_STR_0("\200\126\33\89\243\42\134\220\99\34", "\168\171\23\68\52\157\83"));
-				end
+		if hookOnce(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\235\83\11\32\23\193\137\143\199\91\26\5\22\215\164", "\227\168\58\110\77\121\184\207")) then
+			local sc = btn:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\78\21\140\67\176\215\116", "\197\27\92\223\32\209\187\17"));
+			if (not sc or (sc['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\32\86\198\246\13\70\240\248\2\83\198", "\155\99\63\163"))) then
+				sc = sc or ensure(btn, LUAOBFUSACTOR_DECRYPT_STR_0("\183\248\146\142\184\136\135", "\228\226\177\193\237\217"), LUAOBFUSACTOR_DECRYPT_STR_0("\23\185\38\235\58\169\16\229\53\188\38", "\134\84\208\67"));
+				connect(btn.MouseEnter, function()
+					tween(sc, 0.18, {[LUAOBFUSACTOR_DECRYPT_STR_0("\32\175\135\80\22", "\60\115\204\230")]=1.08}, Enum['EasingStyle'].Back);
+				end);
+				connect(btn.MouseLeave, function()
+					tween(sc, 0.18, {[LUAOBFUSACTOR_DECRYPT_STR_0("\212\57\234\124\226", "\16\135\90\139")]=1});
+				end);
 			end
 		end
 	end
 	local function isAtlasGui(sg)
-		if not (sg and sg:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\199\114\231\168\32\35\160\225\120", "\231\148\17\149\205\69\77")) and sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\183\174\201\255\88\232", "\159\224\199\167\155\55"))) then
+		if not (sg and sg:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\103\119\20\54\75\90\95\65\125", "\24\52\20\102\83\46\52")) and sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\243\38\47\32\0\211", "\111\164\79\65\68"))) then
 			return false;
 		end
-		local win = sg['Window'];
-		return (win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\213\242\46", "\178\151\147\92")) ~= nil) and (win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\184\252\78\16\7\88\110\131\243\95", "\26\236\157\44\82\114\44")) ~= nil);
+		local win = sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\241\208\141\218\33\253", "\138\166\185\227\190\78"));
+		return (win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\233\117\215", "\121\171\20\165\87\50\67")) ~= nil) and (win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\242\57\187\20\172\22\210\55\183\37", "\98\166\88\217\86\217")) ~= nil);
 	end
 	local function applyThemeToScreenGui(sg)
 		if not isAtlasGui(sg) then
 			return;
 		end
-		local win = sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\29\39\219\95\37\57", "\59\74\78\181"));
-		if (win and win:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\3\195\91\87\182", "\211\69\177\58\58"))) then
-			win['BackgroundColor3'] = THEME['bg'];
-			ensureStroke(win, LUAOBFUSACTOR_DECRYPT_STR_0("\148\236\124\248\231\210\128\236\119\198\253\217\184\238\124", "\171\215\133\25\149\137"), THEME.stroke, 1);
-			styleBar(win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\195\201\32", "\34\129\168\82\154\143\80\156")), LUAOBFUSACTOR_DECRYPT_STR_0("\167\129\0", "\233\229\210\83\107\40\46"));
+		local titles = {[LUAOBFUSACTOR_DECRYPT_STR_0("\193\255\119\5\137\203", "\188\150\150\25\97\230")]=LUAOBFUSACTOR_DECRYPT_STR_0("\248\186\108", "\141\186\233\63\98\108"),[LUAOBFUSACTOR_DECRYPT_STR_0("\210\229\34\165\42\253\239", "\69\145\138\76\214")]=LUAOBFUSACTOR_DECRYPT_STR_0("\83\192\135\154\176\26\117", "\118\16\175\233\233\223")};
+		for name, subtitle in pairs(titles) do
+			styleWindow(sg:FindFirstChild(name), subtitle);
 		end
-		local con = sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\226\77\60\197\10\205\71", "\101\161\34\82\182"));
-		if (con and con:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\206\31\88\243\222", "\78\136\109\57\158\187\130\226"))) then
-			con['BackgroundColor3'] = THEME['bg'];
-			ensureStroke(con, LUAOBFUSACTOR_DECRYPT_STR_0("\29\54\252\252\48\38\218\254\48\12\237\227\49\52\252", "\145\94\95\153"), THEME.stroke, 1);
-			styleBar(con:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\223\204\6", "\215\157\173\116\181\46")), LUAOBFUSACTOR_DECRYPT_STR_0("\22\187\133\225\213\57\177", "\186\85\212\235\146"));
-		end
-		local floatBtn = sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\224\148\2\234\54\224", "\56\162\225\118\158\89\142"));
-		if floatBtn then
-			styleFloatButton(floatBtn);
-		end
+		styleFloatButton(sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\169\145\33\175\225\133", "\29\235\228\85\219\142\235")));
 		for _, d in ipairs(sg:GetDescendants()) do
 			styleGuiObject(d);
 		end
-		if not sg:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\127\12\197\162\44\193\120\0\211\172\10\215\83\14", "\184\60\101\160\207\66")) then
-			sg:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\18\139\121\177\63\155\88\185\34\129\84\179\62\137", "\220\81\226\28"), true);
-			table.insert(conns, sg['DescendantAdded']:Connect(function(d)
+		if hookOnce(sg, LUAOBFUSACTOR_DECRYPT_STR_0("\30\221\191\208\121\87\3\87\46\215\146\210\120\69", "\50\93\180\218\189\23\46\71")) then
+			connect(sg.DescendantAdded, function(d)
+				if isOurs(d) then
+					return;
+				end
 				task.defer(function()
-					if (d and d['Parent']) then
-						if (d == win:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\49\212\144", "\167\115\181\226\155\138"))) then
-							styleBar(d, LUAOBFUSACTOR_DECRYPT_STR_0("\192\17\212", "\166\130\66\135\60\27\17"));
-						elseif (con and (d == con:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\102\75\220", "\80\36\42\174\21")))) then
-							styleBar(d, LUAOBFUSACTOR_DECRYPT_STR_0("\109\31\57\105\65\28\50", "\26\46\112\87"));
-						elseif (d == sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\155\54\191\96\176\177", "\212\217\67\203\20\223\223\37"))) then
-							styleFloatButton(d);
-						end
-						styleGuiObject(d);
+					local parent = d['Parent'];
+					if not parent then
+						return;
 					end
+					if ((parent == sg) and titles[d['Name']]) then
+						styleWindow(d, titles[d['Name']]);
+					elseif ((d['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\252\165\73", "\40\190\196\59\44\36\188")) and (parent['Parent'] == sg) and titles[parent['Name']]) then
+						styleBar(d, titles[parent['Name']]);
+					elseif ((parent == sg) and (d['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\30\80\200\160\245\115", "\109\92\37\188\212\154\29"))) then
+						styleFloatButton(d);
+					end
+					styleGuiObject(d);
 				end);
-			end));
+			end);
 		end
 	end
 	local function getUiRoot()
-		if (type(gethui) == LUAOBFUSACTOR_DECRYPT_STR_0("\188\152\166\209\174\132\167\220", "\178\218\237\200")) then
+		if (type(gethui) == LUAOBFUSACTOR_DECRYPT_STR_0("\2\250\170\192\37\83\11\225", "\58\100\143\196\163\81")) then
 			local ok, hui = pcall(gethui);
-			if (ok and (typeof(hui) == LUAOBFUSACTOR_DECRYPT_STR_0("\159\187\245\196\183\187\229\213", "\176\214\213\134"))) then
+			if (ok and (typeof(hui) == LUAOBFUSACTOR_DECRYPT_STR_0("\51\76\48\183\62\71\230\11", "\110\122\34\67\195\95\41\133"))) then
 				return hui;
 			end
 		end
@@ -294,7 +706,7 @@ do
 				applyThemeToScreenGui(ch);
 			end
 		end
-		table.insert(conns, root['ChildAdded']:Connect(function(ch)
+		connect(root.ChildAdded, function(ch)
 			task.defer(function()
 				for _ = 1, 50 do
 					if isAtlasGui(ch) then
@@ -304,30 +716,28 @@ do
 					task.wait(0.05);
 				end
 			end);
-		end));
+		end);
 	end
 	local function hookHiveLabel(lbl)
-		if not (lbl and lbl:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\192\168\174\192\132\87\91\241\161", "\57\148\205\214\180\200\54")) and (lbl['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\61\234\59\49\100\60\252\56\49", "\22\114\157\85\84"))) then
+		if not (lbl and lbl:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\65\180\67\94\250\116\179\94\70", "\182\21\209\59\42")) and (lbl['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\152\64\203\24\51\144\182\90\192", "\222\215\55\165\125\65"))) then
 			return;
 		end
-		if (lbl['Text'] == LUAOBFUSACTOR_DECRYPT_STR_0("\229\223\31\197\78", "\200\164\171\115\164\61\150")) then
-			lbl['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\189\253\6\72\141\167\186\20\81\133", "\227\222\148\99\37");
+		local function rename()
+			if (lbl['Text'] == LUAOBFUSACTOR_DECRYPT_STR_0("\13\197\202\27\225", "\42\76\177\166\122\146\161\141")) then
+				lbl['Text'] = CONFIG['name'] .. CONFIG['domain'];
+			end
 		end
-		if not lbl:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\16\91\87\251\247\42\122\91\224\252\27\93\93\253", "\153\83\50\50\150")) then
-			lbl:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\126\127\118\17\125\178\101\84\96\118\52\124\164\70", "\45\61\22\19\124\19\203"), true);
-			table.insert(conns, lbl:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\245\23\21\225", "\217\161\114\109\149\98\16")):Connect(function()
-				if (lbl['Text'] == LUAOBFUSACTOR_DECRYPT_STR_0("\51\52\52\125\175", "\20\114\64\88\28\220")) then
-					lbl['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\50\8\215\185\246\201\243\38\21\212", "\221\81\97\178\212\152\176");
-				end
-			end));
+		rename();
+		if hookOnce(lbl, LUAOBFUSACTOR_DECRYPT_STR_0("\134\131\0\195\119\111\141\131\19\203\81\121\170\129", "\22\197\234\101\174\25")) then
+			connect(lbl:GetPropertyChangedSignal(LUAOBFUSACTOR_DECRYPT_STR_0("\25\49\189\200", "\230\77\84\197\188\22\207\183")), rename);
 		end
 	end
-	local hc = workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\229\232\19\254\3\206\232\16\249\9", "\122\173\135\125\155"));
+	local hc = workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\209\27\200\249\149\162\255\56\251\7", "\85\153\116\166\156\236\193\144"));
 	if hc then
 		for _, d in ipairs(hc:GetDescendants()) do
 			hookHiveLabel(d);
 		end
-		table.insert(conns, hc['DescendantAdded']:Connect(hookHiveLabel));
+		connect(hc.DescendantAdded, hookHiveLabel);
 	end
 end
 
