@@ -24,7 +24,7 @@ local function LUAOBFUSACTOR_DECRYPT_STR_0(LUAOBFUSACTOR_STR, LUAOBFUSACTOR_KEY)
 	return obf_tableconcat(result);
 end
 local REPO_BASE = LUAOBFUSACTOR_DECRYPT_STR_0("\217\215\207\53\245\225\136\81\195\194\204\107\225\178\211\22\196\193\206\54\227\169\196\17\223\215\222\43\242\245\196\17\220\140\216\44\227\182\201\7\198\215\221\106\229\178\194\19\223\218\150\33\239\168\211\81\220\194\210\43\169", "\126\177\163\187\69\134\219\167");
-local HUB_VERSION = LUAOBFUSACTOR_DECRYPT_STR_0("\114\131\122\139\172", "\156\67\173\74\165");
+local HUB_VERSION = LUAOBFUSACTOR_DECRYPT_STR_0("\114\131\122\139\173", "\156\67\173\74\165");
 local Players = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\4\187\72\15\185\52\85", "\38\84\215\41\118\220\70"));
 local ReplicatedStorage = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\98\19\50\30\247\83\23\54\23\250\99\2\45\0\255\87\19", "\158\48\118\66\114"));
 local RunService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\153\49\30\5\118\183\237\162\39\21", "\155\203\68\112\86\19\197"));
@@ -75,8 +75,19 @@ local function restoreCap()
 		pcall(setthreadidentity, mainIdentity);
 	end
 end
+local function withGameCap(fn, a1, a2, a3, a4, a5)
+	if (type(fn) ~= LUAOBFUSACTOR_DECRYPT_STR_0("\1\251\171\205\19\231\170\192", "\174\103\142\197")) then
+		return false;
+	end
+	if (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\80\61\81\59\49\87\247\88", "\152\54\72\63\88\69\62")) then
+		pcall(setthreadidentity, 2);
+	end
+	local ok, r1, r2 = pcall(fn, a1, a2, a3, a4, a5);
+	restoreCap();
+	return ok, r1, r2;
+end
 local function safeRequire(inst)
-	if (not inst or not inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\42\225\161\219\11\235\150\205\21\231\181\218", "\174\103\142\197"))) then
+	if (not inst or not inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\249\203\234\73\216\193\221\95\198\205\254\72", "\60\180\164\142"))) then
 		return nil;
 	end
 	local ok, res = pcall(require, inst);
@@ -84,15 +95,12 @@ local function safeRequire(inst)
 	if (ok and (res ~= nil)) then
 		return res;
 	end
-	if ((type(getthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\80\61\81\59\49\87\247\88", "\152\54\72\63\88\69\62")) and (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\210\209\224\95\192\205\225\82", "\60\180\164\142"))) then
-		local okId, prev = pcall(getthreadidentity);
-		if (okId and (type(prev) == LUAOBFUSACTOR_DECRYPT_STR_0("\86\75\8\43\34\255", "\114\56\62\101\73\71\141")) and (prev ~= 2)) then
-			pcall(setthreadidentity, 2);
-			local ok2, res2 = pcall(require, inst);
-			pcall(setthreadidentity, prev);
-			if (ok2 and (res2 ~= nil)) then
-				return res2;
-			end
+	if (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\94\75\11\42\51\228\29\86", "\114\56\62\101\73\71\141")) then
+		pcall(setthreadidentity, 2);
+		local ok2, res2 = pcall(require, inst);
+		restoreCap();
+		if (ok2 and (res2 ~= nil)) then
+			return res2;
 		end
 	end
 	return nil;
@@ -241,16 +249,14 @@ local function releaseAiMovement()
 end
 local function safeTouchPress(bindList)
 	if (Controls and (type(Controls.TouchPress) == LUAOBFUSACTOR_DECRYPT_STR_0("\20\53\54\127\168\125\29\46", "\20\114\64\88\28\220"))) then
-		pcall(Controls.TouchPress, bindList);
-		restoreCap();
+		withGameCap(Controls.TouchPress, bindList);
 	end
 end
 local function safeTouchSet(actionName)
 	if (Controls and (type(Controls.TouchPress) == LUAOBFUSACTOR_DECRYPT_STR_0("\55\20\220\183\236\217\178\63", "\221\81\97\178\212\152\176")) and (type(Controls.TouchRelease) == LUAOBFUSACTOR_DECRYPT_STR_0("\203\242\19\248\14\196\232\19", "\122\173\135\125\155"))) then
-		pcall(Controls.TouchPress, {actionName});
-		restoreCap();
+		withGameCap(Controls.TouchPress, {actionName});
 		task.delay(0.05, function()
-			pcall(Controls.TouchRelease, {actionName});
+			withGameCap(Controls.TouchRelease, {actionName});
 		end);
 	end
 end
@@ -260,15 +266,24 @@ local function isUserHoldingMove()
 	local rKey = (binds and binds['Right'] and Enum['KeyCode'][binds['Right']]) or Enum['KeyCode']['D'];
 	return UserInputService:IsKeyDown(lKey) or UserInputService:IsKeyDown(rKey);
 end
+local function extractLandX(val)
+	if ((typeof(val) == LUAOBFUSACTOR_DECRYPT_STR_0("\178\196\3\173\48\35\155", "\168\228\161\96\217\95\81")) or (typeof(val) == LUAOBFUSACTOR_DECRYPT_STR_0("\237\212\45\72\32\69\137", "\55\187\177\78\60\79"))) then
+		return val['X'];
+	elseif (type(val) == LUAOBFUSACTOR_DECRYPT_STR_0("\35\219\82\233\67\221", "\224\77\174\63\139\38\175")) then
+		return val;
+	end
+	return nil;
+end
 local function updateBallPrediction()
 	if (not currentSeg or currentSeg['static'] or currentHeldBy) then
 		predLandX = nil;
 		predLandTime = nil;
 		return;
 	end
-	local ok, lx, lt = pcall(BallMath.predictLanding, currentSeg, getBallNowTime());
+	local ok, lPos, lt = pcall(BallMath.predictLanding, currentSeg, getBallNowTime());
 	restoreCap();
-	if (ok and (type(lx) == LUAOBFUSACTOR_DECRYPT_STR_0("\138\212\13\187\58\35", "\168\228\161\96\217\95\81"))) then
+	local lx = (ok and extractLandX(lPos)) or nil;
+	if lx then
 		predLandX = lx;
 		predLandTime = tonumber(lt);
 	else
@@ -277,8 +292,8 @@ local function updateBallPrediction()
 	end
 end
 local function computeActionDistNorm(actionName, rootPos, ballPos, facing, keyDir)
-	local nextTouch = getNextTouchNumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\239\212\47\81", "\55\187\177\78\60\79")));
-	local lastAct = (MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\1\207\76\255\103\204\148\36\193\81", "\224\77\174\63\139\38\175"))) or nil;
+	local nextTouch = getNextTouchNumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\176\68\89\35", "\78\228\33\56")));
+	local lastAct = (MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\226\127\161\23\164\205\106\187\12\139", "\229\174\30\210\99"))) or nil;
 	local def = (Config['ActionDef'] and Config.ActionDef(actionName, nextTouch, lastAct)) or (Config['Actions'] and Config['Actions'][actionName]);
 	local shift = (Config['TiltShift'] and Config.TiltShift(actionName, keyDir or 0, false)) or 0;
 	restoreCap();
@@ -290,7 +305,7 @@ local function computeActionDistNorm(actionName, rootPos, ballPos, facing, keyDi
 	local cyAdj = cy - (def['ReachDrop'] or 0);
 	local okR, d = pcall(Stats.reachDistance, def, 1, ballPos['X'] - cx, ballPos['Y'] - cyAdj, facing);
 	restoreCap();
-	if (okR and (type(d) == LUAOBFUSACTOR_DECRYPT_STR_0("\138\84\85\44\129\83", "\78\228\33\56"))) then
+	if (okR and (type(d) == LUAOBFUSACTOR_DECRYPT_STR_0("\21\248\139\83\232\47", "\89\123\141\230\49\141\93"))) then
 		return d;
 	end
 	return math['huge'];
@@ -324,11 +339,11 @@ if canWriteTable(Stats) then
 		end;
 	end
 end
-local predFolder = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\232\113\190\7\128\220", "\229\174\30\210\99"));
-predFolder['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\56\228\131\92\227\36\15\40\221\148\84\233\52\58\15\226\148", "\89\123\141\230\49\141\93");
+local predFolder = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\213\126\250\8\21\88", "\42\147\17\150\108\112"));
+predFolder['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\44\175\40\114\233\241\57\149\29\109\226\236\6\165\57\112\245", "\136\111\198\77\31\135");
 predFolder['Parent'] = Workspace;
-local landRing = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\195\112\228\24", "\42\147\17\150\108\112"));
-landRing['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\63\180\40\123\203\233\1\162\36\113\224\218\6\168\42", "\136\111\198\77\31\135");
+local landRing = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\50\8\181\66", "\201\98\105\199\54\221\132\119"));
+landRing['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\137\30\134\37\46\52\162\189\5\141\38\48\60\162\190", "\204\217\108\227\65\98\85");
 landRing['Shape'] = Enum['PartType']['Cylinder'];
 landRing['Anchored'] = true;
 landRing['CanCollide'] = false;
@@ -343,7 +358,7 @@ landRing['CFrame'] = CFrame.new(0, -500, 0) * CFrame.Angles(0, 0, math['pi'] * 0
 landRing['Parent'] = predFolder;
 local arcDots = {};
 for i = 1, 14 do
-	local d = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\50\8\181\66", "\201\98\105\199\54\221\132\119"));
+	local d = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\110\194\231\241", "\160\62\163\149\133\76"));
 	d['Shape'] = Enum['PartType']['Ball'];
 	d['Anchored'] = true;
 	d['CanCollide'] = false;
@@ -388,20 +403,20 @@ local function applyFullbright(on)
 		end
 	end
 end
-local oldPillGui = (LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\137\0\130\56\7\39\139\172\5", "\204\217\108\227\65\98\85")) and LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\110\207\244\252\41\210\121\214\252", "\160\62\163\149\133\76")):FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\245\169\8\34\205\207\150\62\27\198\218\165\0\42\215\196\185\42\58\202", "\163\182\192\109\79"))) or nil;
+local oldPillGui = (LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\230\172\12\54\198\196\135\24\38", "\163\182\192\109\79")) and LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\4\42\1\217\240\38\1\21\201", "\149\84\70\96\160")):FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\27\15\8\224\54\31\59\222\12\3\1\232\53\3\25\255\33\33\24\228", "\141\88\102\109"))) or nil;
 if oldPillGui then
 	pcall(function()
 		oldPillGui:Destroy();
 	end);
 end
-local pillGui = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\7\37\18\197\240\58\1\21\201", "\149\84\70\96\160"));
-pillGui['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\27\15\8\224\54\31\59\222\12\3\1\232\53\3\25\255\33\33\24\228", "\141\88\102\109");
+local pillGui = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\128\80\216\117\31\51\114\212\186", "\161\211\51\170\16\122\93\53"));
+pillGui['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\216\167\183\37\245\183\132\27\207\171\190\45\246\171\166\58\226\137\167\33", "\72\155\206\210");
 pillGui['ResetOnSpawn'] = false;
 pillGui['IgnoreGuiInset'] = true;
 pillGui['DisplayOrder'] = 100;
-pillGui['Parent'] = LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\131\95\203\105\31\47\114\212\186", "\161\211\51\170\16\122\93\53")) or LocalPlayer:WaitForChild(LUAOBFUSACTOR_DECRYPT_STR_0("\203\162\179\49\254\188\149\61\242", "\72\155\206\210"), 5);
-local hudPill = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\96\104\85\3\54", "\83\38\26\52\110"));
-hudPill['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\123\30\34\75\86\14\17\117\108\18\43\67\85\18\51\84\65", "\38\56\119\71");
+pillGui['Parent'] = LocalPlayer:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\118\118\85\23\54\84\93\65\7", "\83\38\26\52\110")) or LocalPlayer:WaitForChild(LUAOBFUSACTOR_DECRYPT_STR_0("\104\27\38\95\93\5\0\83\81", "\38\56\119\71"), 5);
+local hudPill = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\213\253\89\219\32", "\54\147\143\56\182\69"));
+hudPill['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\245\136\250\68\209\207\183\204\125\218\218\132\242\76\203\196\152", "\191\182\225\159\41");
 hudPill['Size'] = UDim2.fromOffset(480, 30);
 hudPill['AnchorPoint'] = Vector2.new(0.5, 1);
 hudPill['Position'] = UDim2.new(0.5, 0, 1, -18);
@@ -412,12 +427,12 @@ hudPill['Active'] = false;
 hudPill['Visible'] = false;
 hudPill['ZIndex'] = 20;
 hudPill['Parent'] = pillGui;
-Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\198\198\123\217\55\88\246\253", "\54\147\143\56\182\69"), hudPill)['CornerRadius'] = UDim.new(0, 8);
-local pillStroke = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\227\168\204\93\205\217\138\250", "\191\182\225\159\41"));
+Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\30\59\11\90\153\137\199\57", "\162\75\114\72\53\235\231"), hudPill)['CornerRadius'] = UDim.new(0, 8);
+local pillStroke = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\185\21\119\246\65\13\135\57", "\98\236\92\36\130\51"));
 pillStroke['Color'] = Color3.fromRGB(58, 72, 104);
 pillStroke['Thickness'] = 1;
 pillStroke['Parent'] = hudPill;
-local pillLabel = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\31\23\48\65\167\134\192\46\30", "\162\75\114\72\53\235\231"));
+local pillLabel = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\144\28\20\174\105\169\183\53\168", "\80\196\121\108\218\37\200\213"));
 pillLabel['Size'] = UDim2.new(1, -16, 1, 0);
 pillLabel['Position'] = UDim2.fromOffset(8, 0);
 pillLabel['BackgroundTransparency'] = 1;
@@ -425,10 +440,10 @@ pillLabel['Active'] = false;
 pillLabel['Font'] = Enum['Font']['Code'];
 pillLabel['TextSize'] = 12;
 pillLabel['TextColor3'] = Color3.fromRGB(228, 234, 248);
-pillLabel['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\175\19\113\208\103\66\165\24\104\199", "\98\236\92\36\130\51");
+pillLabel['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\35\92\55\77\127\78\163\36\95\39", "\234\96\19\98\31\43\110");
 pillLabel['ZIndex'] = 21;
 pillLabel['Parent'] = hudPill;
-if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\134\24\0\182\118\188\180\36\161", "\80\196\121\108\218\37\200\213"))) then
+if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\36\30\94\203\159\102\138\18\26", "\235\102\127\50\167\204\18"))) then
 	hub:TrackConn(Remotes['BallState']['OnClientEvent']:Connect(function(seg, heldBy)
 		currentSeg = seg;
 		currentHeldBy = heldBy;
@@ -436,15 +451,15 @@ if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\134\24\0\18
 		updateBallPrediction();
 	end));
 end
-local CONFIG_SLOTS = {LUAOBFUSACTOR_DECRYPT_STR_0("\36\118\4\126\94\2\158", "\234\96\19\98\31\43\110"),LUAOBFUSACTOR_DECRYPT_STR_0("\42\26\85\206\184\50\196\70\45\83\201\167\119\143", "\235\102\127\50\167\204\18"),LUAOBFUSACTOR_DECRYPT_STR_0("\98\160\242\38\4\97\16\135\244\49\73", "\78\48\193\149\67\36"),LUAOBFUSACTOR_DECRYPT_STR_0("\4\12\129\17\79\57\16\135", "\33\80\126\224\120"),LUAOBFUSACTOR_DECRYPT_STR_0("\223\164\12\208\28\185", "\60\140\200\99\164")};
-local CONFIG_KEYS = {LUAOBFUSACTOR_DECRYPT_STR_0("\131\241\2\39\183\139\224", "\194\231\148\100\70"),LUAOBFUSACTOR_DECRYPT_STR_0("\74\73\198\170\226", "\168\38\44\161\195\150"),LUAOBFUSACTOR_DECRYPT_STR_0("\146\253\133\115", "\118\224\156\226\22\80\136\214"),LUAOBFUSACTOR_DECRYPT_STR_0("\86\252\88\137\76\231\87\135", "\224\34\142\57"),LUAOBFUSACTOR_DECRYPT_STR_0("\205\171\202\201\38", "\110\190\199\165\189\19\145\61")};
-local CONFIG_FOLDER = LUAOBFUSACTOR_DECRYPT_STR_0("\217\226\114\229\133\222\229\232\120\230\141\206\221\248", "\167\186\139\23\136\235");
-local hasWriteFile = type(writefile) == LUAOBFUSACTOR_DECRYPT_STR_0("\28\160\134\14\14\188\135\3", "\109\122\213\232");
-local hasReadFile = type(readfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\232\226\172\51\250\254\173\62", "\80\142\151\194");
-local hasIsFile = type(isfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\5\211\121\79\23\207\120\66", "\44\99\166\23");
-local hasDelFile = type(delfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\122\226\39\53\39\173\115\249", "\196\28\151\73\86\83");
-local hasMakeDir = type(makefolder) == LUAOBFUSACTOR_DECRYPT_STR_0("\245\22\39\19\150\81\23\120", "\22\147\99\73\112\226\56\120");
-local hasIsDir = type(isfolder) == LUAOBFUSACTOR_DECRYPT_STR_0("\190\96\236\246\153\177\122\236", "\237\216\21\130\149");
+local CONFIG_SLOTS = {LUAOBFUSACTOR_DECRYPT_STR_0("\116\164\243\34\81\34\68", "\78\48\193\149\67\36"),LUAOBFUSACTOR_DECRYPT_STR_0("\28\27\135\17\85\112\81\192\42\64\62\21\133\28", "\33\80\126\224\120"),LUAOBFUSACTOR_DECRYPT_STR_0("\222\169\4\193\28\163\232\37\197\78\225", "\60\140\200\99\164"),LUAOBFUSACTOR_DECRYPT_STR_0("\179\230\5\47\172\142\250\3", "\194\231\148\100\70"),LUAOBFUSACTOR_DECRYPT_STR_0("\117\64\206\183\182\157", "\168\38\44\161\195\150")};
+local CONFIG_KEYS = {LUAOBFUSACTOR_DECRYPT_STR_0("\132\249\132\119\37\228\162", "\118\224\156\226\22\80\136\214"),LUAOBFUSACTOR_DECRYPT_STR_0("\78\235\94\137\86", "\224\34\142\57"),LUAOBFUSACTOR_DECRYPT_STR_0("\204\166\194\216", "\110\190\199\165\189\19\145\61"),LUAOBFUSACTOR_DECRYPT_STR_0("\206\249\118\225\133\206\212\236", "\167\186\139\23\136\235"),LUAOBFUSACTOR_DECRYPT_STR_0("\9\185\135\25\79", "\109\122\213\232")};
+local CONFIG_FOLDER = LUAOBFUSACTOR_DECRYPT_STR_0("\237\254\167\61\224\238\157\51\225\249\164\57\233\228", "\80\142\151\194");
+local hasWriteFile = type(writefile) == LUAOBFUSACTOR_DECRYPT_STR_0("\5\211\121\79\23\207\120\66", "\44\99\166\23");
+local hasReadFile = type(readfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\122\226\39\53\39\173\115\249", "\196\28\151\73\86\83");
+local hasIsFile = type(isfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\245\22\39\19\150\81\23\120", "\22\147\99\73\112\226\56\120");
+local hasDelFile = type(delfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\190\96\236\246\153\177\122\236", "\237\216\21\130\149");
+local hasMakeDir = type(makefolder) == LUAOBFUSACTOR_DECRYPT_STR_0("\132\91\81\92\164\192\81\140", "\62\226\46\63\63\208\169");
+local hasIsDir = type(isfolder) == LUAOBFUSACTOR_DECRYPT_STR_0("\227\12\91\128\11\4\32\80", "\62\133\121\53\227\127\109\79");
 local useSubFolder = false;
 if hasMakeDir then
 	local okDir = pcall(function()
@@ -457,17 +472,17 @@ if hasMakeDir then
 	end
 end
 local function getConfigPath(slotIdx)
-	local key = CONFIG_KEYS[slotIdx] or LUAOBFUSACTOR_DECRYPT_STR_0("\134\75\89\94\165\197\74", "\62\226\46\63\63\208\169");
+	local key = CONFIG_KEYS[slotIdx] or LUAOBFUSACTOR_DECRYPT_STR_0("\20\17\52\244\195\162\182", "\194\112\116\82\149\182\206");
 	if useSubFolder then
-		return CONFIG_FOLDER .. LUAOBFUSACTOR_DECRYPT_STR_0("\170\15\70\138\27\8\60\73\236\9\80\188", "\62\133\121\53\227\127\109\79") .. key .. LUAOBFUSACTOR_DECRYPT_STR_0("\94\30\33\250\216", "\194\112\116\82\149\182\206");
+		return CONFIG_FOLDER .. LUAOBFUSACTOR_DECRYPT_STR_0("\118\190\95\17\196\231\29\46\161\92\29\255", "\110\89\200\44\120\160\130") .. key .. LUAOBFUSACTOR_DECRYPT_STR_0("\229\201\88\73\77", "\45\203\163\43\38\35\42\91");
 	end
-	return LUAOBFUSACTOR_DECRYPT_STR_0("\58\161\73\21\206\251\49\47\187\115", "\110\89\200\44\120\160\130") .. key .. LUAOBFUSACTOR_DECRYPT_STR_0("\229\201\88\73\77", "\45\203\163\43\38\35\42\91");
+	return LUAOBFUSACTOR_DECRYPT_STR_0("\209\140\217\46\137\176\107\196\150\227", "\52\178\229\188\67\231\201") .. key .. LUAOBFUSACTOR_DECRYPT_STR_0("\111\75\67\11\249", "\67\65\33\48\100\151\60");
 end
 local function getMetaPath()
 	if useSubFolder then
-		return CONFIG_FOLDER .. LUAOBFUSACTOR_DECRYPT_STR_0("\157\147\207\42\131\172\71\197\140\204\38\184\164\81\198\132\146\41\148\166\90", "\52\178\229\188\67\231\201");
+		return CONFIG_FOLDER .. LUAOBFUSACTOR_DECRYPT_STR_0("\144\241\189\209\247\218\244\185\209\227\218\216\163\221\231\222\169\164\203\252\209", "\147\191\135\206\184");
 	end
-	return LUAOBFUSACTOR_DECRYPT_STR_0("\34\72\85\9\249\69\28\55\82\111\9\242\72\34\111\75\67\11\249", "\67\65\33\48\100\151\60");
+	return LUAOBFUSACTOR_DECRYPT_STR_0("\135\33\163\204\214\74\141\146\59\153\204\221\71\179\202\34\181\206\214", "\210\228\72\198\161\184\51");
 end
 local function fsFileExists(path)
 	if hasIsFile then
@@ -478,7 +493,7 @@ local function fsFileExists(path)
 	end
 	if hasReadFile then
 		local ok, body = pcall(readfile, path);
-		return ok and (type(body) == LUAOBFUSACTOR_DECRYPT_STR_0("\204\243\188\209\253\216", "\147\191\135\206\184")) and (#body > 0);
+		return ok and (type(body) == LUAOBFUSACTOR_DECRYPT_STR_0("\37\93\225\25\125\201", "\174\86\41\147\112\19")) and (#body > 0);
 	end
 	return false;
 end
@@ -497,9 +512,9 @@ local function saveMeta()
 		return;
 	end
 	local okEnc, raw = pcall(function()
-		return HttpService:JSONEncode({[LUAOBFUSACTOR_DECRYPT_STR_0("\151\36\169\213\241\87\170", "\210\228\72\198\161\184\51")]=cfgSlotIdx,[LUAOBFUSACTOR_DECRYPT_STR_0("\55\92\231\31\95\193\55\77", "\174\86\41\147\112\19")]=cfgAutoLoad});
+		return HttpService:JSONEncode({[LUAOBFUSACTOR_DECRYPT_STR_0("\72\12\130\31\12\11\9", "\203\59\96\237\107\69\111\113")]=cfgSlotIdx,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\3\184\238\29\255\214\32", "\183\68\118\204\129\81\144")]=cfgAutoLoad});
 	end);
-	if (okEnc and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\72\20\159\2\43\8", "\203\59\96\237\107\69\111\113"))) then
+	if (okEnc and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\29\185\98\237\5\133", "\226\110\205\16\132\107"))) then
 		pcall(writefile, getMetaPath(), raw);
 	end
 end
@@ -512,31 +527,31 @@ local function loadMeta()
 		return;
 	end
 	local okR, raw = pcall(readfile, mp);
-	if not (okR and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\55\2\190\232\63\247", "\183\68\118\204\129\81\144")) and (#raw > 0)) then
+	if not (okR and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\248\215\242\208\79\236", "\33\139\163\128\185")) and (#raw > 0)) then
 		return;
 	end
 	local okD, data = pcall(function()
 		return HttpService:JSONDecode(raw);
 	end);
-	if (okD and (type(data) == LUAOBFUSACTOR_DECRYPT_STR_0("\26\172\114\232\14", "\226\110\205\16\132\107"))) then
-		if (type(data.slotIdx) == LUAOBFUSACTOR_DECRYPT_STR_0("\229\214\237\219\68\249", "\33\139\163\128\185")) then
+	if (okD and (type(data) == LUAOBFUSACTOR_DECRYPT_STR_0("\67\89\6\210\82", "\190\55\56\100"))) then
+		if (type(data.slotIdx) == LUAOBFUSACTOR_DECRYPT_STR_0("\88\186\49\28\22\241", "\147\54\207\92\126\115\131")) then
 			cfgSlotIdx = math.clamp(math.floor(data.slotIdx), 1, #CONFIG_SLOTS);
 		end
-		if (type(data.autoLoad) == LUAOBFUSACTOR_DECRYPT_STR_0("\85\87\11\210\82\89\10", "\190\55\56\100")) then
+		if (type(data.autoLoad) == LUAOBFUSACTOR_DECRYPT_STR_0("\15\62\58\113\8\127\3", "\30\109\81\85\29\109")) then
 			cfgAutoLoad = data['autoLoad'];
 		end
 	end
 end
 local function syncAllUiFromState()
 	for key, card in pairs(cardHandles) do
-		if (card and (type(card.SetState) == LUAOBFUSACTOR_DECRYPT_STR_0("\80\186\50\29\7\234\252\88", "\147\54\207\92\126\115\131")) and (type(state[key]) == LUAOBFUSACTOR_DECRYPT_STR_0("\15\62\58\113\8\127\3", "\30\109\81\85\29\109"))) then
+		if (card and (type(card.SetState) == LUAOBFUSACTOR_DECRYPT_STR_0("\249\100\90\181\34\215\243\241", "\156\159\17\52\214\86\190")) and (type(state[key]) == LUAOBFUSACTOR_DECRYPT_STR_0("\172\224\178\176\171\238\179", "\220\206\143\221"))) then
 			pcall(function()
 				card:SetState(state[key]);
 			end);
 		end
 	end
 	for key, ctrl in pairs(uiHandles) do
-		if (ctrl and (type(ctrl.Set) == LUAOBFUSACTOR_DECRYPT_STR_0("\249\100\90\181\34\215\243\241", "\156\159\17\52\214\86\190")) and (state[key] ~= nil)) then
+		if (ctrl and (type(ctrl.Set) == LUAOBFUSACTOR_DECRYPT_STR_0("\128\104\35\20\204\197\221\136", "\178\230\29\77\119\184\172")) and (state[key] ~= nil)) then
 			pcall(ctrl.Set, state[key]);
 		end
 	end
@@ -552,12 +567,12 @@ local function syncAllUiFromState()
 	if not state['espOn'] then
 		clearEsp();
 	end
-	LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\157\231\178\171\134\230\169\190\161\247\184\175", "\220\206\143\221"), state['showHitboxes'] == true);
+	LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\198\182\5\12\95\241\225\188\5\3\114\235", "\152\149\222\106\123\23"), state['showHitboxes'] == true);
 	applyFullbright(state.fullbright);
 end
 local function saveConfig(slotIdx)
 	if not hasWriteFile then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\160\78\109\2\214\205\196\135\116\33\22\218\192\215\198\53\35\24\152\219\192\143\105\40\17\209\192\215\207", "\178\230\29\77\119\184\172"));
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\251\21\182\86\187\220\48\247\74\185\220\36\250\70\245\149\40\249\3\162\207\47\226\70\179\212\42\243\10", "\213\189\70\150\35"));
 		return false;
 	end
 	local idx = slotIdx or cfgSlotIdx;
@@ -568,23 +583,23 @@ local function saveConfig(slotIdx)
 	local okEnc, raw = pcall(function()
 		return HttpService:JSONEncode(payload);
 	end);
-	if not (okEnc and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\230\170\24\18\121\255", "\152\149\222\106\123\23"))) then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\238\39\224\70\245\219\39\255\79\176\217\124\182\105\134\242\8\182\70\167\207\41\228", "\213\189\70\150\35"));
+	if not (okEnc and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\92\65\102\1\65\82", "\104\47\53\20"))) then
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\144\77\151\25\252\9\162\69\141\25\184\85\227\102\178\51\146\79\166\94\147\19\174", "\111\195\44\225\124\220"));
 		return false;
 	end
 	local okW, wErr = pcall(writefile, getConfigPath(idx), raw);
 	if not okW then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\124\84\98\13\15\83\117\1\67\80\112\82\15", "\104\47\53\20") .. tostring(wErr));
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\235\71\22\118\235\173\217\79\12\118\175\241\152", "\203\184\38\96\19\203") .. tostring(wErr));
 		return false;
 	end
 	saveMeta();
-	setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\144\77\151\25\184\85\227", "\111\195\44\225\124\220") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\252\67\6\114\190\167\204", "\203\184\38\96\19\203")));
+	setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\10\114\111\68\202\99\51", "\174\89\19\25\33") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\11\23\84\79\226\139\31", "\107\79\114\50\46\151\231")));
 	return true;
 end
 local function loadConfig(slotIdx, silentIfMissing)
 	if not hasReadFile then
 		if not silentIfMissing then
-			setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\31\64\57\84\192\56\101\120\72\194\56\113\117\68\142\113\125\118\1\220\60\114\125\71\199\53\118\48", "\174\89\19\25\33"));
+			setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\31\149\245\60\132\56\161\193\48\170\180\43\134\60\247\136\55\169\245\59\143\56\179\198\48\170\176\96", "\160\89\198\213\73\234\89\215"));
 		end
 		return false;
 	end
@@ -592,20 +607,20 @@ local function loadConfig(slotIdx, silentIfMissing)
 	local path = getConfigPath(idx);
 	if not fsFileExists(path) then
 		if not silentIfMissing then
-			setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\10\31\66\90\238\199\24\35\29\70\20\183", "\107\79\114\50\46\151\231") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\29\163\179\40\159\53\163", "\160\89\198\213\73\234\89\215")));
+			setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\109\124\164\234\220\8\98\184\241\209\18\49", "\165\40\17\212\158") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\193\220\14\50\51\233\205", "\70\133\185\104\83")));
 		end
 		return false;
 	end
 	local okR, raw = pcall(readfile, path);
-	if not (okR and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\91\101\166\247\203\79", "\165\40\17\212\158")) and (#raw > 0)) then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\201\214\9\55\102\227\216\1\63\35\225\131\72\38\40\247\220\9\55\39\231\213\13\115\32\236\213\13", "\70\133\185\104\83"));
+	if not (okR and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\23\81\86\35\199\3", "\169\100\37\36\74")) and (#raw > 0)) then
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\44\136\163\84\64\129\163\89\12\130\166\10\64\146\172\66\5\134\166\81\2\139\167\16\6\142\174\85", "\48\96\231\194"));
 		return false;
 	end
 	local okD, parsed = pcall(function()
 		return HttpService:JSONDecode(raw);
 	end);
-	if not (okD and (type(parsed) == LUAOBFUSACTOR_DECRYPT_STR_0("\16\68\70\38\204", "\169\100\37\36\74"))) then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\44\136\163\84\64\129\163\89\12\130\166\10\64\142\172\70\1\139\171\84\64\173\145\127\46", "\48\96\231\194"));
+	if not (okD and (type(parsed) == LUAOBFUSACTOR_DECRYPT_STR_0("\220\91\12\33\28", "\227\168\58\110\77\121\184\207"))) then
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\87\51\190\68\241\221\112\172\119\57\187\26\241\210\127\179\122\48\182\68\241\241\66\138\85", "\197\27\92\223\32\209\187\17"));
 		return false;
 	end
 	local applied = 0;
@@ -618,7 +633,7 @@ local function loadConfig(slotIdx, silentIfMissing)
 	end
 	syncAllUiFromState();
 	saveMeta();
-	setCfgStatus(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\228\85\15\41\28\220\245\195\141\73\78\101\92\220\239\136\205\67\29\100", "\227\168\58\110\77\121\184\207"), CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\95\57\185\65\164\215\101", "\197\27\92\223\32\209\187\17"), applied));
+	setCfgStatus(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\47\80\194\255\6\91\153\187\70\76\131\179\70\91\131\240\6\70\208\178", "\155\99\63\163"), CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\166\212\167\140\172\136\150", "\228\226\177\193\237\217"), applied));
 	return true;
 end
 local function resetConfigToDefaults()
@@ -626,195 +641,195 @@ local function resetConfigToDefaults()
 		state[k] = v;
 	end
 	syncAllUiFromState();
-	setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\49\90\208\254\23\31\215\244\67\91\198\253\2\74\207\239\16", "\155\99\63\163"));
+	setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\6\181\48\227\32\240\55\233\116\180\38\224\53\165\47\242\39", "\134\84\208\67"));
 end
 local function deleteConfig(slotIdx)
 	local idx = slotIdx or cfgSlotIdx;
 	local path = getConfigPath(idx);
 	if not fsFileExists(path) then
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\172\222\181\133\176\138\133\145\181\130\249\128\135\221\164\153\188\222\194", "\228\226\177\193\237\217") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\16\181\37\231\33\188\55", "\134\84\208\67")));
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\61\163\146\84\26\162\129\28\7\163\198\88\22\160\131\72\22\246\198", "\60\115\204\230") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\195\63\237\113\242\54\255", "\16\135\90\139")));
 		return;
 	end
 	if hasDelFile then
 		local ok = pcall(delfile, path);
-		setCfgStatus((ok and (LUAOBFUSACTOR_DECRYPT_STR_0("\55\169\138\89\7\169\130\6\83", "\60\115\204\230") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\195\63\237\113\242\54\255", "\16\135\90\139")))) or LUAOBFUSACTOR_DECRYPT_STR_0("\112\113\10\54\90\81\56\82\117\15\63\75\80", "\24\52\20\102\83\46\52"));
+		setCfgStatus((ok and (LUAOBFUSACTOR_DECRYPT_STR_0("\112\113\10\54\90\81\124\14\52", "\24\52\20\102\83\46\52") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\224\42\39\37\26\200\59", "\111\164\79\65\68")))) or LUAOBFUSACTOR_DECRYPT_STR_0("\226\220\143\219\58\239\134\223\130\215\34\239\194", "\138\166\185\227\190\78"));
 	elseif hasWriteFile then
-		pcall(writefile, path, LUAOBFUSACTOR_DECRYPT_STR_0("\223\50", "\111\164\79\65\68"));
-		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\229\213\134\223\60\239\194\131\195", "\138\166\185\227\190\78") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\239\113\195\54\71\47\13", "\121\171\20\165\87\50\67")));
+		pcall(writefile, path, LUAOBFUSACTOR_DECRYPT_STR_0("\208\105", "\121\171\20\165\87\50\67"));
+		setCfgStatus(LUAOBFUSACTOR_DECRYPT_STR_0("\229\52\188\55\171\7\194\98\249", "\98\166\88\217\86\217") .. (CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\210\243\127\0\147\208\226", "\188\150\150\25\97\230")));
 	end
 end
 loadMeta();
-local tabAuto = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\231\45\173\57\249\50\202\57\160", "\98\166\88\217\86\217"), "A");
-local tabTune = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\219\249\111\4\139\217\248\226\57\71\198\233\226\255\117", "\188\150\150\25\97\230"), "M");
-local tabVisual = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\236\128\76\23\13\225\201\201\25\66\41\222\234", "\141\186\233\63\98\108"), "V");
-local tabConfig = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\210\229\34\176\44\246", "\69\145\138\76\214"), "C");
-local botCard = hub:CreateModuleCard(tabAuto, {[LUAOBFUSACTOR_DECRYPT_STR_0("\94\206\132\140", "\118\16\175\233\233\223")]=LUAOBFUSACTOR_DECRYPT_STR_0("\170\173\117\154\251\159\114\203\180\57\186\247\203\95\132\144", "\29\235\228\85\219\142\235"),[LUAOBFUSACTOR_DECRYPT_STR_0("\25\209\169\222", "\50\93\180\218\189\23\46\71")]=LUAOBFUSACTOR_DECRYPT_STR_0("\255\177\79\67\4\200\90\223\167\80\95\4\222\73\210\168\23\12\87\217\90\200\161\72\0\4\204\73\205\183\94\95\8\156\66\203\169\75\95\4\154\8\205\180\82\71\65\207\7\220\168\84\79\79\207\8\221\168\94\77\74\208\81\158\178\82\77\4\210\73\202\173\77\73\4\255\71\208\176\73\67\72\207", "\40\190\196\59\44\36\188"),[LUAOBFUSACTOR_DECRYPT_STR_0("\20\68\207\135\238\124\25\41\86", "\109\92\37\188\212\154\29")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\33\247\180\194\63\94\1\235", "\58\100\143\196\163\81")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\51\76\42\183\54\72\233\33\20", "\110\122\34\67\195\95\41\133")]=state['autoPlay'],[LUAOBFUSACTOR_DECRYPT_STR_0("\92\191\82\94\223\116\189\104\94\215\97\164\72", "\182\21\209\59\42")]=LUAOBFUSACTOR_DECRYPT_STR_0("\158\83\201\24\97\162\247\100\209\28\47\186\181\78", "\222\215\55\165\125\65"),[LUAOBFUSACTOR_DECRYPT_STR_0("\3\223\229\18\243\207\234\79\40", "\42\76\177\166\122\146\161\141")]=function(v)
+local tabAuto = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\251\156\75\13\76\221\214\136\70", "\141\186\233\63\98\108"), "A");
+local tabTune = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\220\229\58\179\40\244\228\56\246\99\177\223\56\191\41", "\69\145\138\76\214"), "M");
+local tabVisual = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\70\198\154\156\190\26\99\143\207\201\154\37\64", "\118\16\175\233\233\223"), "V");
+local tabConfig = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\168\139\59\189\231\140", "\29\235\228\85\219\142\235"), "C");
+local botCard = hub:CreateModuleCard(tabAuto, {[LUAOBFUSACTOR_DECRYPT_STR_0("\19\213\183\216", "\50\93\180\218\189\23\46\71")]=LUAOBFUSACTOR_DECRYPT_STR_0("\255\141\27\109\81\200\71\158\148\87\77\93\156\106\209\176", "\40\190\196\59\44\36\188"),[LUAOBFUSACTOR_DECRYPT_STR_0("\24\64\207\183", "\109\92\37\188\212\154\29")]=LUAOBFUSACTOR_DECRYPT_STR_0("\37\250\176\204\113\78\22\238\167\200\34\26\6\238\168\207\125\26\23\234\182\213\52\73\72\175\180\194\34\73\1\252\232\131\59\79\9\255\183\131\119\26\23\255\173\200\52\73\75\237\168\204\50\81\23\175\167\207\52\91\10\227\189\131\39\83\5\175\170\194\37\83\18\234\228\224\62\84\16\253\171\207\34", "\58\100\143\196\163\81"),[LUAOBFUSACTOR_DECRYPT_STR_0("\50\67\48\144\43\72\241\27\9", "\110\122\34\67\195\95\41\133")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\80\169\75\75\216\113\180\95", "\182\21\209\59\42")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\158\89\204\9\40\191\187\120\203", "\222\215\55\165\125\65")]=state['autoPlay'],[LUAOBFUSACTOR_DECRYPT_STR_0("\5\223\207\14\251\192\225\121\56\208\210\15\225", "\42\76\177\166\122\146\161\141")]=LUAOBFUSACTOR_DECRYPT_STR_0("\140\142\9\203\57\106\229\185\17\207\119\114\167\147", "\22\197\234\101\174\25"),[LUAOBFUSACTOR_DECRYPT_STR_0("\2\58\134\212\119\161\208\131\41", "\230\77\84\197\188\22\207\183")]=function(v)
 	state['autoPlay'] = v;
 	if not v then
 		releaseAiMovement();
 	end
 end});
 cardHandles['autoPlay'] = botCard;
-uiHandles['manualOverride'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\149\139\16\221\124\54\132\163\69\249\113\127\169\143\69\230\118\122\161\131\11\201\57\87\234\174", "\22\197\234\101\174\25"), state.manualOverride, function(v)
+uiHandles['manualOverride'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\201\21\211\239\137\225\209\28\185\35\206\245\128\164\176\29\246\24\194\245\130\166\176\20\182\48", "\85\153\116\166\156\236\193\144"), state.manualOverride, function(v)
 	state['manualOverride'] = v;
 end);
-uiHandles['attackIdx'] = botCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\12\61\183\156\87\187\195\135\46\63\229\239\98\182\219\131", "\230\77\84\197\188\22\207\183"), ATTACK_MODES, state.attackIdx, function(idx)
+uiHandles['attackIdx'] = botCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\133\233\95\243\197\20\176\225\78\184\164\51\176\249\65\182", "\96\196\128\45\211\132"), ATTACK_MODES, state.attackIdx, function(idx)
 	state['attackIdx'] = idx;
 end);
-uiHandles['serveIdx'] = botCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\216\1\210\243\204\146\245\39\239\17\134\200\149\177\245", "\85\153\116\166\156\236\193\144"), SERVE_MODES, state.serveIdx, function(idx)
+uiHandles['serveIdx'] = botCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\20\152\111\80\146\156\177\202\35\136\59\107\203\191\177", "\184\85\237\27\63\178\207\212"), SERVE_MODES, state.serveIdx, function(idx)
 	state['serveIdx'] = idx;
 end);
-uiHandles['autoBlockDef'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\133\245\89\188\164\46\161\244\13\145\232\15\167\235\13\151\225\6\161\238\94\182", "\96\196\128\45\211\132"), state.autoBlockDef, function(v)
+uiHandles['autoBlockDef'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\41\76\29\80\72\119\12\75\72\123\5\80\11\82\73\123\13\95\12\81\27\92", "\63\104\57\105"), state.autoBlockDef, function(v)
 	state['autoBlockDef'] = v;
 end);
-uiHandles['autoReady'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\20\152\111\80\146\157\177\217\49\148\59\125\215\187\163\221\48\131\59\114\211\187\183\208\48\158", "\184\85\237\27\63\178\207\212"), state.autoReady, function(v)
+uiHandles['autoReady'] = botCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\42\146\176\75\75\181\161\69\15\158\228\102\14\147\179\65\14\137\228\105\10\147\167\76\14\148", "\36\107\231\196"), state.autoReady, function(v)
 	state['autoReady'] = v;
 end);
-local hitCard = hub:CreateModuleCard(tabAuto, {[LUAOBFUSACTOR_DECRYPT_STR_0("\38\88\4\90", "\63\104\57\105")]=LUAOBFUSACTOR_DECRYPT_STR_0("\59\130\182\66\14\132\176\4\42\146\176\75\70\175\173\80\31\130\182\4\67\170\165\74\30\134\168\4\42\148\183\77\24\147\237", "\36\107\231\196"),[LUAOBFUSACTOR_DECRYPT_STR_0("\121\176\177\132", "\231\61\213\194")]=LUAOBFUSACTOR_DECRYPT_STR_0("\40\184\41\124\73\185\47\122\14\170\56\97\26\237\14\99\0\166\56\63\73\157\60\96\26\225\125\87\0\187\56\63\73\172\51\119\73\143\49\124\10\166\125\114\29\237\50\99\29\164\48\114\5\237\53\122\29\175\50\107\73\185\52\126\0\163\58\51\30\165\52\127\12\237\36\124\28\237\48\124\31\168", "\19\105\205\93"),[LUAOBFUSACTOR_DECRYPT_STR_0("\129\9\205\178\43\168\28\203\146", "\95\201\104\190\225")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\138\211\209\207\161\207\196\202", "\174\207\171\161")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\196\240\4\231\241\214\225\209\3", "\183\141\158\109\147\152")]=state['autoHitOn'],[LUAOBFUSACTOR_DECRYPT_STR_0("\5\7\239\24\37\8\234\63\56\8\242\25\63", "\108\76\105\134")]=LUAOBFUSACTOR_DECRYPT_STR_0("\202\215\188\228\202", "\174\139\165\209\129"),[LUAOBFUSACTOR_DECRYPT_STR_0("\140\189\193\201\199\13\119\125\167", "\24\195\211\130\161\166\99\16")]=function(v)
+local hitCard = hub:CreateModuleCard(tabAuto, {[LUAOBFUSACTOR_DECRYPT_STR_0("\115\180\175\130", "\231\61\213\194")]=LUAOBFUSACTOR_DECRYPT_STR_0("\57\168\47\117\12\174\41\51\40\184\41\124\68\133\52\103\29\168\47\51\65\128\60\125\28\172\49\51\40\190\46\122\26\185\116", "\19\105\205\93"),[LUAOBFUSACTOR_DECRYPT_STR_0("\141\13\205\130", "\95\201\104\190\225")]=LUAOBFUSACTOR_DECRYPT_STR_0("\142\222\213\193\239\223\211\199\168\204\196\220\188\139\242\222\166\192\196\130\239\251\192\221\188\135\129\234\166\221\196\130\239\202\207\202\239\233\205\193\172\192\129\207\187\139\206\222\187\194\204\207\163\139\201\199\187\201\206\214\239\223\200\195\166\197\198\142\184\195\200\194\170\139\216\193\186\139\204\193\185\206", "\174\207\171\161"),[LUAOBFUSACTOR_DECRYPT_STR_0("\197\255\30\192\236\214\249\235\30", "\183\141\158\109\147\152")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\9\17\246\13\34\13\227\8", "\108\76\105\134")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\194\203\184\245\199\234\201\158\239", "\174\139\165\209\129")]=state['autoHitOn'],[LUAOBFUSACTOR_DECRYPT_STR_0("\138\189\235\213\207\2\124\75\183\178\246\212\213", "\24\195\211\130\161\166\99\16")]=LUAOBFUSACTOR_DECRYPT_STR_0("\103\17\228\41\87", "\118\38\99\137\76\51"),[LUAOBFUSACTOR_DECRYPT_STR_0("\210\40\38\26\8\46\250\35\1", "\64\157\70\101\114\105")]=function(v)
 	state['autoHitOn'] = v;
 end});
 cardHandles['autoHitOn'] = hitCard;
-uiHandles['autoHitSpike'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\103\22\253\35\19\38\67\17\239\41\80\2\6\48\249\37\88\19\6\76\169\24\90\6", "\118\38\99\137\76\51"), state.autoHitSpike, function(v)
+uiHandles['autoHitSpike'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\97\189\179\236\80\112\173\181\229\21\67\188\231\208\0\73\163\162\163\95\0\156\174\243", "\112\32\200\199\131"), state.autoHitSpike, function(v)
 	state['autoHitSpike'] = v;
 end);
-uiHandles['autoHitBump'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\220\51\17\29\73\2\232\43\21\82\70\96\207\35\6\23\0\54\248\102\77\34\8\51\238\111", "\64\157\70\101\114\105"), state.autoHitBump, function(v)
+uiHandles['autoHitBump'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\13\69\72\183\131\137\55\33\64\28\247\131\153\39\47\85\85\174\198\235\106\28\81\79\171\138", "\66\76\48\60\216\163\203"), state.autoHitBump, function(v)
 	state['autoHitBump'] = v;
 end);
-uiHandles['autoHitBlock'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\97\189\179\236\80\110\173\179\163\50\76\167\164\232", "\112\32\200\199\131"), state.autoHitBlock, function(v)
+uiHandles['autoHitBlock'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\155\147\109\252\31\224\33\174\198\91\255\80\205\47", "\68\218\230\25\147\63\174"), state.autoHitBlock, function(v)
 	state['autoHitBlock'] = v;
 end);
-uiHandles['autoHitDive'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\13\69\72\183\131\143\43\58\85\28\139\194\189\39\108\24\112\183\212\235\0\45\92\80\241", "\66\76\48\60\216\163\203"), state.autoHitDive, function(v)
+uiHandles['autoHitDive'] = hitCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\140\63\71\67\246\137\35\69\73\246\158\43\69\73\246\229\6\92\91\246\143\43\95\64\255", "\214\205\74\51\44"), state.autoHitDive, function(v)
 	state['autoHitDive'] = v;
 end);
-uiHandles['perfectTightness'] = hitCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\146\143\109\241\80\214\100\142\143\116\250\81\201\100\142\142\107\246\76\198\43\182\130\57\187\26\135", "\68\218\230\25\147\63\174"), 35, 100, state.perfectTightness, function(v)
+uiHandles['perfectTightness'] = hitCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\210\69\246\254\120\226\12\214\245\122\243\66\229\188\67\242\94\231\239\127\245\64\230\188\63\191\5", "\23\154\44\130\156"), 35, 100, state.perfectTightness, function(v)
 	state['perfectTightness'] = v;
 end);
-local tuneCard = hub:CreateModuleCard(tabTune, {[LUAOBFUSACTOR_DECRYPT_STR_0("\131\43\94\73", "\214\205\74\51\44")]=LUAOBFUSACTOR_DECRYPT_STR_0("\215\67\244\249\122\255\66\246\188\49\186\127\246\253\99\186\97\237\248\126\252\69\231\238\100", "\23\154\44\130\156"),[LUAOBFUSACTOR_DECRYPT_STR_0("\53\163\190\173", "\115\113\198\205\206\86")]=LUAOBFUSACTOR_DECRYPT_STR_0("\167\91\247\95\138\67\190\109\133\91\245\105\148\82\251\94\200\23\212\79\137\71\214\95\141\80\246\78\200\23\223\89\144\94\241\84\196\101\251\89\139\65\251\72\157\23\184\26\172\94\234\88\139\79\190\108\141\68\235\91\136\23\204\95\133\84\246\26\144\66\240\83\138\80", "\58\228\55\158"),[LUAOBFUSACTOR_DECRYPT_STR_0("\156\136\195\29\40\172\33\161\154", "\85\212\233\176\78\92\205")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\111\64\152\227\68\92\141\230", "\130\42\56\232")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\195\187\45\247\73\62\230\154\42", "\95\138\213\68\131\32")]=state['tuneOn'],[LUAOBFUSACTOR_DECRYPT_STR_0("\3\38\168\87\127\43\36\146\87\119\62\61\178", "\22\74\72\193\35")]=LUAOBFUSACTOR_DECRYPT_STR_0("\31\109\235\91\39\57\215\76\45\109\247", "\56\76\25\132"),[LUAOBFUSACTOR_DECRYPT_STR_0("\113\207\136\46\206\80\198\174\34", "\175\62\161\203\70")]=function(v)
+local tuneCard = hub:CreateModuleCard(tabTune, {[LUAOBFUSACTOR_DECRYPT_STR_0("\63\167\160\171", "\115\113\198\205\206\86")]=LUAOBFUSACTOR_DECRYPT_STR_0("\169\88\232\95\137\82\240\78\196\17\190\105\144\86\234\26\169\88\250\83\130\94\251\72\151", "\58\228\55\158"),[LUAOBFUSACTOR_DECRYPT_STR_0("\144\140\195\45", "\85\212\233\176\78\92\205")]=LUAOBFUSACTOR_DECRYPT_STR_0("\105\84\129\231\68\76\200\213\75\84\131\209\90\93\141\230\6\24\162\247\71\72\160\231\67\95\128\246\6\24\169\225\94\81\135\236\10\106\141\225\69\78\141\240\83\24\206\162\98\81\156\224\69\64\200\212\67\75\157\227\70\24\186\231\75\91\128\162\94\77\134\235\68\95", "\130\42\56\232"),[LUAOBFUSACTOR_DECRYPT_STR_0("\194\180\55\208\84\62\254\160\55", "\95\138\213\68\131\32")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\15\48\177\66\120\46\45\165", "\22\74\72\193\35")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\5\119\237\76\37\120\232\119\34", "\56\76\25\132")]=state['tuneOn'],[LUAOBFUSACTOR_DECRYPT_STR_0("\119\207\162\50\198\95\205\152\50\206\74\212\184", "\175\62\161\203\70")]=LUAOBFUSACTOR_DECRYPT_STR_0("\15\201\204\16\62\124\238\215\18\33\47", "\85\92\189\163\115"),[LUAOBFUSACTOR_DECRYPT_STR_0("\6\162\19\48\40\162\55\61\45", "\88\73\204\80")]=function(v)
 	state['tuneOn'] = v;
 	if not v then
 		local _, _, hum = getCharParts();
 		if hum then
-			local st = (Stats['walkSpeed'] and pcall(Stats.walkSpeed, {[LUAOBFUSACTOR_DECRYPT_STR_0("\15\205\198\22\49", "\85\92\189\163\115")]=1}) and 21) or 21.88;
+			local st = (Stats['walkSpeed'] and pcall(Stats.walkSpeed, {[LUAOBFUSACTOR_DECRYPT_STR_0("\29\147\21\67\45", "\186\78\227\112\38\73")]=1}) and 21) or 21.88;
 			hum['WalkSpeed'] = st;
 		end
 	end
 end});
 cardHandles['tuneOn'] = tuneCard;
-uiHandles['walkSpeedOn'] = tuneCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\6\186\53\42\59\165\52\61\105\155\49\52\34\159\32\61\44\168", "\88\73\204\80"), state.walkSpeedOn, function(v)
+uiHandles['walkSpeedOn'] = tuneCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\211\65\248\71\65\115\248\82\189\98\82\118\247\100\237\80\86\126", "\26\156\55\157\53\51"), state.walkSpeedOn, function(v)
 	state['walkSpeedOn'] = v;
 end);
-uiHandles['walkSpeedVal'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\25\130\28\77\26\202\43\134\20\6\97\201\58\150\20\85\102\201\103", "\186\78\227\112\38\73"), 18, 65, state.walkSpeedVal, function(v)
+uiHandles['walkSpeedVal'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\187\217\26\210\139\64\137\221\18\153\240\67\152\205\18\202\247\67\197", "\48\236\184\118\185\216"), 18, 65, state.walkSpeedVal, function(v)
 	state['walkSpeedVal'] = v;
 end);
-uiHandles['jumpScalePct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\214\66\240\69\19\82\249\94\250\93\71\58\207\84\252\89\86\58\180\18\180", "\26\156\55\157\53\51"), 100, 220, state.jumpScalePct, function(v)
+uiHandles['jumpScalePct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\207\168\90\32\143\28\224\180\80\56\219\116\214\190\86\60\202\116\173\248\30", "\84\133\221\55\80\175"), 100, 220, state.jumpScalePct, function(v)
 	state['jumpScalePct'] = v;
 end);
-uiHandles['cooldownPct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\173\219\2\208\183\94\204\251\25\214\180\84\131\207\24\153\240\21\197", "\48\236\184\118\185\216"), 45, 100, state.cooldownPct, function(v)
+uiHandles['cooldownPct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\156\228\48\175\200\82\253\196\43\169\203\88\178\240\42\230\143\25\244", "\60\221\135\68\198\167"), 45, 100, state.cooldownPct, function(v)
 	state['cooldownPct'] = v;
 end);
-uiHandles['reachScalePct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\205\180\67\50\192\44\165\139\94\35\218\53\233\253\100\51\206\56\224\253\31\117\134", "\84\133\221\55\80\175"), 100, 160, state.reachScalePct, function(v)
+uiHandles['reachScalePct'] = tuneCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\198\180\236\129\77\193\174\139\241\144\87\216\226\253\203\128\67\213\235\253\176\198\11", "\185\142\221\152\227\34"), 100, 160, state.reachScalePct, function(v)
 	state['reachScalePct'] = v;
 end);
-local utilCard = hub:CreateModuleCard(tabTune, {[LUAOBFUSACTOR_DECRYPT_STR_0("\147\230\41\163", "\60\221\135\68\198\167")]=LUAOBFUSACTOR_DECRYPT_STR_0("\207\191\241\143\75\205\231\184\235\207\2\237\252\188\241\141\75\215\233\253\190\195\118\204\250\178\234\138\67\213", "\185\142\221\152\227\34"),[LUAOBFUSACTOR_DECRYPT_STR_0("\124\192\68\249", "\151\56\165\55\154\35\83")]=LUAOBFUSACTOR_DECRYPT_STR_0("\129\86\17\225\224\87\23\231\167\68\0\252\179\3\0\255\181\74\21\254\165\71\69\239\162\74\9\231\180\90\69\231\174\3\23\239\172\79\12\235\179\15\69\207\174\87\12\163\129\101\46\162\224\119\23\239\169\77\12\224\167\3\67\174\148\86\17\225\178\74\4\226\224\80\13\225\178\87\6\251\180\80", "\142\192\35\101"),[LUAOBFUSACTOR_DECRYPT_STR_0("\254\116\58\144\240\133\184\21\222", "\118\182\21\73\195\135\236\204")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\32\61\9\115\16\12\233\29\47", "\157\104\92\122\32\100\109")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\134\190\223\203\51\35\136\175", "\203\195\198\175\170\93\71\237")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\7\69\55\193\88\16\240\29\95\63\193\68\2", "\156\78\43\94\181\49\113")]=LUAOBFUSACTOR_DECRYPT_STR_0("\64\237\197\167\18", "\25\18\136\164\195\107\35")});
-uiHandles['autoAbility'] = utilCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\201\56\189\64\50\136\211\177\239\42\172\93\50\157\195\177\228\36\189\86\50\181\207\248\218\44\165\67\107", "\216\136\77\201\47\18\220\161"), state.autoAbility, function(v)
+local utilCard = hub:CreateModuleCard(tabTune, {[LUAOBFUSACTOR_DECRYPT_STR_0("\118\196\90\255", "\151\56\165\55\154\35\83")]=LUAOBFUSACTOR_DECRYPT_STR_0("\129\65\12\226\169\87\12\235\179\15\69\218\178\66\12\224\169\77\2\174\230\3\49\251\180\76\23\231\161\79", "\142\192\35\101"),[LUAOBFUSACTOR_DECRYPT_STR_0("\242\112\58\160", "\118\182\21\73\195\135\236\204")]=LUAOBFUSACTOR_DECRYPT_STR_0("\41\41\14\79\68\25\239\1\59\29\69\22\30\189\13\45\15\73\20\29\248\12\124\27\66\13\1\244\28\37\90\73\10\77\239\9\48\22\73\1\30\177\72\29\20\84\13\64\220\46\23\86\0\48\31\252\1\50\19\78\3\77\187\72\8\15\84\11\31\244\9\48\90\83\12\2\239\28\63\15\84\23", "\157\104\92\122\32\100\109"),[LUAOBFUSACTOR_DECRYPT_STR_0("\139\167\220\249\42\46\153\168\171", "\203\195\198\175\170\93\71\237")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\6\74\45\230\69\16\232\59\88", "\156\78\43\94\181\49\113")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\87\240\212\162\5\71\124\118", "\25\18\136\164\195\107\35")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\193\35\160\91\123\189\205\139\252\44\189\90\97", "\216\136\77\201\47\18\220\161")]=LUAOBFUSACTOR_DECRYPT_STR_0("\31\233\42\222\17", "\226\77\140\75\186\104\188")});
+uiHandles['autoAbility'] = utilCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\152\219\196\48\15\141\220\217\56\72\188\220\144\30\77\176\194\217\43\86\249\199\222\127\125\184\194\220\38", "\47\217\174\176\95"), state.autoAbility, function(v)
 	state['autoAbility'] = v;
 end);
-uiHandles['antiAfk'] = utilCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\12\226\63\211\69\253\164\6\172\99\246\13\202\135\33\205\40\206\1\202\139\57\245\107\145\72\234\139\63\248\62\219\4\233\145\40\254\98", "\226\77\140\75\186\104\188"), state.antiAfk, function(v)
+uiHandles['antiAfk'] = utilCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\153\211\98\11\255\117\94\13\248\149\90\7\164\81\116\7\187\201\127\20\187\64\97\102\243\157\64\11\160\64\109\39\180\232\101\7\160\29", "\70\216\189\22\98\210\52\24"), state.antiAfk, function(v)
 	state['antiAfk'] = v;
 end);
-utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\138\222\209\40\65\249\250\194\62\70\183\199\222\56\15\155\207\220\51\15\151\193\199", "\47\217\174\176\95"), LUAOBFUSACTOR_DECRYPT_STR_0("\154\220\122\14", "\70\216\189\22\98\210\52\24"), function()
-	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\238\205\162\142\221\211\209\164", "\179\186\191\195\231"))) then
+utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\233\207\162\144\221\154\235\177\134\218\212\214\173\128\147\248\222\175\139\147\244\208\180", "\179\186\191\195\231"), LUAOBFUSACTOR_DECRYPT_STR_0("\219\62\20\232", "\132\153\95\120"), function()
+	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\133\160\15\36\249\211\174\182", "\192\209\210\110\77\151\186"))) then
 		pcall(function()
-			Remotes['Training']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\219\62\20\232", "\132\153\95\120"));
+			Remotes['Training']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\194\2\46\229", "\164\128\99\66\137\159"));
 		end);
 		pcall(function()
-			Remotes['Training']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\130\183\28\59\242", "\192\209\210\110\77\151\186"));
-		end);
-	end
-end);
-utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\197\13\54\236\237\132\175\67\7\241\246\208\160\55\48\232\246\202\233\13\37\169\210\203\228\6", "\164\128\99\66\137\159"), LUAOBFUSACTOR_DECRYPT_STR_0("\52\134\238\185\12\140\169\138\18\136\224\176", "\222\96\233\137"), function()
-	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\141\161\166\22\134\250\254\190", "\144\217\211\199\127\232\147"))) then
-		local inTrain = MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\213\32\58\45", "\36\152\79\94\72\181\37\98")) == LUAOBFUSACTOR_DECRYPT_STR_0("\227\202\70\54\217\209\73\56", "\95\183\184\39"));
-		pcall(function()
-			Remotes['Training']:FireServer((inTrain and LUAOBFUSACTOR_DECRYPT_STR_0("\144\39\238\50", "\98\213\95\135\70\52\224")) or LUAOBFUSACTOR_DECRYPT_STR_0("\205\183\200\101\64", "\52\158\195\169\23"));
+			Remotes['Training']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\51\140\251\168\5", "\222\96\233\137"));
 		end);
 	end
 end);
-utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\73\183\59\100\198\22\110\153\104\185\60\96\198\1\110\159\117\174\59\117\138", "\235\26\220\82\20\230\85\27"), LUAOBFUSACTOR_DECRYPT_STR_0("\187\170\224\210\52\188\180\253", "\20\232\193\137\162"), function()
-	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\22\202\209\169\245\133\22\125", "\17\66\191\165\198\135\236\119"))) then
+utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\156\189\179\26\154\179\191\249\150\191\22\156\179\196\171\178\174\17\129\253\247\249\158\168\27\141", "\144\217\211\199\127\232\147"), LUAOBFUSACTOR_DECRYPT_STR_0("\204\32\57\47\217\64\66\112\234\46\55\38", "\36\152\79\94\72\181\37\98"), function()
+	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\227\202\70\54\217\209\73\56", "\95\183\184\39"))) then
+		local inTrain = MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\152\48\227\35", "\98\213\95\135\70\52\224")) == LUAOBFUSACTOR_DECRYPT_STR_0("\202\177\200\126\90\247\173\206", "\52\158\195\169\23"));
 		pcall(function()
-			Remotes['Tutorial']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\60\164\167\3", "\177\111\207\206\115\159\136\140"));
+			Remotes['Training']:FireServer((inTrain and LUAOBFUSACTOR_DECRYPT_STR_0("\95\164\59\96", "\235\26\220\82\20\230\85\27")) or LUAOBFUSACTOR_DECRYPT_STR_0("\187\181\232\208\96", "\20\232\193\137\162"));
 		end);
 	end
 end);
-utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\35\128\2\17\148\125\90\4\141\9\84\231\70\88\11\136\28", "\63\101\233\112\116\180\47"), LUAOBFUSACTOR_DECRYPT_STR_0("\241\62\236\22\225", "\86\163\91\141\114\152"), function()
-	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\97\14\117\119\35", "\90\51\107\20\19"))) then
+utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\17\212\204\182\167\175\2\99\48\218\203\178\167\184\2\101\45\205\204\167\235", "\17\66\191\165\198\135\236\119"), LUAOBFUSACTOR_DECRYPT_STR_0("\60\164\167\3\191\220\249\197", "\177\111\207\206\115\159\136\140"), function()
+	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\49\156\4\27\198\70\94\9", "\63\101\233\112\116\180\47"))) then
+		pcall(function()
+			Remotes['Tutorial']:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\240\48\228\2", "\86\163\91\141\114\152"));
+		end);
+	end
+end);
+utilCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\117\2\102\118\122\97\14\117\119\35\19\56\125\116\52\82\7", "\90\51\107\20\19"), LUAOBFUSACTOR_DECRYPT_STR_0("\191\245\132\235\36", "\93\237\144\229\143"), function()
+	if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\39\243\241\29\18", "\38\117\150\144\121\107"))) then
 		pcall(function()
 			Remotes['Ready']:FireServer(nil);
 		end);
 	end
 end);
-local visCard = hub:CreateModuleCard(tabVisual, {[LUAOBFUSACTOR_DECRYPT_STR_0("\163\241\136\234", "\93\237\144\229\143")]=LUAOBFUSACTOR_DECRYPT_STR_0("\61\255\228\27\4\94\16\229\188\89\41\71\25\250\176\41\25\67\17\255\243\13\4\84\85\176\176\58\10\75\16\228\241", "\38\117\150\144\121\107"),[LUAOBFUSACTOR_DECRYPT_STR_0("\9\190\253\57", "\90\77\219\142")]=LUAOBFUSACTOR_DECRYPT_STR_0("\196\17\40\53\88\74\115\232\68\47\60\67\9\58\238\13\53\59\67\31\127\245\72\97\53\69\17\127\166\38\32\53\64\42\123\242\12\97\53\77\9\126\239\10\38\121\92\21\127\226\13\34\45\67\21\58\244\13\47\62\0\71\92\201\50\97\127\12\55\118\231\29\36\43\12\34\73\214", "\26\134\100\65\89\44\103"),[LUAOBFUSACTOR_DECRYPT_STR_0("\217\226\35\16\179\248\247\51\43", "\196\145\131\80\67")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\54\177\21\59\12\233\10\165\21", "\136\126\208\102\104\120")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\93\146\222\66\161\86\56\85", "\49\24\234\174\35\207\50\93")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\252\244\156\120\13\254\206\156\112\24\231\238", "\17\108\146\157\232")]=LUAOBFUSACTOR_DECRYPT_STR_0("\123\209\17\233\38\171\95\204\6\173\14\171\95\202\2\232", "\200\43\163\116\141\79")});
-uiHandles['showHitboxes'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\152\55\48\134\240\218\230\176\56\125\171\185\224\225\176\46\56\144\240\188\208\183\57\42\171\185\224\225\176\46\56\144\249", "\131\223\86\93\227\208\148"), state.showHitboxes, function(v)
+local visCard = hub:CreateModuleCard(tabVisual, {[LUAOBFUSACTOR_DECRYPT_STR_0("\3\186\227\63", "\90\77\219\142")]=LUAOBFUSACTOR_DECRYPT_STR_0("\206\13\53\59\67\31\127\245\72\97\27\77\11\118\166\52\51\60\72\14\121\242\11\51\121\10\71\89\231\9\36\43\77", "\26\134\100\65\89\44\103"),[LUAOBFUSACTOR_DECRYPT_STR_0("\213\230\35\32", "\196\145\131\80\67")]=LUAOBFUSACTOR_DECRYPT_STR_0("\60\165\15\4\12\165\23\190\70\6\29\231\16\240\14\1\12\234\17\168\3\27\84\168\18\185\16\13\88\202\31\188\10\37\25\252\22\240\10\9\22\236\23\190\1\72\8\250\27\180\15\11\12\231\12\240\20\1\22\239\82\240\32\39\46\168\88\240\54\4\25\241\27\162\70\45\43\216", "\136\126\208\102\104\120"),[LUAOBFUSACTOR_DECRYPT_STR_0("\80\139\221\112\184\91\41\82\112", "\49\24\234\174\35\207\50\93")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\36\243\238\187\101\13\230\232\155", "\17\108\146\157\232")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\110\219\4\236\33\172\78\199", "\200\43\163\116\141\79")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\150\56\52\151\185\245\239\140\34\60\151\165\231", "\131\223\86\93\227\208\148")]=LUAOBFUSACTOR_DECRYPT_STR_0("\211\87\179\178\20\182\247\74\164\246\60\182\247\76\160\179", "\213\131\37\214\214\125")});
+uiHandles['showHitboxes'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\1\42\40\186\161\8\46\42\177\161\14\34\49\189\238\62\46\54\255\169\21\35\42\168\201\47\63\39\176\249\35\56\108", "\129\70\75\69\223"), state.showHitboxes, function(v)
 	state['showHitboxes'] = v;
-	LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\208\77\185\161\53\188\247\71\185\174\24\166", "\213\131\37\214\214\125"), v);
+	LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\117\195\252\254\84\230\82\201\252\241\121\252", "\143\38\171\147\137\28"), v);
 end);
-uiHandles['ballPredictor'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\4\42\41\179\161\18\57\36\181\228\37\63\42\173\248\102\109\101\147\224\40\47\44\177\230\102\25\44\177\230", "\129\70\75\69\223"), state.ballPredictor, function(v)
+uiHandles['ballPredictor'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\242\131\181\255\67\215\198\209\136\188\240\23\236\198\201\194\255\179\47\226\218\212\139\183\244\67\209\221\222\133", "\180\176\226\217\147\99\131"), state.ballPredictor, function(v)
 	state['ballPredictor'] = v;
 	if not v then
 		hidePredictorParts();
 	end
 end);
-uiHandles['courtHud'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\105\197\190\202\115\250\84\223\179\221\121\227\67\198\246\253\110\246\6\251\250\229\112", "\143\38\171\147\137\28"), state.courtHud, function(v)
+uiHandles['courtHud'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\252\183\98\36\220\172\61\19\147\141\42\11\214\180\42\19\193\160\111\55\218\181\35", "\103\179\217\79"), state.courtHud, function(v)
 	state['courtHud'] = v;
 	if not v then
 		hudPill['Visible'] = false;
 	end
 end);
-uiHandles['fovOverride'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\243\151\170\231\12\238\148\243\131\180\246\17\226\148\246\173\143", "\180\176\226\217\147\99\131"), state.fovOverride, function(v)
+uiHandles['fovOverride'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\105\162\15\193\78\129\227\105\182\17\208\83\141\227\108\152\42", "\195\42\215\124\181\33\236"), state.fovOverride, function(v)
 	state['fovOverride'] = v;
 	if (not v and Workspace['CurrentCamera']) then
 		Workspace['CurrentCamera']['FieldOfView'] = origCameraFov;
 	end
 end);
-uiHandles['fovValue'] = visCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\240\184\34\2\193\184\111\33\252\143", "\103\179\217\79"), 26, 70, state.fovValue, function(v)
+uiHandles['fovValue'] = visCard:AddStepperRow(LUAOBFUSACTOR_DECRYPT_STR_0("\46\88\58\59\55\249\77\127\24\8", "\152\109\57\87\94\69"), 26, 70, state.fovValue, function(v)
 	state['fovValue'] = v;
 end);
-uiHandles['espOn'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\122\187\29\204\68\158\227\111\132\44", "\195\42\215\124\181\33\236"), state.espOn, function(v)
+uiHandles['espOn'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\201\219\11\186\187\192\20\141\202\231", "\200\153\183\106\195\222\178\52"), state.espOn, function(v)
 	state['espOn'] = v;
 	if not v then
 		clearEsp();
 	end
 end);
-uiHandles['fullbright'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\43\76\59\50\39\234\4\94\63\42", "\152\109\57\87\94\69"), state.fullbright, function(v)
+uiHandles['fullbright'] = visCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\20\246\132\49\75\72\59\228\128\41", "\58\82\131\232\93\41"), state.fullbright, function(v)
 	state['fullbright'] = v;
 	applyFullbright(v);
 end);
-visCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\204\217\6\172\191\214\20\155\250\197\3\179\170\146\119\164\252\214\4\175\167", "\200\153\183\106\195\222\178\52"), LUAOBFUSACTOR_DECRYPT_STR_0("\7\237\132\50\72\94", "\58\82\131\232\93\41"), function()
+visCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\182\89\220\26\92\59\195\100\211\7\84\47\151\23\243\25\88\62\141\91\201", "\95\227\55\176\117\61"), LUAOBFUSACTOR_DECRYPT_STR_0("\45\112\47\68\170\28", "\203\120\30\67\43"), function()
 	hub:Unload();
 end);
-local fsStr = (hasWriteFile and hasReadFile and (LUAOBFUSACTOR_DECRYPT_STR_0("\177\82\209\17\68\127\159\23\227\25\82\43\217\23", "\95\227\55\176\117\61") .. (CONFIG_SLOTS[cfgSlotIdx] or LUAOBFUSACTOR_DECRYPT_STR_0("\60\123\37\74\190\20\106", "\203\120\30\67\43")))) or LUAOBFUSACTOR_DECRYPT_STR_0("\215\22\13\250\215\240\51\76\230\213\240\39\65\234\153\254\43\13\251\209\248\54\13\234\193\244\38\88\251\214\227", "\185\145\69\45\143");
-configCard = hub:CreateModuleCard(tabConfig, {[LUAOBFUSACTOR_DECRYPT_STR_0("\164\30\20\163", "\188\234\127\121\198")]=LUAOBFUSACTOR_DECRYPT_STR_0("\27\61\29\133\49\53\83\176\57\36\22\145\120\116\83\179\42\61\21\138\52\55\0", "\227\88\82\115"),[LUAOBFUSACTOR_DECRYPT_STR_0("\103\26\169\164", "\19\35\127\218\199\98")]=LUAOBFUSACTOR_DECRYPT_STR_0("\47\250\28\231\80\187\6\237\29\255\70\162\29\238\30\237\81\247\5\227\24\183\74\237\14\187\24\231\15\254\30\162\29\247\6\162\42\244\6\238\25\226\8\227\16\247\74\209\21\255\15\241\11\242\26\231\92\232\15\246\8\242\4\229\15", "\130\124\155\106"),[LUAOBFUSACTOR_DECRYPT_STR_0("\253\202\229\156\180\255\104\188\221", "\223\181\171\150\207\195\150\28")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\100\59\240\157\29\77\46\246\189", "\105\44\90\131\206")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\218\248\162\184\6\58\250\228", "\94\159\128\210\217\104")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\121\247\15\171\86\126\245\73\68\248\18\170\76", "\26\48\153\102\223\63\31\153")]=fsStr});
-configCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\33\79\227\245\11\71\173\195\16\79\235\250\14\69\173\192\14\79\249", "\147\98\32\141"), CONFIG_SLOTS, cfgSlotIdx, function(idx)
+local fsStr = (hasWriteFile and hasReadFile and (LUAOBFUSACTOR_DECRYPT_STR_0("\195\32\76\235\192\177\57\13\220\213\254\49\23\175", "\185\145\69\45\143") .. (CONFIG_SLOTS[cfgSlotIdx] or LUAOBFUSACTOR_DECRYPT_STR_0("\174\26\31\167\201\134\11", "\188\234\127\121\198")))) or LUAOBFUSACTOR_DECRYPT_STR_0("\30\1\83\150\54\51\5\130\49\62\18\129\52\55\83\140\54\114\7\139\49\33\83\134\32\55\16\150\44\61\1", "\227\88\82\115");
+configCard = hub:CreateModuleCard(tabConfig, {[LUAOBFUSACTOR_DECRYPT_STR_0("\109\30\183\162", "\19\35\127\218\199\98")]=LUAOBFUSACTOR_DECRYPT_STR_0("\63\244\4\228\21\252\74\209\29\237\15\240\92\189\74\210\14\244\12\235\16\254\25", "\130\124\155\106"),[LUAOBFUSACTOR_DECRYPT_STR_0("\241\206\229\172", "\223\181\171\150\207\195\150\28")]=LUAOBFUSACTOR_DECRYPT_STR_0("\127\59\245\171\69\12\54\236\175\13\0\122\226\187\29\67\119\239\161\8\72\118\163\161\27\12\40\230\189\12\88\122\226\162\5\12\12\236\162\5\73\35\225\175\5\64\122\208\167\13\73\41\244\167\25\73\122\240\171\29\88\51\237\169\26", "\105\44\90\131\206"),[LUAOBFUSACTOR_DECRYPT_STR_0("\215\225\161\138\31\55\235\227\186", "\94\159\128\210\217\104")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\120\248\21\140\75\126\237\111\67", "\26\48\153\102\223\63\31\153")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\39\88\253\242\12\68\232\247", "\147\98\32\141")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\49\77\234\222\15\87\71\43\87\226\222\19\69", "\43\120\35\131\170\102\54")]=fsStr});
+configCard:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\119\9\137\176\172\183\196\100\20\136\176\172\188\129\20\53\139\185\177", "\228\52\102\231\214\197\208"), CONFIG_SLOTS, cfgSlotIdx, function(idx)
 	cfgSlotIdx = idx;
 	saveMeta();
 	local exists = fsFileExists(getConfigPath(idx));
-	setCfgStatus(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\43\79\236\222\92\22\14\11\3\171\143\21\31", "\43\120\35\131\170\102\54"), CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\112\3\129\183\176\188\144", "\228\52\102\231\214\197\208"), (exists and LUAOBFUSACTOR_DECRYPT_STR_0("\45\225\99\207\238", "\182\126\128\21\170\138\235\121")) or LUAOBFUSACTOR_DECRYPT_STR_0("\174\215\37\242\159", "\102\235\186\85\134\230\115\80")));
+	setCfgStatus(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\45\236\122\222\176\203\92\197\94\168\48\217\163", "\182\126\128\21\170\138\235\121"), CONFIG_SLOTS[idx] or LUAOBFUSACTOR_DECRYPT_STR_0("\175\223\51\231\147\31\36", "\102\235\186\85\134\230\115\80"), (exists and LUAOBFUSACTOR_DECRYPT_STR_0("\100\13\40\90\118", "\66\55\108\94\63\18\180")) or LUAOBFUSACTOR_DECRYPT_STR_0("\49\128\149\35\62", "\57\116\237\229\87\71")));
 end);
-configCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\118\25\42\80\63\248\45\86\8\126\108\119\216\39\84\24\59\91\50\247\45\89\10\55\88\50\219\44\23\63\42\94\96\192", "\66\55\108\94\63\18\180"), cfgAutoLoad, function(v)
+configCard:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\139\164\249\232\58\194\72\171\181\173\212\114\226\66\169\165\232\227\55\205\72\164\183\228\224\55\225\73\234\130\249\230\101\250", "\39\202\209\141\135\23\142"), cfgAutoLoad, function(v)
 	cfgAutoLoad = v;
 	saveMeta();
 end);
-configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\39\140\147\50\103\122\1\159\151\50\41\77\84\190\128\35\51\80\26\138\150\119\51\86\84\190\137\56\51", "\57\116\237\229\87\71"), LUAOBFUSACTOR_DECRYPT_STR_0("\153\176\251\226\55\205\72\164\183\228\224", "\39\202\209\141\135\23\142"), function()
+configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\204\50\31\15\114\219\234\33\27\15\60\236\191\0\12\30\38\241\241\52\26\74\38\247\191\0\5\5\38", "\152\159\83\105\106\82"), LUAOBFUSACTOR_DECRYPT_STR_0("\178\199\71\247\137\127\142\200\87\251\206", "\60\225\166\49\146\169"), function()
 	saveConfig(cfgSlotIdx);
 end);
-configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\211\60\8\14\114\203\250\39\29\3\60\255\236\115\15\24\61\245\191\0\5\5\38", "\152\159\83\105\106\82"), LUAOBFUSACTOR_DECRYPT_STR_0("\173\201\80\246\137\127\142\200\87\251\206", "\60\225\166\49\146\169"), function()
+configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\3\17\46\46\65\52\42\10\59\35\15\0\60\94\41\56\14\10\111\45\35\37\21", "\103\79\126\79\74\97"), LUAOBFUSACTOR_DECRYPT_STR_0("\150\112\210\119\30\57\181\113\213\122\89", "\122\218\31\179\19\62"), function()
 	loadConfig(cfgSlotIdx, false);
 end);
-configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\29\27\60\47\21\71\14\18\35\106\50\2\59\10\38\36\6\20\111\10\32\106\37\2\41\31\58\38\21\20", "\103\79\126\79\74\97"), LUAOBFUSACTOR_DECRYPT_STR_0("\136\122\192\118\74", "\122\218\31\179\19\62"), function()
+configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\129\211\222\196\221\225\100\191\218\141\242\204\181\81\186\216\202\210\137\181\74\243\242\200\199\200\180\73\167\197", "\37\211\182\173\161\169\193"), LUAOBFUSACTOR_DECRYPT_STR_0("\197\63\94\220\60", "\217\151\90\45\185\72\27"), function()
 	resetConfigToDefaults();
 end);
-configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\151\211\193\196\221\164\5\128\215\219\196\205\225\118\191\217\217\129\239\168\73\182", "\37\211\182\173\161\169\193"), LUAOBFUSACTOR_DECRYPT_STR_0("\211\63\65\220\60\126", "\217\151\90\45\185\72\27"), function()
+configCard:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\231\121\235\23\66\198\60\212\19\64\198\120\167\33\90\204\104\167\52\95\207\121", "\54\163\28\135\114"), LUAOBFUSACTOR_DECRYPT_STR_0("\12\222\81\135\90\122", "\31\72\187\61\226\46"), function()
 	deleteConfig(cfgSlotIdx);
 end);
 if cfgAutoLoad then
@@ -834,35 +849,36 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 	if not hub:IsRunning() then
 		return;
 	end
-	local stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\208\104\230\0\66", "\54\163\28\135\114");
+	local stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\208\18\66\192\83", "\68\163\102\35\178\39\30");
 	local okStep, errStep = xpcall(function()
 		local now = os.clock();
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\43\211\92\144", "\31\72\187\61\226\46");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\189\120\219\213", "\113\222\16\186\167\99\213\227");
 		local _, hrp, hum = getCharParts();
-		local inMatch = LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\234\8\110\211\83\125\44", "\68\163\102\35\178\39\30")) == true;
+		local inMatch = LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\7\0\214\247\58\13\243", "\150\78\110\155")) == true;
 		local teamDir, teamName = getTeamDir();
 		local facing = (Controls and Controls['Facing']) or teamDir;
 		local grounded = (Controls and Controls['Grounded']) ~= false;
 		local keyDir = (Controls and Controls['Axis']) or 0;
-		local onCool = Controls and (type(Controls.CooldownUntil) == LUAOBFUSACTOR_DECRYPT_STR_0("\176\101\215\197\6\167", "\113\222\16\186\167\99\213\227")) and (now < Controls['CooldownUntil']);
+		local onCool = Controls and (type(Controls.CooldownUntil) == LUAOBFUSACTOR_DECRYPT_STR_0("\139\208\42\227\161\12", "\32\229\165\71\129\196\126\223")) and (now < Controls['CooldownUntil']);
 		local courtZ = getCourtZ();
 		local ballPos = getLiveBallPos();
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\57\15\247\253\17\8\244\224", "\150\78\110\155");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\212\136\200\138\190\211\204\159", "\181\163\233\164\225\225");
 		if (state['tuneOn'] and state['walkSpeedOn'] and hum and hrp) then
 			hum['WalkSpeed'] = tonumber(state.walkSpeedVal) or 28;
 		end
 		if (state['fovOverride'] and Workspace['CurrentCamera']) then
 			Workspace['CurrentCamera']['FieldOfView'] = tonumber(state.fovValue) or 45;
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\145\208\41\228\155\18\189\76", "\32\229\165\71\129\196\126\223");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\68\158\48\114\111\135\60\123", "\23\48\235\94");
 		if tuneCard['StatusLabel'] then
-			tuneCard['StatusLabel']['Text'] = (state['tuneOn'] and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\240\185\224\219\196\209\131\163\233\177\219\144\199\204\129\193\162\241\153\204\192\196\196\149\241\172\229\162\169\143\134\141\129\196", "\181\163\233\164\225\225"), state.walkSpeedVal, state.jumpScalePct, state.cooldownPct, state.reachScalePct)) or LUAOBFUSACTOR_DECRYPT_STR_0("\99\159\49\116\91\203\13\99\81\159\45", "\23\48\235\94");
+			tuneCard['StatusLabel']['Text'] = (state['tuneOn'] and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\79\234\252\7\18\55\146\86\247\232\7\18\55\151\57\154\251\121\13\118\214\57\159\152\111\114\18\241\84\128\157\89\18\118", "\178\28\186\184\61\55\83"), state.walkSpeedVal, state.jumpScalePct, state.cooldownPct, state.reachScalePct)) or LUAOBFUSACTOR_DECRYPT_STR_0("\247\217\72\63\249\78\198\208\204\83\47", "\149\164\173\39\92\146\110");
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\108\200\221\89\104\48\211\112\217", "\178\28\186\184\61\55\83");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\227\53\21\27\37\24\242\43\19", "\123\147\71\112\127\122");
 		if (currentSeg and not currentSeg['static'] and not currentHeldBy and ((now - lastBallSegAt) < 6)) then
-			local okL, lx, lt = pcall(BallMath.predictLanding, currentSeg, getBallNowTime());
+			local okL, lPos, lt = pcall(BallMath.predictLanding, currentSeg, getBallNowTime());
 			restoreCap();
-			if (okL and (type(lx) == LUAOBFUSACTOR_DECRYPT_STR_0("\202\216\74\62\247\28", "\149\164\173\39\92\146\110"))) then
+			local lx = (okL and extractLandX(lPos)) or nil;
+			if lx then
 				predLandX = lx;
 				predLandTime = tonumber(lt);
 			end
@@ -870,7 +886,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 			predLandX = nil;
 			predLandTime = nil;
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\227\53\21\27\37\13\250\52", "\123\147\71\112\127\122");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\220\223\135\117\121\218\196\145", "\38\172\173\226\17");
 		if (state['ballPredictor'] and predLandX and currentSeg and not currentSeg['static'] and not currentHeldBy) then
 			local halfC = (Config and tonumber(Config.COURT_HALF)) or 54.76;
 			local inBounds = math.abs(predLandX) <= halfC;
@@ -886,7 +902,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					return BallMath.posAt(ds, st);
 				end);
 				restoreCap();
-				if (okP and (typeof(sp) == LUAOBFUSACTOR_DECRYPT_STR_0("\250\200\129\101\73\222\158", "\38\172\173\226\17"))) then
+				if (okP and (typeof(sp) == LUAOBFUSACTOR_DECRYPT_STR_0("\123\20\47\251\66\3\127", "\143\45\113\76"))) then
 					arcDots[i]['Color'] = col;
 					arcDots[i]['CFrame'] = CFrame.new(sp.X, math.max(sp.Y, Config['BALL_RADIUS'] or 1.2), courtZ);
 				else
@@ -896,20 +912,20 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 		else
 			hidePredictorParts();
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\93\24\32\227\114\25\57\235", "\143\45\113\76");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\168\177\16\48\135\176\9\56", "\92\216\216\124");
 		if (inMatch and state['courtHud'] and ballPos and hrp) then
 			hudPill['Visible'] = true;
 			local eta = (predLandTime and math.max(0, predLandTime - getBallNowTime())) or 0;
-			local landStr = (predLandX and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\148\153\50\24\226\248\89\114\233\190\92\116\253\171\92\121\246\234\26\47\241", "\92\216\216\124"), predLandX, ((math.abs(predLandX) <= (Config['COURT_HALF'] or 54.76)) and LUAOBFUSACTOR_DECRYPT_STR_0("\114\28", "\157\59\82\204\32")) or LUAOBFUSACTOR_DECRYPT_STR_0("\23\11\215", "\209\88\94\131\154\137\138\179"), eta)) or LUAOBFUSACTOR_DECRYPT_STR_0("\4\128\234\88\68\99\124\111", "\66\72\193\164\28\126\67\81");
-			local phase = (MatchState and tostring(MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\215\36\169\75\35", "\22\135\76\200\56\70")) or "")) or "";
-			pillLabel['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\200\35\184\56\29\195\172\28\212\126\21\164\195\97\254\104\24\175\220\54\177\100\65\161\200\35\184\56\29\213\215\117\252", "\129\237\80\152\68\61"), phase, ballPos.X, ballPos.Y, landStr, getNextTouchNumber(teamName));
+			local landStr = (predLandX and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\119\19\130\100\167\27\119\226\17\251\27\122\233\83\189\30\124\254\70\238\18", "\157\59\82\204\32"), predLandX, ((math.abs(predLandX) <= (Config['COURT_HALF'] or 54.76)) and LUAOBFUSACTOR_DECRYPT_STR_0("\17\16", "\209\88\94\131\154\137\138\179")) or LUAOBFUSACTOR_DECRYPT_STR_0("\7\148\240", "\66\72\193\164\28\126\67\81"), eta)) or LUAOBFUSACTOR_DECRYPT_STR_0("\203\13\134\124\124\54\170\97", "\22\135\76\200\56\70");
+			local phase = (MatchState and tostring(MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\189\56\249\55\88", "\129\237\80\152\68\61")) or "")) or "";
+			pillLabel['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\20\187\68\239\92\53\121\125\132\94\187\89\89\9\87\228\65\189\77\17\17\17\180\68\182\15\87\68\17\156\94\182\24", "\56\49\200\100\147\124\119"), phase, ballPos.X, ballPos.Y, landStr, getNextTouchNumber(teamName));
 		else
 			hudPill['Visible'] = false;
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\80\189\16\252\35\26\81\66\171", "\56\49\200\100\147\124\119");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\205\43\171\255\243\51\182\227\207", "\144\172\94\223");
 		if (state['autoReady'] and not inMatch and ((now - lastReadyAt) > 2)) then
 			lastReadyAt = now;
-			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\254\59\190\244\213", "\144\172\94\223"))) then
+			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\22\10\163\67\61", "\39\68\111\194"))) then
 				pcall(function()
 					Remotes['Ready']:FireServer(nil);
 				end);
@@ -917,37 +933,37 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 		end
 		if (state['antiAfk'] and ((now - lastAfkPingAt) > 6)) then
 			lastAfkPingAt = now;
-			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\8\10\180\66\40\46\161\83\45\25\171\83\61", "\39\68\111\194"))) then
+			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\250\163\241\194\117\150\213\178\238\209\112\163\207", "\215\182\198\135\167\25"))) then
 				pcall(function()
 					Remotes['LevelActivity']:FireServer();
 				end);
 			end
 		end
 		if (state['autoAbility'] and inMatch and ((now - lastAbilityAt) > 1)) then
-			local charges = tonumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\247\164\238\203\112\163\207\133\239\198\107\176\211\181", "\215\182\198\135\167\25"))) or 0;
-			if ((charges > 0) and Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\184\90\239\105\143\64\230\65\153\80", "\40\237\41\138"))) then
+			local charges = tonumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\172\75\227\68\132\93\243\107\133\72\248\79\136\90", "\40\237\41\138"))) or 0;
+			if ((charges > 0) and Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\242\103\255\217\72\206\120\243\236\83", "\42\167\20\154\152"))) then
 				lastAbilityAt = now;
 				pcall(function()
 					Remotes['UseAbility']:FireServer();
 				end);
 			end
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\202\117\238\251\66\248\115\251\236\79", "\42\167\20\154\152");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\71\255\182\65\121\30\77\255\182\71", "\65\42\158\194\34\17");
 		if not (inMatch and hrp and hum and (hum['Health'] > 0)) then
 			releaseAiMovement();
 			restoreCap();
 			if botCard['StatusLabel'] then
-				botCard['StatusLabel']['Text'] = (state['autoPlay'] and LUAOBFUSACTOR_DECRYPT_STR_0("\125\255\171\86\120\47\77\190\164\77\99\97\71\255\182\65\121\111\4\176", "\65\42\158\194\34\17")) or LUAOBFUSACTOR_DECRYPT_STR_0("\51\35\94\9", "\142\122\71\50\108\77\141\123");
+				botCard['StatusLabel']['Text'] = (state['autoPlay'] and LUAOBFUSACTOR_DECRYPT_STR_0("\45\38\91\24\36\227\28\174\28\40\64\76\32\236\15\237\18\105\28\66", "\142\122\71\50\108\77\141\123")) or LUAOBFUSACTOR_DECRYPT_STR_0("\60\166\243\29", "\91\117\194\159\120");
 			end
 			return;
 		end
 		local serving = Controls['IsServing'] and (Controls.IsServing() == true);
 		local holding = Controls['IsHolding'] and (Controls.IsHolding() == true);
 		restoreCap();
-		local touchSide = MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\33\173\234\27\51\38\171\251\29", "\91\117\194\159\120"));
+		local touchSide = MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\46\18\43\27\61\194\45\30\24", "\68\122\125\94\120\85\145"));
 		local nextTouch = getNextTouchNumber(teamName);
 		local oppOnSide = (ballPos and ((ballPos['X'] * teamDir) > 0)) or (predLandX and ((predLandX * teamDir) > 0));
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\27\20\1\8\57\240\61", "\68\122\125\94\120\85\145");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\22\21\240\78\196\216\163", "\218\119\124\175\62\168\185");
 		if state['autoPlay'] then
 			local userBusy = state['manualOverride'] and isUserHoldingMove();
 			if serving then
@@ -958,21 +974,21 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					if (((now - lastServeTossAt) > 1.5) and ((now - lastActionPressAt) > 0.45)) then
 						lastServeTossAt = now;
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\36\25\221\72\205", "\218\119\124\175\62\168\185")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\150\245\90\210\160", "\164\197\144\40")});
 					end
 				elseif (ballPos and not onCool and ((now - lastActionPressAt) > 0.16)) then
 					local useJumpServe = state['serveIdx'] == 2;
 					if (useJumpServe and grounded and ((ballPos['Y'] > 9) or ((now - lastServeTossAt) > 0.25)) and ((now - lastJumpPressAt) > 0.8)) then
 						lastJumpPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\143\229\69\212", "\164\197\144\40")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\169\229\167\155", "\214\227\144\202\235\189")});
 					elseif ((math.abs(ballPos['X'] - hrp['Position']['X']) <= 8.5) and (math.abs(ballPos['Y'] - (hrp['Position']['Y'] + 3.2)) <= 6.5)) then
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\176\245\184\157\216", "\214\227\144\202\235\189")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\222\160\149\109\21", "\92\141\197\231\27\112\211\51")});
 					end
 				end
 				restoreCap();
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\204\140\221\59\35\182\65\42\228\171\128", "\92\141\197\231\27\112\211\51");
+					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\199\214\208\227\226\227\237\156\170\223\225", "\177\134\159\234\195");
 				end
 			elseif ballPos then
 				local mySideSign = -teamDir;
@@ -980,7 +996,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 				local targetX = mySideSign * 22;
 				if (predLandX and ((predLandX * mySideSign) > 0)) then
 					targetX = math.clamp(predLandX * mySideSign, 2.2, halfW) * mySideSign;
-					if (((nextTouch >= 2) or (MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\214\247\139\176\212", "\177\134\159\234\195")) == LUAOBFUSACTOR_DECRYPT_STR_0("\143\234\51\172\208", "\169\221\139\95\192")))) and ((ballPos['Y'] > 11) or (predLandTime and ((predLandTime - getBallNowTime()) > 0.6)))) then
+					if (((nextTouch >= 2) or (MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\141\227\62\179\204", "\169\221\139\95\192")) == LUAOBFUSACTOR_DECRYPT_STR_0("\236\138\115\51\59", "\70\190\235\31\95\66")))) and ((ballPos['Y'] > 11) or (predLandTime and ((predLandTime - getBallNowTime()) > 0.6)))) then
 						local adj = math.clamp(targetX - (teamDir * 1.4), -halfW, halfW);
 						if ((adj * mySideSign) > 1.8) then
 							targetX = adj;
@@ -1008,12 +1024,12 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					local wantBlockJump = state['autoBlockDef'] and oppOnSide and (math.abs(hrp['Position'].X) <= 8.5) and (math.abs(ballPos.X) <= 9.5) and (ballPos['Y'] >= 7.5) and (ballPos['Y'] <= 18) and (touchSide ~= teamName);
 					if (wantSpikeJump or wantBlockJump) then
 						lastJumpPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\244\158\114\47", "\70\190\235\31\95\66")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\144\247\23\246", "\133\218\130\122\134")});
 					end
 				end
 				restoreCap();
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\155\203\64\166\209\187\240\29\227\241\250\218\71\163\171\235\228\90\174\225\162\191\95\168\180\188\171\90\250\165\142\167\30", "\133\218\130\122\134"), targetX, dx, nextTouch);
+					botCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\29\214\185\132\232\162\42\59\250\247\132\228\254\125\114\174\229\132\148\167\32\97\186\173\149\218\234\120\32\191\215\129\216", "\88\92\159\131\164\188\195"), targetX, dx, nextTouch);
 				end
 			else
 				if not userBusy then
@@ -1021,66 +1037,66 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 				end
 				restoreCap();
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\29\214\185\132\232\177\57\63\244\234\202\219\237\118\114", "\88\92\159\131\164\188\195");
+					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\161\7\229\11\227\249\220\131\37\182\69\208\165\147\206", "\189\224\78\223\43\183\139");
 				end
 			end
 		else
 			releaseAiMovement();
 			restoreCap();
 			if botCard['StatusLabel'] then
-				botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\169\42\179\78\151\247\157\179\58\190\69\211\233\196", "\189\224\78\223\43\183\139");
+				botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\7\248\134\19\129\50\188\185\2\192\32\248\136\15", "\161\78\156\234\118");
 			end
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\47\233\158\25\254\38\245\158", "\161\78\156\234\118");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\166\162\221\211\152\191\192\200", "\188\199\215\169");
 		if ((state['autoPlay'] or state['autoHitOn']) and ballPos and not serving and not onCool and ((now - lastActionPressAt) > 0.14)) then
 			local thresh = math.clamp((tonumber(state.perfectTightness) or 75) / 100, 0.35, 1);
 			local pos = hrp['Position'];
 			local mySideSign = -teamDir;
 			if not grounded then
-				local dBlock = ((state['autoHitBlock'] or (state['autoPlay'] and state['autoBlockDef'])) and (math.abs(pos.X) <= ((Config['Actions'] and Config['Actions']['Block'] and Config['Actions']['Block']['NetRange']) or 9)) and ((ballPos['X'] * teamDir) >= -1.5) and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\133\187\198\223\172", "\188\199\215\169"), pos, ballPos, facing, keyDir)) or math['huge'];
-				local dSpike = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\207\25\86\112\237", "\136\156\105\63\27"), pos, ballPos, facing, keyDir)) or math['huge'];
-				local dTip = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\47\133\105", "\84\123\236\25"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dBlock = ((state['autoHitBlock'] or (state['autoPlay'] and state['autoBlockDef'])) and (math.abs(pos.X) <= ((Config['Actions'] and Config['Actions']['Block'] and Config['Actions']['Block']['NetRange']) or 9)) and ((ballPos['X'] * teamDir) >= -1.5) and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\222\5\80\120\227", "\136\156\105\63\27"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dSpike = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\40\156\112\63\30", "\84\123\236\25"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dTip = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\196\130\186", "\213\144\235\202\119\204"), pos, ballPos, facing, keyDir)) or math['huge'];
 				if (dBlock <= math.min(0.95, thresh + 0.15)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\210\135\165\20\167", "\213\144\235\202\119\204")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\1\20\209\41\35", "\45\67\120\190\74\72\67")});
 				elseif (state['autoPlay'] and (state['attackIdx'] == 2) and (dTip <= math.min(0.92, thresh + 0.1))) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\23\17\206", "\45\67\120\190\74\72\67")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\20\43\253", "\137\64\66\141\197\153\232\142")});
 				elseif (state['autoPlay'] and (state['attackIdx'] == 3) and ((ballPos['X'] * mySideSign) < 4.5) and (math.abs(pos.X) < 6.5) and (dTip <= 0.7) and (math.random() < 0.3)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\20\43\253", "\137\64\66\141\197\153\232\142")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\55\217\50", "\232\99\176\66\198")});
 				elseif (dSpike <= thresh) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\48\192\43\173\141", "\232\99\176\66\198")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\223\49\33\13\126", "\76\140\65\72\102\27\237\153")});
 				end
 			else
-				local dPass = (state['autoHitBump'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\220\32\59\21", "\76\140\65\72\102\27\237\153"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dPass = (state['autoHitBump'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\122\219\5\193", "\222\42\186\118\178\183\97"), pos, ballPos, facing, keyDir)) or math['huge'];
 				if (dPass <= math.min(0.92, thresh + 0.12)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\104\207\27\194", "\222\42\186\118\178\183\97")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\127\249\73\154", "\234\61\140\36")});
 				elseif (state['autoHitDive'] and (ballPos['Y'] <= 4.6) and ((ballPos['X'] * mySideSign) > 0.5)) then
-					local dSlide = computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\110\224\77\142\88", "\234\61\140\36"), pos, ballPos, facing, keyDir);
+					local dSlide = computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\18\209\179\118\10", "\111\65\189\218\18"), pos, ballPos, facing, keyDir);
 					if (dSlide <= 0.96) then
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\5\212\172\119", "\111\65\189\218\18")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\103\66\13\48", "\207\35\43\123\85\107\60")});
 					end
 				end
 			end
 		end
-		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\75\66\15\10\7\94\163", "\207\35\43\123\85\107\60");
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\120\163\180\213\117\114\166", "\25\16\202\192\138");
 		restoreCap();
 		if hitCard['StatusLabel'] then
-			hitCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\53\185\224\246\57\68\163\167\226\109\126\175\179\249\35\48\239\164\175\60\48\182\224\175\106", "\25\16\202\192\138"), (state['autoHitOn'] and LUAOBFUSACTOR_DECRYPT_STR_0("\220\217\160\231\173", "\148\157\171\205\130\201")) or LUAOBFUSACTOR_DECRYPT_STR_0("\12\210\114", "\150\67\180\20\73\177"), state.perfectTightness, (grounded and LUAOBFUSACTOR_DECRYPT_STR_0("\170\10\21\88\131\28\90\5\175\13\23\93\194\60\19\91\136\81", "\45\237\120\122")) or LUAOBFUSACTOR_DECRYPT_STR_0("\246\225\176\108\159\219\178\37\220\237\237\14\219\231\161\39\158", "\76\183\136\194"));
+			hitCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\184\216\237\254\233\192\244\204\165\246\167\241\238\216\247\162\236\240\184\142\237\254\233\177\238", "\148\157\171\205\130\201"), (state['autoHitOn'] and LUAOBFUSACTOR_DECRYPT_STR_0("\2\198\121\44\213", "\150\67\180\20\73\177")) or LUAOBFUSACTOR_DECRYPT_STR_0("\162\30\28", "\45\237\120\122"), state.perfectTightness, (grounded and LUAOBFUSACTOR_DECRYPT_STR_0("\240\250\173\57\217\236\226\100\245\253\175\60\152\204\171\58\210\161", "\76\183\136\194")) or LUAOBFUSACTOR_DECRYPT_STR_0("\91\239\247\120\24\124\4\115\237\224\119\114\67\27\121\237\172", "\116\26\134\133\88\48\47"));
 		end
 	end, function(e)
-		local tid = ((type(getthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\124\243\235\59\68\70\27\116", "\116\26\134\133\88\48\47")) and select(2, pcall(getthreadidentity))) or -1;
-		return string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\13\213\161\227\184\47\91\210\224\237\185\47\91\210\224\225\175\96\67\132\179", "\18\126\161\192\132\221"), tostring(stepStage), tostring(tid), tostring(e));
+		local tid = ((type(getthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\24\212\174\231\169\123\17\207", "\18\126\161\192\132\221")) and select(2, pcall(getthreadidentity))) or -1;
+		return string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\76\60\175\3\83\2\109\189\68\95\91\117\235\23\22\90\58\188\89\19\76", "\54\63\72\206\100"), tostring(stepStage), tostring(tid), tostring(e));
 	end);
 	if not okStep then
 		releaseAiMovement();
 		if (not sharedTable['_CiemnyVSLastErrAt'] or ((os.clock() - sharedTable['_CiemnyVSLastErrAt']) > 2)) then
 			sharedTable['_CiemnyVSLastErrAt'] = os.clock();
-			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\100\43\167\1\91\81\49\224\19\66\89\104\152\55\22\76\60\171\20\22\90\58\188\11\68\98\104", "\54\63\72\206\100") .. tostring(errStep));
+			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\243\90\76\127\232\117\209\23\82\110\227\59\254\106\5\105\241\126\216\25\64\104\247\116\218\100\5", "\27\168\57\37\26\133") .. tostring(errStep));
 		end
 	end
 end));
@@ -1091,15 +1107,15 @@ task.spawn(function()
 				local _, myHrp = getCharParts();
 				for _, plr in ipairs(Players:GetPlayers()) do
 					if ((plr ~= LocalPlayer) and plr['Character']) then
-						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\224\76\72\123\235\116\193\93\119\117\234\111\248\88\87\110", "\27\168\57\37\26\133"));
+						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\5\191\113\169\217\34\163\120\154\216\34\190\76\169\197\57", "\183\77\202\28\200"));
 						if tHrp then
 							local b = espTags[plr];
 							if (not b or not b['Parent']) then
-								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\15\163\112\164\213\34\171\110\172\240\56\163", "\183\77\202\28\200"));
+								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\53\58\133\4\21\60\136\26\19\20\156\1", "\104\119\83\233"));
 								b['Size'] = UDim2.fromOffset(160, 30);
 								b['StudsOffset'] = Vector3.new(0, 3.6, 0);
 								b['AlwaysOnTop'] = true;
-								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\35\54\145\28\59\50\139\13\27", "\104\119\83\233"));
+								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\193\253\63\54\111\244\250\34\46", "\35\149\152\71\66"));
 								tl['Size'] = UDim2.fromScale(1, 1);
 								tl['BackgroundTransparency'] = 1;
 								tl['Font'] = Enum['Font']['GothamBold'];
@@ -1111,12 +1127,12 @@ task.spawn(function()
 							end
 							b['Adornee'] = tHrp;
 							b['Parent'] = hub['ScreenGui'];
-							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\193\253\63\54\111\244\250\34\46", "\35\149\152\71\66"));
+							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\45\237\90\164\22\24\234\71\188", "\90\121\136\34\208"));
 							if (tl and myHrp) then
 								local dist = math.floor((tHrp['Position'] - myHrp['Position']).Magnitude);
-								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\42\252\91\188\63\50\237\91", "\90\121\136\34\208")) or "");
-								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\243\11\84\19", "\126\167\110\53")) or "");
-								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\120\3\110\195\153\44\120\3\110\189\216\50\0", "\95\93\112\78\152\188"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
+								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\244\26\76\18\194\37\80\7", "\126\167\110\53")) or "");
+								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\9\21\47\245", "\95\93\112\78\152\188")) or "");
+								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\132\230\197\46\161\173\151\210\181\192\17\233\131", "\178\161\149\229\117\132\222"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
 							end
 						end
 					end
@@ -1156,7 +1172,7 @@ hub:OnUnload(function()
 		end
 	end
 	pcall(function()
-		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\242\253\138\2\204\183\198\195\250\157\16\247", "\178\161\149\229\117\132\222"), origShowHitboxes);
+		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\187\211\210\187\137\31\178\33\135\195\216\191", "\67\232\187\189\204\193\118\198"), origShowHitboxes);
 	end);
 	if (predFolder and predFolder['Parent']) then
 		pcall(function()
@@ -1185,4 +1201,4 @@ hub:OnUnload(function()
 		sharedTable['__CiemnyActiveHub'] = nil;
 	end
 end);
-print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\179\216\212\169\172\24\191\109\159\207\219\145\225\58\169\34\140\222\217\236\151\25\170\47\141\194\223\173\173\26\230\16\129\223\216\191\182\31\182\38\200\205\152\191\225\25\168\99\184\215\220\175\164\63\162\99\205\223", "\67\232\187\189\204\193\118\198"), HUB_VERSION, game.PlaceId));
+print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\176\45\188\37\54\12\246\197\57\161\38\6\66\195\132\47\177\37\63\66\217\132\34\185\37\34\0\238\135\34\245\19\50\6\234\152\57\188\48\62\66\249\206\61\245\47\53\66\223\135\47\182\37\18\6\175\206\42", "\143\235\78\213\64\91\98"), HUB_VERSION, game.PlaceId));
