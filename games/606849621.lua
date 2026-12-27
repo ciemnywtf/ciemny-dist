@@ -1,1102 +1,2878 @@
-local StrToNumber = tonumber;
-local Byte = string.byte;
-local Char = string.char;
-local Sub = string.sub;
-local Subg = string.gsub;
-local Rep = string.rep;
-local Concat = table.concat;
-local Insert = table.insert;
-local LDExp = math.ldexp;
-local GetFEnv = getfenv or function()
-	return _ENV;
+local obf_stringchar = string.char;
+local obf_stringbyte = string.byte;
+local obf_stringsub = string.sub;
+local obf_bitlib = bit32 or bit;
+local obf_XOR = (obf_bitlib and obf_bitlib.bxor) or function(a, b)
+	a, b = a % 4294967296, b % 4294967296;
+	local result, power = 0, 1;
+	while (a > 0) or (b > 0) do
+		local left, right = a % 2, b % 2;
+		if (left ~= right) then
+			result = result + power;
+		end
+		a, b, power = (a - left) / 2, (b - right) / 2, power * 2;
+	end
+	return result;
 end;
-local Setmetatable = setmetatable;
-local PCall = pcall;
-local Select = select;
-local Unpack = unpack or table.unpack;
-local ToNumber = tonumber;
-local function VMCall(ByteString, vmenv, ...)
-	local DIP = 1;
-	local repeatNext;
-	ByteString = Subg(Sub(ByteString, 5), "..", function(byte)
-		if (Byte(byte, 2) == 81) then
-			repeatNext = StrToNumber(Sub(byte, 1, 1));
-			return "";
-		else
-			local a = Char(StrToNumber(byte, 16));
-			if repeatNext then
-				local b = Rep(a, repeatNext);
-				repeatNext = nil;
-				return b;
-			else
-				return a;
+local obf_tableconcat = table.concat;
+local obf_tableinsert = table.insert;
+local function LUAOBFUSACTOR_DECRYPT_STR_0(LUAOBFUSACTOR_STR, LUAOBFUSACTOR_KEY)
+	local result = {};
+	for i = 1, #LUAOBFUSACTOR_STR do
+		obf_tableinsert(result, obf_stringchar(obf_XOR(obf_stringbyte(obf_stringsub(LUAOBFUSACTOR_STR, i, i + 1)), obf_stringbyte(obf_stringsub(LUAOBFUSACTOR_KEY, 1 + (i % #LUAOBFUSACTOR_KEY), 1 + (i % #LUAOBFUSACTOR_KEY) + 1))) % 256));
+	end
+	return obf_tableconcat(result);
+end
+local REPO_BASE = LUAOBFUSACTOR_DECRYPT_STR_0("\217\215\207\53\245\225\136\81\195\194\204\107\225\178\211\22\196\193\206\54\227\169\196\17\223\215\222\43\242\245\196\17\220\140\216\44\227\182\201\7\198\215\221\106\229\178\194\19\223\218\150\33\239\168\211\81\220\194\210\43\169", "\126\177\163\187\69\134\219\167");
+local DIST_BASE = LUAOBFUSACTOR_DECRYPT_STR_0("\43\217\62\213\239\121\130\101\215\253\52\131\45\204\232\43\216\40\208\239\38\223\41\202\242\55\200\36\209\178\32\194\39\138\255\42\200\39\203\229\52\217\44\138\255\42\200\39\203\229\110\201\35\214\232\108\192\43\204\242\108", "\156\67\173\74\165");
+local function loadUI()
+	local genv = ((type(getgenv) == LUAOBFUSACTOR_DECRYPT_STR_0("\50\162\71\21\168\47\73\58", "\38\84\215\41\118\220\70")) and getgenv()) or _G;
+	if ((type(genv._CiemnyHubUI) == LUAOBFUSACTOR_DECRYPT_STR_0("\68\23\32\30\251", "\158\48\118\66\114")) and (type(genv['_CiemnyHubUI'].CreateHub) == LUAOBFUSACTOR_DECRYPT_STR_0("\173\49\30\53\103\172\244\165", "\155\203\68\112\86\19\197"))) then
+		return genv['_CiemnyHubUI'];
+	end
+	for _, base in ipairs({REPO_BASE,DIST_BASE}) do
+		local okGet, src = pcall(function()
+			return game:HttpGet(base .. LUAOBFUSACTOR_DECRYPT_STR_0("\69\210\36\249\15\109\236\182\74\200\55", "\152\38\189\86\156\32\24\133"));
+		end);
+		if (okGet and (type(src) == LUAOBFUSACTOR_DECRYPT_STR_0("\239\67\181\79\242\80", "\38\156\55\199")) and (#src > 100)) then
+			local fn = loadstring(src);
+			if (type(fn) == LUAOBFUSACTOR_DECRYPT_STR_0("\174\104\114\43\7\125\245\77", "\35\200\29\28\72\115\20\154")) then
+				local okRun, res = pcall(fn);
+				if (okRun and (type(res) == LUAOBFUSACTOR_DECRYPT_STR_0("\13\190\211\211\136", "\84\121\223\177\191\237\76")) and (type(res.CreateHub) == LUAOBFUSACTOR_DECRYPT_STR_0("\189\67\199\163\46\89\63\207", "\161\219\54\169\192\90\48\80"))) then
+					return res;
+				end
+			end
+		end
+	end
+	return nil;
+end
+local HubUI = loadUI();
+if not HubUI then
+	return;
+end
+local Players = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\121\78\1\60\76\80\19", "\69\41\34\96"));
+local ReplicatedStorage = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\142\198\199\6\11\40\189\215\210\14\49\63\179\209\214\13\7", "\75\220\163\183\106\98"));
+local RunService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\48\175\133\4\220\16\172\130\52\220", "\185\98\218\235\87"));
+local UserInputService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\254\47\34\244\247\164\219\41\51\213\219\184\221\53\36\227", "\202\171\92\71\134\190"));
+local CollectionService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\10\206\32\132\44\194\56\129\38\207\31\141\59\215\37\139\44", "\232\73\161\76"));
+local PathfindingService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\139\216\86\85\24\178\215\70\84\16\188\234\71\79\8\178\218\71", "\126\219\185\34\61"));
+local TeleportService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\56\203\82\119\110\120\225\243\63\203\76\100\119\116\246", "\135\108\174\62\18\30\23\147"));
+local HttpService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\158\253\62\219\43\171\33\209\191\234\47", "\167\214\137\74\171\120\206\83"));
+local Lighting = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\167\249\53\85\236\174\133\247", "\199\235\144\82\61\152"));
+local Workspace = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\48\25\171\32\20\6\184\40\2", "\75\103\118\217"));
+local VirtualUser = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\241\93\98\0\172\31\203\97\99\17\171", "\126\167\52\16\116\217"));
+local LP = Players['LocalPlayer'];
+if not LP then
+	return;
+end
+local function restoreCap()
+	if (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\206\59\46\131\160\16\243\198", "\156\168\78\64\224\212\121")) then
+		pcall(setthreadidentity, 8);
+	end
+end
+local function safeSetStatus(card, text)
+	if not (card and card['StatusLabel']) then
+		return;
+	end
+	restoreCap();
+	pcall(function()
+		if card['StatusLabel'] then
+			card['StatusLabel']['Text'] = tostring(text);
+		end
+	end);
+end
+local function callGame(fn, ...)
+	local prev = ((type(getthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\1\251\171\205\19\231\170\192", "\174\103\142\197")) and getthreadidentity()) or 8;
+	if (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\80\61\81\59\49\87\247\88", "\152\54\72\63\88\69\62")) then
+		pcall(setthreadidentity, 2);
+	end
+	local res = {pcall(fn, ...)};
+	if (type(setthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\210\209\224\95\192\205\225\82", "\60\180\164\142")) then
+		pcall(setthreadidentity, prev);
+	end
+	if res[1] then
+		return table.unpack(res, 2);
+	end
+	return nil;
+end
+local function getGuiParent()
+	if (type(gethui) == LUAOBFUSACTOR_DECRYPT_STR_0("\94\75\11\42\51\228\29\86", "\114\56\62\101\73\71\141")) then
+		local ok, hui = pcall(gethui);
+		if (ok and hui) then
+			return hui;
+		end
+	end
+	local okCg, cg = pcall(function()
+		return game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\155\230\201\193\159\252\210", "\164\216\137\187"));
+	end);
+	if (okCg and cg) then
+		return cg;
+	end
+	return LP:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\226\234\48\171\163\236\44\199\239", "\107\178\134\81\210\198\158"));
+end
+local function getCam()
+	return Workspace['CurrentCamera'];
+end
+local function isMobileDevice()
+	if (HubUI and HubUI['IsMobile']) then
+		return true;
+	end
+	return UserInputService['TouchEnabled'] and not UserInputService['KeyboardEnabled'];
+end
+local CONFIG = {[LUAOBFUSACTOR_DECRYPT_STR_0("\16\59\160\249\158\17\58\174\227", "\202\88\110\226\166")]=LUAOBFUSACTOR_DECRYPT_STR_0("\233\14\139\251\200\209\10\131\252", "\170\163\111\226\151"),[LUAOBFUSACTOR_DECRYPT_STR_0("\33\28\147\27\107\8\0\53", "\73\113\80\210\88\46\87")]=606849621,[LUAOBFUSACTOR_DECRYPT_STR_0("\180\2\228\36\194\179\31\232\45\206\165", "\135\225\76\173\114")]=245662005,[LUAOBFUSACTOR_DECRYPT_STR_0("\40\200\139\133\129\152\152\60\196\148\149", "\199\122\141\216\208\204\221")]=LUAOBFUSACTOR_DECRYPT_STR_0("\174\212\21\253\118\239\146\215\18\207\106\243\190\200\29\245\54\252\190\210\30", "\150\205\189\112\144\24"),[LUAOBFUSACTOR_DECRYPT_STR_0("\6\171\147\99\54\187", "\112\69\228\223\44\100\232\113")]={[LUAOBFUSACTOR_DECRYPT_STR_0("\228\16\11\218\181\121", "\230\180\127\103\179\214\28")]=Color3.fromRGB(70, 155, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\175\23\86\75\237\79\225\128", "\128\236\101\63\38\132\33")]=Color3.fromRGB(255, 75, 75),[LUAOBFUSACTOR_DECRYPT_STR_0("\156\187\24\87\185\229\202\190", "\175\204\201\113\36\214\139")]=Color3.fromRGB(255, 165, 65),[LUAOBFUSACTOR_DECRYPT_STR_0("\96\217\52\206\0", "\100\39\172\85\188")]=Color3.fromRGB(220, 95, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\159\119\187\130\54\191\97", "\83\205\24\217\224")]=Color3.fromRGB(85, 235, 145),[LUAOBFUSACTOR_DECRYPT_STR_0("\199\204\223\25\244\202\221", "\93\134\165\173")]=Color3.fromRGB(255, 215, 70),[LUAOBFUSACTOR_DECRYPT_STR_0("\136\247\201\203\57\194\183", "\30\222\146\161\162\90\174\210")]=Color3.fromRGB(130, 215, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\210\70\121\30\224", "\106\133\46\16")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\123\57\114\242", "\32\56\64\19\156\58")]=Color3.fromRGB(80, 225, 255)},[LUAOBFUSACTOR_DECRYPT_STR_0("\118\231\198\119\110\219\175\116\251", "\224\58\168\133\54\58\146")]={[LUAOBFUSACTOR_DECRYPT_STR_0("\105\68\66\238\122\136\199\50\88\68\79", "\107\57\54\43\157\21\230\231")]=Vector3.new(-1145, 22, -1858),[LUAOBFUSACTOR_DECRYPT_STR_0("\235\132\29\252\186\217\143\243\186", "\175\187\235\113\149\217\188")]=Vector3.new(-1173, 46, -1573),[LUAOBFUSACTOR_DECRYPT_STR_0("\12\160\141\69\224\124\56\15\187\128\88\234\118\118", "\24\92\207\225\44\131\25")]=Vector3.new(739, 42, 1126),[LUAOBFUSACTOR_DECRYPT_STR_0("\105\210\182\71", "\29\43\179\216\44\123")]=Vector3.new(28, 22, 794),[LUAOBFUSACTOR_DECRYPT_STR_0("\151\220\55\73\177\203\57\12\142\205\47\94\184", "\44\221\185\64")]=Vector3.new(87, 22, 1353),[LUAOBFUSACTOR_DECRYPT_STR_0("\44\242\91\90\102\12", "\19\97\135\40\63")]=Vector3.new(1082, 140, 1312),[LUAOBFUSACTOR_DECRYPT_STR_0("\158\83\36\62\61\113\158\80\50\53\59", "\81\206\60\83\91\79")]=Vector3.new(550, 38, 2675),[LUAOBFUSACTOR_DECRYPT_STR_0("\109\185\223\101\33\131\103\161\89\174\220", "\196\46\203\176\18\79\163\45")]=Vector3.new(1002, 24, -3796),[LUAOBFUSACTOR_DECRYPT_STR_0("\140\45\115\28", "\143\216\66\30\126\68\155")]=Vector3.new(539, 26, -479),[LUAOBFUSACTOR_DECRYPT_STR_0("\135\201\3\216\204\172\217", "\129\202\168\109\171\165\195\183")]=Vector3.new(1303, 68, -4723),[LUAOBFUSACTOR_DECRYPT_STR_0("\13\81\59\152\236\29\225", "\134\66\56\87\184\190\116")]=Vector3.new(-1256, 25, -4295),[LUAOBFUSACTOR_DECRYPT_STR_0("\27\48\26\251\42\255\32\33\53\62\7", "\85\92\81\105\219\121\139\65")]=Vector3.new(-1566, 20, 705),[LUAOBFUSACTOR_DECRYPT_STR_0("\217\188\94\80\104\159\206\167\95\87\121", "\191\157\211\48\37\28")]=Vector3.new(97, 20, -1530),[LUAOBFUSACTOR_DECRYPT_STR_0("\248\13\251\31\63\205\6\180\47\46\208\13\241", "\90\191\127\148\124")]=Vector3.new(1568, 25, -4178),[LUAOBFUSACTOR_DECRYPT_STR_0("\91\149\39\26\125\199\13\24\116\139\43\20\108\136\60", "\119\24\231\78")]=Vector3.new(1010, -82, -179),[LUAOBFUSACTOR_DECRYPT_STR_0("\173\36\169\10\255\79\29\142\40\166\94\211\82", "\113\226\77\197\42\188\32")]=Vector3.new(1774, -198, -2677),[LUAOBFUSACTOR_DECRYPT_STR_0("\29\3\250\245\9\30\251\165", "\213\90\118\148")]=Vector3.new(-15, 38, -1712)},[LUAOBFUSACTOR_DECRYPT_STR_0("\109\11\156\127\110\119\11\135", "\45\59\78\212\54")]={LUAOBFUSACTOR_DECRYPT_STR_0("\51\87\142\138\148\33", "\144\112\54\227\235\230\78\205"),LUAOBFUSACTOR_DECRYPT_STR_0("\153\45\10\236", "\59\211\72\111\156\176"),LUAOBFUSACTOR_DECRYPT_STR_0("\106\130\233\44", "\77\46\231\131"),LUAOBFUSACTOR_DECRYPT_STR_0("\151\91\178\69\182\7", "\32\218\52\214"),LUAOBFUSACTOR_DECRYPT_STR_0("\103\25\37\173\227\179\64\74\90\24\35", "\58\46\119\81\200\145\208\37"),LUAOBFUSACTOR_DECRYPT_STR_0("\13\141\60\175\166\179\5", "\86\75\236\80\204\201\221"),LUAOBFUSACTOR_DECRYPT_STR_0("\80\77\118\134\245\163\115\86\124", "\235\18\33\23\229\158")},[LUAOBFUSACTOR_DECRYPT_STR_0("\99\151\224\151\124\133\242\143\127\136\228\136", "\219\48\218\161")]={[9]=true,[10]=true,[11]=true}};
+local function safeReq(inst)
+	if (not inst or not inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\201\126\120\92\215\74\211\231\99\117\89\207", "\128\132\17\28\41\187\47"))) then
+		return nil;
+	end
+	return callGame(require, inst);
+end
+local UIMod = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\44\61\2\47\81\4", "\61\97\82\102\90")) and ReplicatedStorage['Module']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\153\7", "\105\204\78\203\43\167\55\126")));
+local CircleAction = (UIMod and UIMod['CircleAction']) or nil;
+local Settings = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\151\175\48\17\6\22\196\84", "\49\197\202\67\126\115\100\167")) and ReplicatedStorage['Resource']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\4\94\203\61\137\88\89\36", "\62\87\59\191\73\224\54")));
+local CharacterUtil = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\192\3\247\204", "\169\135\98\154")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\232\127\37\70\252\48\220\206\101\17\64\244\63", "\168\171\23\68\52\157\83")));
+local DefaultActions = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\211\112\248\168", "\231\148\17\149\205\69\77")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\164\162\193\250\66\243\148\134\196\239\94\240\142\180", "\159\224\199\167\155\55")));
+local VehicleUtils = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\193\246\52\219\244\255\57", "\178\151\147\92")) and ReplicatedStorage['Vehicle']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\186\248\68\59\17\64\127\185\233\69\62\1", "\26\236\157\44\82\114\44")));
+local AlexChassisMod = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\7\33\209\78\38\43", "\59\74\78\181")) and ReplicatedStorage['Module']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\4\221\95\66\144\45\208\73\73\186\54", "\211\69\177\58\58")));
+local RobberyConsts = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\133\234\123\247\236\217\174", "\171\215\133\25\149\137")) and ReplicatedStorage['Robbery']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\211\199\48\248\234\34\229\97\238\198\33\238\252", "\34\129\168\82\154\143\80\156")));
+local InventoryItemSys = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\172\188\37\14\70\90\134\151\171", "\233\229\210\83\107\40\46")) and ReplicatedStorage['Inventory']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\232\76\36\211\11\213\77\32\207\44\213\71\63\229\28\210\86\55\219", "\101\161\34\82\182")));
+local ItemSystem = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\207\12\84\251", "\78\136\109\57\158\187\130\226")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\23\43\252\252\13\38\234\229\59\50", "\145\94\95\153")) and ReplicatedStorage['Game']['ItemSystem']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\212\217\17\216\125\174\238\217\17\216", "\215\157\173\116\181\46")));
+local GunMod = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\18\181\134\247", "\186\85\212\235\146")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\235\149\19\243", "\56\162\225\118\158\89\142")) and ReplicatedStorage['Game']['Item']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\123\16\206", "\184\60\101\160\207\66")));
+local TaserMod = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\22\131\113\185", "\220\81\226\28")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\58\193\135\246", "\167\115\181\226\155\138")) and ReplicatedStorage['Game']['Item']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\214\35\244\89\105", "\166\130\66\135\60\27\17")));
+local GunShopUI = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\99\75\195\112", "\80\36\42\174\21")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\105\5\57\73\70\31\39", "\26\46\112\87")) and ReplicatedStorage['Game']['GunShop']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\158\54\165\71\183\176\85\129\144", "\212\217\67\203\20\223\223\37")));
+local TeamChooseUI = safeReq(ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\142\136\169\223\137\136\164\215\185\153", "\178\218\237\200")) and ReplicatedStorage['TeamSelect']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\130\176\231\221\149\189\233\223\165\176\211\249", "\176\214\213\134")));
+local function resolveGameEvent()
+	if (TeamChooseUI and (type(debug) == LUAOBFUSACTOR_DECRYPT_STR_0("\224\172\180\216\173", "\57\148\205\214\180\200\54")) and (type(debug.getupvalues) == LUAOBFUSACTOR_DECRYPT_STR_0("\20\232\59\55\98\27\242\59", "\22\114\157\85\84")) and (type(TeamChooseUI.Show) == LUAOBFUSACTOR_DECRYPT_STR_0("\194\222\29\199\73\255\167\202", "\200\164\171\115\164\61\150"))) then
+		local ok, ups = pcall(debug.getupvalues, TeamChooseUI.Show);
+		if (ok and (type(ups) == LUAOBFUSACTOR_DECRYPT_STR_0("\170\245\1\73\134", "\227\222\148\99\37"))) then
+			for _, v in pairs(ups) do
+				if ((type(v) == LUAOBFUSACTOR_DECRYPT_STR_0("\39\83\80\250\252", "\153\83\50\50\150")) and (type(rawget(v, LUAOBFUSACTOR_DECRYPT_STR_0("\123\127\97\25\64\174\95\75\115\97", "\45\61\22\19\124\19\203"))) == LUAOBFUSACTOR_DECRYPT_STR_0("\199\7\3\246\22\121\182\207", "\217\161\114\109\149\98\16"))) then
+					return v;
+				end
+			end
+		end
+	end
+	return nil;
+end
+local function resolveGcFn(targetName)
+	if (type(getgc) ~= LUAOBFUSACTOR_DECRYPT_STR_0("\20\53\54\127\168\125\29\46", "\20\114\64\88\28\220")) then
+		return nil;
+	end
+	local ok, list = pcall(getgc, false);
+	if (not ok or (type(list) ~= LUAOBFUSACTOR_DECRYPT_STR_0("\37\0\208\184\253", "\221\81\97\178\212\152\176"))) then
+		return nil;
+	end
+	for _, obj in ipairs(list) do
+		if ((type(obj) == LUAOBFUSACTOR_DECRYPT_STR_0("\203\242\19\248\14\196\232\19", "\122\173\135\125\155")) and (debug.info(obj, "n") == targetName)) then
+			return obj;
+		end
+	end
+	return nil;
+end
+local GameEvent = resolveGameEvent();
+local fnFinishArrestHold = resolveGcFn(LUAOBFUSACTOR_DECRYPT_STR_0("\130\200\14\176\44\57\233\150\211\5\170\43\25\199\136\197", "\168\228\161\96\217\95\81"));
+local fnEjectOccupant = resolveGcFn(LUAOBFUSACTOR_DECRYPT_STR_0("\222\219\43\95\59\97\222\217\39\95\35\82\244\210\45\73\63\86\213\197", "\55\187\177\78\60\79"));
+local S = {[LUAOBFUSACTOR_DECRYPT_STR_0("\31\219\81\229\79\193\135", "\224\77\174\63\139\38\175")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\165\84\76\33\176\64\75\43", "\78\228\33\56")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\239\107\166\12\160\196\123\177\23", "\229\174\30\210\99")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\58\248\146\94\200\44\44\18\253\165\68\235\59\42", "\89\123\141\230\49\141\93")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\218\127\229\24\17\68\231\80\228\30\21\89\231\89\249\0\20", "\42\147\17\150\108\112")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\33\163\44\109\229\241\46\180\63\122\244\252\46\179\63\126", "\136\111\198\77\31\135")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\44\12\166\68\191\253\50\163\7\10\179\119\168\246\22", "\201\98\105\199\54\221\132\119")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\141\13\144\36\35\32\190\184", "\204\217\108\227\65\98\85")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\118\202\242\237\32\201\89\203\225\209\45\210\89\198\225", "\160\62\163\149\133\76")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\229\165\1\42\192\194\165\9\12\209\223\173\35\46\206\211", "\163\182\192\109\79")]=LUAOBFUSACTOR_DECRYPT_STR_0("\26\41\14\197", "\149\84\70\96\160"),[LUAOBFUSACTOR_DECRYPT_STR_0("\16\9\29\192\49\8\61\225\57\31\8\255\43", "\141\88\102\109")]=8,[LUAOBFUSACTOR_DECRYPT_STR_0("\157\92\253\113\19\41\112", "\161\211\51\170\16\122\93\53")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\218\187\166\39\216\161\190\36\254\173\166\11\250\189\186", "\72\155\206\210")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\103\111\64\1\22\85\121\85\30\54\118\104\93\29\60\72", "\83\38\26\52\110")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\121\2\51\73\104\30\36\77\72\24\36\77\93\3", "\38\56\119\71")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\210\250\76\217\7\68\246\238\83\217\48\66", "\54\147\143\56\182\69")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\245\142\239\104\211\211\147\235", "\191\182\225\159\41")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\8\29\56\116\135\130\208\63\54\33\70\159", "\162\75\114\72\53\235\231")]=80,[LUAOBFUSACTOR_DECRYPT_STR_0("\175\51\84\199\69\3\136\57", "\98\236\92\36\130\51")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\135\22\28\159\83\169\177\53\128\16\31\174", "\80\196\121\108\218\37\200\213")]=55,[LUAOBFUSACTOR_DECRYPT_STR_0("\51\122\14\122\69\26\171\9\126", "\234\96\19\98\31\43\110")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\30\95\194\190\115\170\15\18\80\200\184", "\235\102\127\50\167\204\18")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\113\168\248\14\75\42\85", "\78\48\193\149\67\36")]=LUAOBFUSACTOR_DECRYPT_STR_0("\24\17\140\28\1\2\51\162", "\33\80\126\224\120"),[LUAOBFUSACTOR_DECRYPT_STR_0("\205\161\14\244\93\254\188", "\60\140\200\99\164")]=LUAOBFUSACTOR_DECRYPT_STR_0("\175\241\5\34", "\194\231\148\100\70"),[LUAOBFUSACTOR_DECRYPT_STR_0("\103\69\204\147\228\205\66\69\194\183", "\168\38\44\161\195\150")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\161\245\143\70\34\237\178\31\131\232\177\117\49\228\179", "\118\224\156\226\22\80\136\214")]=100,[LUAOBFUSACTOR_DECRYPT_STR_0("\99\231\84\162\87\226\85\133\86\221\73\133\71\234", "\224\34\142\57")]=950,[LUAOBFUSACTOR_DECRYPT_STR_0("\234\166\215\218\118\229\115\62\253\180", "\110\190\199\165\189\19\145\61")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\238\238\118\229\168\207\223\232\124", "\167\186\139\23\136\235")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\45\180\132\1\57\189\141\14\17", "\109\122\213\232")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\221\255\173\39\200\216\148", "\80\142\151\194")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\34\207\122\106\44\240", "\44\99\166\23")]=160,[LUAOBFUSACTOR_DECRYPT_STR_0("\93\254\36\5\62\171\115\227\33", "\196\28\151\73\86\83")]=4,[LUAOBFUSACTOR_DECRYPT_STR_0("\221\12\27\21\129\87\17\122", "\22\147\99\73\112\226\56\120")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\150\122\209\229\159\189\116\230", "\237\216\21\130\149")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\176\79\79\86\180\239\87\144\75", "\62\226\46\63\63\208\169")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\195\16\71\134\45\12\59\91\200\12\89\151", "\62\133\121\53\227\127\109\79")]=2,[LUAOBFUSACTOR_DECRYPT_STR_0("\54\1\62\249\247\187\182\31", "\194\112\116\82\149\182\206")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\16\166\95\12\193\236\26\11\173\64\23\193\230", "\110\89\200\44\120\160\130")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\157\198\67\96\79\83", "\45\203\163\43\38\35\42\91")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\228\128\212\5\139\176\103\194\128\217\39", "\52\178\229\188\67\231\201")]=180,[LUAOBFUSACTOR_DECRYPT_STR_0("\23\68\88\55\231\89\38\37\99\95\11\228\72", "\67\65\33\48\100\151\60")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\233\226\166\253\253\216\238\160\221\192\207\226\171\220", "\147\191\135\206\184")]=12,[LUAOBFUSACTOR_DECRYPT_STR_0("\173\38\160\239\209\71\160\139", "\210\228\72\198\161\184\51")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\23\71\231\25\71\199\36\76\195\31\99", "\174\86\41\147\112\19")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\109\5\133\63\48\1\20", "\203\59\96\237\107\69\111\113")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\18\19\164\213\36\226\217\23\6\169\228\53", "\183\68\118\204\129\81\144")]=2,[LUAOBFUSACTOR_DECRYPT_STR_0("\56\168\120\215\30\145\30\168\126\247\2\141\0", "\226\110\205\16\132\107")]=6,[LUAOBFUSACTOR_DECRYPT_STR_0("\219\209\229\223\68\249\209\229\221\119\238\203\233\218\77\238", "\33\139\163\128\185")]=LUAOBFUSACTOR_DECRYPT_STR_0("\116\89\9\223\69\87", "\190\55\56\100"),[LUAOBFUSACTOR_DECRYPT_STR_0("\126\166\44\54\22\234\244\94\187\19\16", "\147\54\207\92\126\115\131")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\56\37\85\8\119\10\57\33\75\12\114", "\30\109\81\85\29\109")]=2,[LUAOBFUSACTOR_DECRYPT_STR_0("\216\99\85\160\63\202\229\208\127", "\156\159\17\52\214\86\190")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\137\253\188\170\167\251\164\138\175\227", "\220\206\143\221")]=196,[LUAOBFUSACTOR_DECRYPT_STR_0("\177\124\33\28\235\220\215\131\121\2\25", "\178\230\29\77\119\184\172")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\194\191\6\16\68\232\240\187\14\45\118\244", "\152\149\222\106\123\23")]=26,[LUAOBFUSACTOR_DECRYPT_STR_0("\247\51\251\83\151\210\41\229\87\154\211", "\213\189\70\150\35")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\101\64\121\24\127\90\99\13\93\99\117\4", "\104\47\53\20")]=75,[LUAOBFUSACTOR_DECRYPT_STR_0("\138\66\135\54\169\2\179", "\111\195\44\225\124\220")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\246\73\3\127\162\187", "\203\184\38\96\19\203")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\23\124\75\64\201\61\124\117\77", "\174\89\19\25\33")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\11\27\65\79\245\139\14\7\19\72\79\229\131\24", "\107\79\114\50\46\151\231")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\12\168\185\38\137\50\147\207\54\180\166", "\160\89\198\213\73\234\89\215")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\124\99\181\232\192\68\66\164\251\192\76", "\165\40\17\212\158")]=85,[LUAOBFUSACTOR_DECRYPT_STR_0("\214\210\17\16\52\240\208\27\54\31", "\70\133\185\104\83")]=310,[LUAOBFUSACTOR_DECRYPT_STR_0("\39\73\77\41\194\48\85", "\169\100\37\36\74")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\148\178\114\15\159\167\67", "\48\96\231\194")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\237\73\30\4\23\222\160", "\227\168\58\110\77\121\184\207")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\94\47\175\104\180\218\125\177\115\30\190\82", "\197\27\92\223\32\209\187\17")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\38\76\211\207\6\71\215\200\10\69\198", "\155\99\63\163")]=18,[LUAOBFUSACTOR_DECRYPT_STR_0("\167\194\177\168\183\129\143\216\164\158\150\138\142\200", "\228\226\177\193\237\217")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\17\163\51\210\38\177\32\227\38\163", "\134\84\208\67")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\54\191\150\110\28\174\132\89\1\165\131\79", "\60\115\204\230")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\194\41\251\94\215\25\248", "\16\135\90\139")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\113\103\22\5\75\92\113\87\120\3\32", "\24\52\20\102\83\46\52")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\236\42\40\55\27\240\38\44\33\29\236\26\5", "\111\164\79\65\68")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\224\204\143\210\44\248\207\222\139\202", "\138\166\185\227\190\78")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\229\123\227\56\85", "\121\171\20\165\87\50\67")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\245\61\181\51\186\22\195\60\149\57\186", "\98\166\88\217\86\217")]=LUAOBFUSACTOR_DECRYPT_STR_0("\212\247\119\10", "\188\150\150\25\97\230"),[LUAOBFUSACTOR_DECRYPT_STR_0("\242\134\79\47\3\233\223", "\141\186\233\63\98\108")]=LUAOBFUSACTOR_DECRYPT_STR_0("\220\229\63\162\101\193\230\45\175\32\227\249", "\69\145\138\76\214"),[LUAOBFUSACTOR_DECRYPT_STR_0("\81\193\157\128\158\48\91", "\118\16\175\233\233\223")]=true};
+local RT = {[LUAOBFUSACTOR_DECRYPT_STR_0("\191\150\52\173\235\135\116\133\131", "\29\235\228\85\219\142\235")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\9\198\187\203\114\66\19\93\54\209\180", "\50\93\180\218\189\23\46\71")]=0,[LUAOBFUSACTOR_DECRYPT_STR_0("\234\182\90\90\65\208\123\202\165\79\89\87", "\40\190\196\59\44\36\188")]=LUAOBFUSACTOR_DECRYPT_STR_0("\21\65\208\177", "\109\92\37\188\212\154\29"),[LUAOBFUSACTOR_DECRYPT_STR_0("\44\224\180\211\56\84\3", "\58\100\143\196\163\81")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\59\87\55\172\26\90\230\15\10\71\1\182\44\80", "\110\122\34\67\195\95\41\133")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\87\190\78\68\194\108\156\90\90", "\182\21\209\59\42")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\152\69\204\26\6\171\185\116\202\19\39\183\176\68", "\222\215\55\165\125\65")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\3\195\207\29\196\196\229\121\56\208\210\9", "\42\76\177\166\122\146\161\141")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\138\152\12\201\81\119\191\139\23\202\77\121\176\137\13", "\22\197\234\101\174\25")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\2\38\172\219\82\160\216\148\29\38\170\204\101", "\230\77\84\197\188\22\207\183")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\214\6\207\251\164\168\224\29\252\29\193\244\152", "\85\153\116\166\156\236\193\144")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\139\242\68\180\195\18\165\246\68\167\253", "\96\196\128\45\211\132")]=Workspace['Gravity'],[LUAOBFUSACTOR_DECRYPT_STR_0("\26\159\114\88\254\166\179\208\33\132\117\88", "\184\85\237\27\63\178\207\212")]={[LUAOBFUSACTOR_DECRYPT_STR_0("\42\75\0\88\0\77\7\90\27\74", "\63\104\57\105")]=Lighting['Brightness'],[LUAOBFUSACTOR_DECRYPT_STR_0("\40\139\171\71\0\179\173\73\14", "\36\107\231\196")]=Lighting['ClockTime'],[LUAOBFUSACTOR_DECRYPT_STR_0("\122\185\173\133\92\185\145\143\92\177\173\144\78", "\231\61\213\194")]=Lighting['GlobalShadows'],[LUAOBFUSACTOR_DECRYPT_STR_0("\40\160\63\122\12\163\41", "\19\105\205\93")]=Lighting['Ambient'],[LUAOBFUSACTOR_DECRYPT_STR_0("\134\29\202\133\48\166\26\255\140\61\160\13\208\149", "\95\201\104\190\225")]=Lighting['OutdoorAmbient'],[LUAOBFUSACTOR_DECRYPT_STR_0("\137\196\198\235\161\207", "\174\207\171\161")]=Lighting['FogEnd'],[LUAOBFUSACTOR_DECRYPT_STR_0("\203\241\10\192\236\214\255\234", "\183\141\158\109\147\152")]=Lighting['FogStart']},[LUAOBFUSACTOR_DECRYPT_STR_0("\10\28\234\0\46\27\239\11\36\29\199\28\60\5\239\9\40", "\108\76\105\134")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\197\202\151\238\201\202\213\161\237\199\238\193", "\174\139\165\209\129")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\145\188\224\195\195\17\105\72\177\182\244\242\210\2\100\125", "\24\195\211\130\161\166\99\16")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\116\12\235\46\86\4\95\48\253\45\71\19\103\23", "\118\38\99\137\76\51")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\213\35\12\1\29\8\232\34\34\7\0", "\64\157\70\101\114\105")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\112\164\166\250\21\82\140\181\226\7\73\166\160\240", "\112\32\200\199\131")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\27\95\78\180\199\137\43\32\92\94\183\194\185\38\63", "\66\76\48\60\216\163\203")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\155\133\109\250\73\203\16\187\148\126\246\75", "\68\218\230\25\147\63\174")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\133\37\92\71\165\132\36\64\88\183\161\38\86\72", "\214\205\74\51\44")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\221\89\236\211\101\243\75\207\243\98\233\73", "\23\154\44\130\156")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\37\167\190\171\36\60\3\175\170\131\57\6\2\163", "\115\113\198\205\206\86")]=nil};
+local HAS_DRAWING = ((type(Drawing) == LUAOBFUSACTOR_DECRYPT_STR_0("\144\86\252\86\129", "\58\228\55\158")) or (type(Drawing) == LUAOBFUSACTOR_DECRYPT_STR_0("\161\154\213\60\56\172\33\181", "\85\212\233\176\78\92\205"))) and (type(Drawing.new) == LUAOBFUSACTOR_DECRYPT_STR_0("\76\77\134\225\94\81\135\236", "\130\42\56\232"));
+local function safeDraw(kind, props)
+	if not HAS_DRAWING then
+		return nil;
+	end
+	local ok, obj = pcall(Drawing.new, kind);
+	if (not ok or not obj) then
+		return nil;
+	end
+	if props then
+		for k, v in pairs(props) do
+			pcall(function()
+				obj[k] = v;
+			end);
+		end
+	end
+	return obj;
+end
+local function destroyDraw(obj)
+	if not obj then
+		return;
+	end
+	pcall(function()
+		obj['Visible'] = false;
+	end);
+	pcall(function()
+		obj:Remove();
+	end);
+end
+local fovCircle = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\201\188\54\224\76\58", "\95\138\213\68\131\32"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\28\33\178\74\116\38\45", "\22\74\72\193\35")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\10\112\232\84\41\125", "\56\76\25\132")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\106\201\162\37\196\80\196\184\53", "\175\62\161\203\70")]=1.5,[LUAOBFUSACTOR_DECRYPT_STR_0("\18\200\206\32\60\56\216\208", "\85\92\189\163\115")]=64,[LUAOBFUSACTOR_DECRYPT_STR_0("\10\163\60\55\59", "\88\73\204\80")]=CONFIG['COLORS']['Cyan'],[LUAOBFUSACTOR_DECRYPT_STR_0("\26\145\17\72\58\202\47\145\21\72\42\195", "\186\78\227\112\38\73")]=0.8});
+local espFolder = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\218\88\241\81\86\104", "\26\156\55\157\53\51"));
+espFolder['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\175\209\19\212\182\73\166\217\31\213\186\66\137\217\29\252\139\96", "\48\236\184\118\185\216");
+espFolder['Parent'] = getGuiParent();
+restoreCap();
+local hub = HubUI.CreateHub({[LUAOBFUSACTOR_DECRYPT_STR_0("\194\188\90\53\225\53\232\184", "\84\133\221\55\80\175")]=LUAOBFUSACTOR_DECRYPT_STR_0("\151\230\45\170\197\78\184\230\47", "\60\221\135\68\198\167"),[LUAOBFUSACTOR_DECRYPT_STR_0("\201\188\245\134\113\209\225\175\236", "\185\142\221\152\227\34")]=CONFIG['HUB_TITLE'],[LUAOBFUSACTOR_DECRYPT_STR_0("\110\192\69\233\74\60\249", "\151\56\165\55\154\35\83")]=LUAOBFUSACTOR_DECRYPT_STR_0("\241\13\85", "\142\192\35\101"),[LUAOBFUSACTOR_DECRYPT_STR_0("\226\122\46\164\235\137\135\19\207", "\118\182\21\73\195\135\236\204")]=Enum['KeyCode']['RightControl'],[LUAOBFUSACTOR_DECRYPT_STR_0("\47\41\19\110\5\0\248", "\157\104\92\122\32\100\109")]=LUAOBFUSACTOR_DECRYPT_STR_0("\128\175\202\199\51\62\165\190\161\129\218\195", "\203\195\198\175\170\93\71\237"),[LUAOBFUSACTOR_DECRYPT_STR_0("\10\66\45\214\94\3\248\7\69\40\220\69\20", "\156\78\43\94\181\49\113")]=LUAOBFUSACTOR_DECRYPT_STR_0("\121\186\209\132\83\102\75\43\237\157", "\25\18\136\164\195\107\35")});
+if not hub then
+	return;
+end
+local tabCop = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\203\34\185", "\216\136\77\201\47\18\220\161"), "P");
+local tabRob = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\31\227\41\216\13\206", "\226\77\140\75\186\104\188"), "R");
+local tabCombat = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\154\193\221\61\78\173", "\47\217\174\176\95"), "C");
+local tabVeh = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\142\216\126\11\177\88\125", "\70\216\189\22\98\210\52\24"), "V");
+local tabPlayer = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\234\211\162\158\214\200", "\179\186\191\195\231"), "M");
+local tabVis = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\207\54\11\241\248\51\11", "\132\153\95\120"), "E");
+local tabServer = hub:CreateTab(LUAOBFUSACTOR_DECRYPT_STR_0("\130\183\28\59\242\200", "\192\209\210\110\77\151\186"), "S");
+local function getMyTeamName()
+	if (LP['Team'] and LP['Team']['Name'] and (LP['Team']['Name'] ~= "")) then
+		return LP['Team']['Name'];
+	end
+	local tv = LP:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\212\6\35\228\201\197\236\22\39", "\164\128\99\66\137\159"));
+	if (tv and tv['Value'] and (tv['Value'] ~= "")) then
+		return tostring(tv.Value);
+	end
+	return LUAOBFUSACTOR_DECRYPT_STR_0("\46\134\231\187", "\222\96\233\137");
+end
+local function getPlayerTeamName(plr)
+	if not plr then
+		return LUAOBFUSACTOR_DECRYPT_STR_0("\151\188\169\26", "\144\217\211\199\127\232\147");
+	end
+	if (plr['Team'] and plr['Team']['Name'] and (plr['Team']['Name'] ~= "")) then
+		return plr['Team']['Name'];
+	end
+	local tv = plr:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\204\42\63\37\227\68\14\81\253", "\36\152\79\94\72\181\37\98"));
+	if (tv and tv['Value'] and (tv['Value'] ~= "")) then
+		return tostring(tv.Value);
+	end
+	return LUAOBFUSACTOR_DECRYPT_STR_0("\249\215\73\58", "\95\183\184\39");
+end
+local function getCharParts(plr)
+	plr = plr or LP;
+	local ch = plr['Character'];
+	if not ch then
+		return nil, nil, nil;
+	end
+	local hrp = ch:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\157\42\234\39\90\143\11\177\13\232\41\64\176\3\167\43", "\98\213\95\135\70\52\224")) or ch['PrimaryPart'];
+	local hum = ch:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\214\182\196\118\90\241\170\205", "\52\158\195\169\23"));
+	return ch, hrp, hum;
+end
+local function getServerPosForPlayer(plr)
+	local ch = plr and plr['Character'];
+	if not ch then
+		return nil;
+	end
+	local hrp = ch:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\82\169\63\117\136\58\114\143\72\179\61\96\182\52\105\159", "\235\26\220\82\20\230\85\27")) or ch['PrimaryPart'];
+	if hrp then
+		return hrp['Position'];
+	end
+	if (CharacterUtil and (type(CharacterUtil.getPositionFromCharacter) == LUAOBFUSACTOR_DECRYPT_STR_0("\142\180\231\193\96\129\174\231", "\20\232\193\137\162"))) then
+		local ok, p = pcall(CharacterUtil.getPositionFromCharacter, ch);
+		if (ok and (typeof(p) == LUAOBFUSACTOR_DECRYPT_STR_0("\20\218\198\178\232\158\68", "\17\66\191\165\198\135\236\119"))) then
+			return p;
+		end
+	end
+	local okP, piv = pcall(function()
+		return ch:GetPivot()['Position'];
+	end);
+	return (okP and piv) or nil;
+end
+local function parseBountyData()
+	table.clear(RT.BountyMap);
+	local bd = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\45\160\187\29\235\241\200\208\27\174", "\177\111\207\206\115\159\136\140"));
+	if not (bd and bd:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\54\157\2\29\218\72\105\4\133\5\17", "\63\101\233\112\116\180\47")) and (bd['Value'] ~= "")) then
+		return RT['BountyMap'];
+	end
+	local ok, decoded = pcall(function()
+		return HttpService:JSONDecode(bd.Value);
+	end);
+	if (ok and (type(decoded) == LUAOBFUSACTOR_DECRYPT_STR_0("\215\58\239\30\253", "\86\163\91\141\114\152"))) then
+		for _, entry in ipairs(decoded) do
+			if ((type(entry) == LUAOBFUSACTOR_DECRYPT_STR_0("\71\10\118\127\63", "\90\51\107\20\19")) and (type(entry.Name) == LUAOBFUSACTOR_DECRYPT_STR_0("\158\228\151\230\51\138", "\93\237\144\229\143"))) then
+				RT['BountyMap'][entry['Name']] = tonumber(entry.Bounty) or 0;
+			end
+		end
+	end
+	return RT['BountyMap'];
+end
+local function getRobberyBagInfo()
+	local pg = LP:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\37\250\241\0\14\84\50\227\249", "\38\117\150\144\121\107"));
+	local rg = pg and pg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\31\180\236\56\40\169\247\23\34\181\235\35\10\174\231", "\90\77\219\142"));
+	if not rg then
+		return false, 0, 0;
+	end
+	local fr = rg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\192\22\32\52\73", "\26\134\100\65\89\44\103"));
+	if not (fr and fr['Visible']) then
+		return false, 0, 0;
+	end
+	local text = "";
+	for _, d in ipairs(fr:GetDescendants()) do
+		if (d:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\197\230\40\55\136\240\225\53\47", "\196\145\131\80\67")) and d['Visible'] and d['Text']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\91\244", "\136\126\208\102\104\120"))) then
+			text = text .. " " .. d['Text'];
+		end
+	end
+	local nums = {};
+	for numStr in text:gmatch(LUAOBFUSACTOR_DECRYPT_STR_0("\61\206\134\120\234\86\113\108\51\195", "\49\24\234\174\35\207\50\93")) do
+		local clean = numStr:gsub(",", "");
+		table.insert(nums, tonumber(clean) or 0);
+	end
+	return true, nums[1] or 0, nums[2] or 0;
+end
+local function equipInventoryItem(itemName)
+	if not InventoryItemSys then
+		return false;
+	end
+	local cur = ItemSystem and ItemSystem.GetLocalEquipped();
+	if (cur and (cur['__ClassName'] == itemName)) then
+		return true;
+	end
+	local items = callGame(InventoryItemSys.getInventoryItemsFor, LP) or {};
+	for _, it in ipairs(items) do
+		if (it:GetName() == itemName) then
+			callGame(function()
+				InventoryItemSys.unequipAll();
+				it:AttemptSetEquipped(true);
+			end);
+			task.wait(0.1);
+			local nowEq = ItemSystem and ItemSystem.GetLocalEquipped();
+			return (nowEq ~= nil) and (nowEq['__ClassName'] == itemName);
+		end
+	end
+	return false;
+end
+local function switchTeam(targetName)
+	if (not Settings or not Settings['EnumTeam']) then
+		return false;
+	end
+	local enumVal = Settings['EnumTeam'][targetName];
+	if not enumVal then
+		return false;
+	end
+	if GameEvent then
+		pcall(function()
+			GameEvent:FireServer(LUAOBFUSACTOR_DECRYPT_STR_0("\11\248\238\143\98\0\167\169", "\17\108\146\157\232"), enumVal);
+		end);
+		return true;
+	end
+	if (TeamChooseUI and (type(TeamChooseUI.Show) == LUAOBFUSACTOR_DECRYPT_STR_0("\77\214\26\238\59\161\68\205", "\200\43\163\116\141\79"))) then
+		pcall(function()
+			TeamChooseUI.Show(false);
+		end);
+		return true;
+	end
+	return false;
+end
+local function saveResumeState(extra)
+	if (type(writefile) ~= LUAOBFUSACTOR_DECRYPT_STR_0("\185\35\51\128\164\253\236\177", "\131\223\86\93\227\208\148")) then
+		return;
+	end
+	local payload = {[LUAOBFUSACTOR_DECRYPT_STR_0("\203\74\166\155\18\177\230", "\213\131\37\214\214\125")]=S['HopMode'],[LUAOBFUSACTOR_DECRYPT_STR_0("\21\42\51\186\229\7\63", "\129\70\75\69\223")]=os.time()};
+	if (type(extra) == LUAOBFUSACTOR_DECRYPT_STR_0("\82\202\241\229\121", "\143\38\171\147\137\28")) then
+		for k, v in pairs(extra) do
+			payload[k] = v;
+		end
+	end
+	pcall(function()
+		writefile(CONFIG.RESUME_FILE, HttpService:JSONEncode(payload));
+	end);
+end
+local function clearResumeState()
+	if ((type(delfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\214\151\183\240\23\234\219\222", "\180\176\226\217\147\99\131")) and (type(isfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\213\172\33\4\199\176\32\9", "\103\179\217\79"))) then
+		local ok, exists = pcall(isfile, CONFIG.RESUME_FILE);
+		if (ok and exists) then
+			pcall(delfile, CONFIG.RESUME_FILE);
+		end
+	end
+end
+local function performServerHop(mode)
+	if RT['Hopping'] then
+		return;
+	end
+	RT['Hopping'] = true;
+	saveResumeState();
+	local minP = S['HopMinPlayers'] or 8;
+	local bestId = nil;
+	local okReq, reqFn = pcall(function()
+		return ((type(request) == LUAOBFUSACTOR_DECRYPT_STR_0("\76\162\18\214\85\133\172\68", "\195\42\215\124\181\33\236")) and request) or ((type(http_request) == LUAOBFUSACTOR_DECRYPT_STR_0("\11\76\57\61\49\241\2\87", "\152\109\57\87\94\69")) and http_request) or ((type(http) == LUAOBFUSACTOR_DECRYPT_STR_0("\237\214\8\175\187", "\200\153\183\106\195\222\178\52")) and (type(http.request) == LUAOBFUSACTOR_DECRYPT_STR_0("\52\246\134\62\93\83\61\237", "\58\82\131\232\93\41")) and http['request']) or nil;
+	end);
+	local url = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\139\67\196\5\78\101\204\24\215\20\80\58\144\25\194\26\95\51\140\79\158\22\82\50\204\65\129\90\90\62\142\82\195\90\24\59\204\68\213\7\75\58\145\68\159\37\72\61\143\94\211\74\78\48\145\67\255\7\89\58\145\10\149\6\27\51\138\90\217\1\0\110\211\7", "\95\227\55\176\117\61"), CONFIG.PLACE_ID, ((mode == LUAOBFUSACTOR_DECRYPT_STR_0("\52\123\34\88\191\88\78\47\74\178\29\108\48\11\227\61\115\51\95\178\81", "\203\120\30\67\43")) and LUAOBFUSACTOR_DECRYPT_STR_0("\208\54\78", "\185\145\69\45\143")) or LUAOBFUSACTOR_DECRYPT_STR_0("\174\26\10\165", "\188\234\127\121\198"));
+	local rawBody = nil;
+	if (okReq and reqFn) then
+		local okR, res = pcall(reqFn, {[LUAOBFUSACTOR_DECRYPT_STR_0("\13\32\31", "\227\88\82\115")]=url,[LUAOBFUSACTOR_DECRYPT_STR_0("\110\26\174\175\13\119", "\19\35\127\218\199\98")]=LUAOBFUSACTOR_DECRYPT_STR_0("\59\222\62", "\130\124\155\106")});
+		if (okR and (type(res) == LUAOBFUSACTOR_DECRYPT_STR_0("\193\202\244\163\166", "\223\181\171\150\207\195\150\28")) and (res['StatusCode'] == 200)) then
+			rawBody = res['Body'];
+		end
+	end
+	if not rawBody then
+		local okH, b = pcall(function()
+			return game:HttpGet(url);
+		end);
+		if okH then
+			rawBody = b;
+		end
+	end
+	if ((type(rawBody) == LUAOBFUSACTOR_DECRYPT_STR_0("\95\46\241\167\7\75", "\105\44\90\131\206")) and (#rawBody > 5)) then
+		local okJ, parsed = pcall(function()
+			return HttpService:JSONDecode(rawBody);
+		end);
+		if (okJ and (type(parsed) == LUAOBFUSACTOR_DECRYPT_STR_0("\235\225\176\181\13", "\94\159\128\210\217\104")) and (type(parsed.data) == LUAOBFUSACTOR_DECRYPT_STR_0("\68\248\4\179\90", "\26\48\153\102\223\63\31\153"))) then
+			local candidates = {};
+			for _, srv in ipairs(parsed.data) do
+				if ((type(srv) == LUAOBFUSACTOR_DECRYPT_STR_0("\22\65\239\255\7", "\147\98\32\141")) and srv['id'] and (srv['id'] ~= game['JobId'])) then
+					local playing = tonumber(srv.playing) or 0;
+					local maxP = tonumber(srv.maxPlayers) or 30;
+					if (playing < maxP) then
+						if ((mode == LUAOBFUSACTOR_DECRYPT_STR_0("\53\76\240\222\70\102\71\25\90\230\216\21", "\43\120\35\131\170\102\54")) and (playing >= minP)) then
+							table.insert(candidates, srv.id);
+						elseif (mode ~= LUAOBFUSACTOR_DECRYPT_STR_0("\121\9\148\162\229\128\136\85\31\130\164\182", "\228\52\102\231\214\197\208")) then
+							table.insert(candidates, srv.id);
+						end
+					end
+				end
+			end
+			if (#candidates == 0) then
+				for _, srv in ipairs(parsed.data) do
+					if ((type(srv) == LUAOBFUSACTOR_DECRYPT_STR_0("\10\225\119\198\239", "\182\126\128\21\170\138\235\121")) and srv['id'] and (srv['id'] ~= game['JobId']) and ((srv['playing'] or 0) < (srv['maxPlayers'] or 30))) then
+						table.insert(candidates, srv.id);
+					end
+				end
+			end
+			if (#candidates > 0) then
+				if (mode == LUAOBFUSACTOR_DECRYPT_STR_0("\185\219\59\226\137\30\112\53\142\200\35\227\148", "\102\235\186\85\134\230\115\80")) then
+					bestId = candidates[math.random(1, #candidates)];
+				else
+					bestId = candidates[1];
+				end
+			end
+		end
+	end
+	if bestId then
+		pcall(function()
+			TeleportService:TeleportToPlaceInstance(CONFIG.PLACE_ID, bestId, LP);
+		end);
+	else
+		pcall(function()
+			TeleportService:Teleport(CONFIG.PLACE_ID, LP);
+		end);
+	end
+	task.delay(6, function()
+		RT['Hopping'] = false;
+	end);
+end
+local function exitCurrentVehicle()
+	local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+	if not pkt then
+		return;
+	end
+	if (DefaultActions and DefaultActions['onJumpPressed']) then
+		pcall(function()
+			DefaultActions['onJumpPressed']:Fire();
+		end);
+	end
+	local _, _, hum = getCharParts(LP);
+	if (hum and hum['Sit']) then
+		pcall(function()
+			hum['Jump'] = true;
+		end);
+	end
+	task.wait(0.25);
+end
+local stepFootMove;
+local function walkPathTo(targetPos, maxSec, checkFn, noFootFallback)
+	local ch, hrp, hum = getCharParts(LP);
+	if not (ch and hrp and hum) then
+		return false;
+	end
+	local doorSaved = {};
+	local changedDoor = false;
+	for _, tag in ipairs({LUAOBFUSACTOR_DECRYPT_STR_0("\115\3\49\77", "\66\55\108\94\63\18\180"),LUAOBFUSACTOR_DECRYPT_STR_0("\48\130\138\37\117", "\57\116\237\229\87\71")}) do
+		for _, inst in ipairs(CollectionService:GetTagged(tag)) do
+			for _, d in ipairs((inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\136\176\254\226\71\239\85\190", "\39\202\209\141\135\23\142")) and {inst}) or inst:GetDescendants()) do
+				if (d:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\221\50\26\15\2\249\237\39", "\152\159\83\105\106\82")) and (d['CanCollide'] or d['CanQuery'])) then
+					doorSaved[d] = {d['CanCollide'],d['CanQuery']};
+					d['CanCollide'] = false;
+					d['CanQuery'] = false;
+					changedDoor = true;
+				end
+			end
+		end
+	end
+	if changedDoor then
+		task.wait(0.18);
+	end
+	local path = PathfindingService:CreatePath({[LUAOBFUSACTOR_DECRYPT_STR_0("\160\193\84\252\221\110\128\194\88\231\218", "\60\225\166\49\146\169")]=2,[LUAOBFUSACTOR_DECRYPT_STR_0("\14\25\42\36\21\47\42\23\40\34\21", "\103\79\126\79\74\97")]=5,[LUAOBFUSACTOR_DECRYPT_STR_0("\155\120\214\125\74\57\187\113\249\102\83\10", "\122\218\31\179\19\62")]=true});
+	local okCompute = pcall(function()
+		path:ComputeAsync(hrp.Position, targetPos);
+	end);
+	local wps = (okCompute and (path['Status'] == Enum['PathStatus']['Success']) and path:GetWaypoints()) or {};
+	local arrived = false;
+	local tStart = os.clock();
+	if (#wps >= 2) then
+		for i = 2, #wps do
+			if (not S['Running'] or ((os.clock() - tStart) > (maxSec or 9)) or (checkFn and not checkFn())) then
+				break;
+			end
+			local wp = wps[i];
+			hum:MoveTo(wp.Position);
+			if (wp['Action'] == Enum['PathWaypointAction']['Jump']) then
+				hum['Jump'] = true;
+			end
+			local tWp = os.clock();
+			local prevFlat = 1000000000;
+			local tProgress = os.clock();
+			while S['Running'] and hrp['Parent'] and ((os.clock() - tWp) < 1.6) and ((os.clock() - tStart) <= (maxSec or 9)) do
+				if (checkFn and not checkFn()) then
+					break;
+				end
+				local flatVec = Vector3.new(wp['Position']['X'] - hrp['Position']['X'], 0, wp['Position']['Z'] - hrp['Position']['Z']);
+				local flatDist = flatVec['Magnitude'];
+				if (flatDist <= 4) then
+					break;
+				end
+				if (flatDist < (prevFlat - 0.35)) then
+					prevFlat = flatDist;
+					tProgress = os.clock();
+				elseif ((os.clock() - tProgress) > 0.35) then
+					hum['Jump'] = true;
+					tProgress = os.clock();
+				end
+				if (hum['MoveDirection']['Magnitude'] > 0.05) then
+					hrp['CFrame'] = hrp['CFrame'] + (Vector3.new(hum['MoveDirection'].X, 0, hum['MoveDirection'].Z)['Unit'] * 0.32);
+				elseif (flatDist > 0.5) then
+					hrp['CFrame'] = hrp['CFrame'] + (flatVec['Unit'] * 0.25);
+				end
+				task.wait(0.03);
+			end
+		end
+		arrived = (hrp['Parent'] ~= nil) and ((hrp['Position'] - targetPos)['Magnitude'] <= 14);
+	elseif not noFootFallback then
+		arrived = stepFootMove(targetPos, 48, math.min(maxSec or 5, 4), checkFn);
+	end
+	if not S['UnlockDoors'] then
+		for d, prev in pairs(doorSaved) do
+			if (d and d['Parent']) then
+				pcall(function()
+					d['CanCollide'] = prev[1];
+					d['CanQuery'] = prev[2];
+				end);
+			end
+		end
+	end
+	return arrived;
+end
+local function ensureDriverVehicle()
+	if not VehicleUtils then
+		return nil;
+	end
+	local pkt = VehicleUtils.GetLocalVehiclePacket();
+	if (pkt and pkt['Passenger']) then
+		exitCurrentVehicle();
+		pkt = nil;
+	end
+	if (pkt and pkt['Model'] and not pkt['Passenger']) then
+		return pkt;
+	end
+	local function trySpawn(cat, vName)
+		local gsv = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\148\215\223\192\206\164\118\163\215\218\207\255\164\77\186\213\193\196", "\37\211\182\173\161\169\193"));
+		if not (gsv and gsv:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\197\63\64\214\60\126\156\225\63\67\205", "\217\151\90\45\185\72\27"))) then
+			return nil;
+		end
+		pcall(function()
+			gsv:FireServer(cat, vName);
+		end);
+		for _ = 1, 12 do
+			task.wait(0.08);
+			if not S['Running'] then
+				return nil;
+			end
+			local p2 = VehicleUtils.GetLocalVehiclePacket();
+			if (p2 and p2['Model'] and not p2['Passenger']) then
+				return p2;
+			end
+		end
+		return nil;
+	end
+	local vehName = S['PreferredVehicle'] or LUAOBFUSACTOR_DECRYPT_STR_0("\224\125\234\19\68\204", "\54\163\28\135\114");
+	local cat = ((vehName == LUAOBFUSACTOR_DECRYPT_STR_0("\10\215\92\129\69\87\41\204\86", "\31\72\187\61\226\46")) and LUAOBFUSACTOR_DECRYPT_STR_0("\235\3\79\219", "\68\163\102\35\178\39\30")) or LUAOBFUSACTOR_DECRYPT_STR_0("\157\120\219\212\16\188\144", "\113\222\16\186\167\99\213\227");
+	local spawned = trySpawn(cat, vehName);
+	if spawned then
+		return spawned;
+	end
+	if (vehName ~= LUAOBFUSACTOR_DECRYPT_STR_0("\13\15\246\247\60\1", "\150\78\110\155")) then
+		spawned = trySpawn(LUAOBFUSACTOR_DECRYPT_STR_0("\166\205\38\242\183\23\172", "\32\229\165\71\129\196\126\223"), LUAOBFUSACTOR_DECRYPT_STR_0("\224\136\201\128\147\218", "\181\163\233\164\225\225"));
+		if spawned then
+			return spawned;
+		end
+	end
+	local _, hrp = getCharParts(LP);
+	local vf = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\102\142\54\126\83\135\59\100", "\23\48\235\94"));
+	if (CircleAction and hrp and vf) then
+		local freeSet = {[LUAOBFUSACTOR_DECRYPT_STR_0("\95\219\213\92\69\60", "\178\28\186\184\61\55\83")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\238\200\66\44", "\149\164\173\39\92\146\110")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\218\41\4\26\8\9\252\32\17\11\21\9", "\123\147\71\112\127\122")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\228\200\142\120", "\38\172\173\226\17")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\97\24\56\251\65\20\14\230\95\21", "\143\45\113\76")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\154\180\29\63\179\144\29\43\179", "\92\216\216\124")]=true};
+		local candidates = {};
+		for _, sp in ipairs(CircleAction.Specs) do
+			if (sp['IsVehicle'] and sp['Part'] and (sp['Part']['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\104\55\173\84", "\157\59\82\204\32")) and sp['Part']:IsDescendantOf(vf) and not sp['ShouldEject']) then
+				local vehModel = sp['Part']['Parent'];
+				local pl = sp['Part']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\8\50\226\227\236\248", "\209\88\94\131\154\137\138\179"));
+				local locked = vehModel and (vehModel:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\4\174\199\119\27\39", "\66\72\193\164\28\126\67\81")) == true) and (vehModel:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\203\45\187\76\2\100\238\58\173\74\15\114", "\22\135\76\200\56\70")) ~= LP['UserId']);
+				local ownerId = vehModel and vehModel:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\187\53\240\45\94\237\136\31\239\42\88\243\164\52", "\129\237\80\152\68\61"));
+				local accessible = vehModel and ((freeSet[vehModel['Name']] == true) or (ownerId == LP['UserId']));
+				if (not (pl and (pl['Value'] == true)) and not locked and (type(sp.Callback) == LUAOBFUSACTOR_DECRYPT_STR_0("\87\189\10\240\8\30\87\95", "\56\49\200\100\147\124\119"))) then
+					local d = (sp['Part']['Position'] - hrp['Position'])['Magnitude'];
+					if (d <= 850) then
+						local yDiff = math.abs(sp['Part']['Position']['Y'] - hrp['Position']['Y']);
+						local bonus = (accessible and -400) or 200;
+						if (vehModel and ((vehModel['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\239\63\178\241\222\49", "\144\172\94\223")) or (vehModel['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\14\10\167\87", "\39\68\111\194")))) then
+							bonus = bonus - 60;
+						end
+						if (yDiff > 16) then
+							bonus = bonus + 350;
+						end
+						table.insert(candidates, {[LUAOBFUSACTOR_DECRYPT_STR_0("\229\182", "\215\182\198\135\167\25")]=sp,[LUAOBFUSACTOR_DECRYPT_STR_0("\169\64\249\92", "\40\237\41\138")]=d,[LUAOBFUSACTOR_DECRYPT_STR_0("\244\119\245\234\79", "\42\167\20\154\152")]=(d + bonus)});
+					end
+				end
+			end
+		end
+		table.sort(candidates, function(a, b)
+			return a['Score'] < b['Score'];
+		end);
+		for i = 1, math.min(4, #candidates) do
+			local bestSp = candidates[i]['Sp'];
+			local vehM = bestSp['Part'] and bestSp['Part']['Parent'];
+			if (vehM and vehM['Parent']) then
+				RT['TravelStatus'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\126\241\226\7\98\97\2\187\236\18\119\44\3", "\65\42\158\194\34\17"), vehM.Name, candidates[i].Dist);
+				local okReach = true;
+				if (candidates[i]['Dist'] > 12) then
+					okReach = walkPathTo(bestSp['Part'].Position, 11, function()
+						return S['Running'] and (bestSp['Part'] ~= nil) and (bestSp['Part']['Parent'] ~= nil);
+					end, true);
+					if (not okReach and bestSp['Part'] and bestSp['Part']['Parent']) then
+						local _, hc = getCharParts(LP);
+						if (hc and ((hc['Position'] - bestSp['Part']['Position'])['Magnitude'] <= 35)) then
+							okReach = true;
+						end
+					end
+				end
+				if not S['Running'] then
+					return nil;
+				end
+				if (okReach and bestSp['Part'] and bestSp['Part']['Parent']) then
+					local saved = {};
+					for _, pt in ipairs(bestSp['Part']['Parent']:GetDescendants()) do
+						if (pt:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\56\38\65\9\29\236\9\250", "\142\122\71\50\108\77\141\123")) and pt['CanCollide']) then
+							saved[pt] = true;
+							pt['CanCollide'] = false;
+						end
+					end
+					local humC, hrpC = getCharParts(LP);
+					local tClose = os.clock();
+					while S['Running'] and humC and hrpC and bestSp['Part'] and bestSp['Part']['Parent'] and ((hrpC['Position'] - bestSp['Part']['Position'])['Magnitude'] > 5.5) and ((os.clock() - tClose) < 4.5) do
+						humC:MoveTo(bestSp['Part'].Position);
+						task.wait(0.05);
+					end
+					for pt in pairs(saved) do
+						if (pt and pt['Parent']) then
+							pcall(function()
+								pt['CanCollide'] = true;
+							end);
+						end
+					end
+					if (bestSp['Part'] and bestSp['Part']['Parent']) then
+						bestSp['ShouldHotwire'] = false;
+						bestSp['ShouldEject'] = false;
+						bestSp['ShouldAllowEntry'] = true;
+						bestSp['Enabled'] = true;
+						callGame(bestSp.Callback, bestSp, true);
+						for _ = 1, 9 do
+							task.wait(0.08);
+							local p4 = VehicleUtils.GetLocalVehiclePacket();
+							if (p4 and not p4['Passenger']) then
+								return p4;
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return nil;
+end
+function stepFootMove(targetPos, speed, maxSec, checkFn)
+	local ch, hrp = getCharParts(LP);
+	if not (ch and hrp) then
+		return false;
+	end
+	speed = math.clamp(speed or 48, 25, 75);
+	local att = hrp:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\42\129\246\29\54\27\187\217\23\52\1\131\235\12", "\91\117\194\159\120")) or Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\59\9\42\25\54\249\41\31\19\42", "\68\122\125\94\120\85\145"), hrp);
+	att['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\40\63\198\91\197\215\163\49\19\192\74\233\205\174", "\218\119\124\175\62\168\185");
+	local lv = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\137\249\70\193\164\226\126\193\169\255\75\205\177\233", "\164\197\144\40"));
+	lv['Attachment0'] = att;
+	lv['MaxForce'] = 1000000;
+	lv['RelativeTo'] = Enum['ActuatorRelativeTo']['World'];
+	lv['Parent'] = hrp;
+	local footCol = {};
+	local nc = RunService['Stepped']:Connect(function()
+		if LP['Character'] then
+			for _, p in ipairs(LP['Character']:GetDescendants()) do
+				if (p:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\161\241\185\142\237\183\145\228", "\214\227\144\202\235\189")) and p['CanCollide']) then
+					footCol[p] = true;
+					p['CanCollide'] = false;
+				end
 			end
 		end
 	end);
-	local function gBit(Bit, Start, End)
-		if End then
-			local Res = (Bit / (2 ^ (Start - 1))) % (2 ^ (((End - 1) - (Start - 1)) + 1));
-			return Res - (Res % 1);
-		else
-			local Plc = 2 ^ (Start - 1);
-			return (((Bit % (Plc + Plc)) >= Plc) and 1) or 0;
+	local t0 = os.clock();
+	local arrived = false;
+	while S['Running'] and ((os.clock() - t0) < (maxSec or 4)) do
+		if (checkFn and not checkFn()) then
+			break;
+		end
+		if not hrp['Parent'] then
+			break;
+		end
+		local diff = targetPos - hrp['Position'];
+		local d = diff['Magnitude'];
+		if (d <= 4.5) then
+			arrived = true;
+			break;
+		end
+		lv['VectorVelocity'] = diff['Unit'] * math.min(speed, math.max(18, d * 5));
+		task.wait(0.03);
+	end
+	pcall(function()
+		lv:Destroy();
+	end);
+	pcall(function()
+		nc:Disconnect();
+	end);
+	for p in pairs(footCol) do
+		if (p and p['Parent']) then
+			pcall(function()
+				p['CanCollide'] = true;
+			end);
 		end
 	end
-	local function gBits8()
-		local a = Byte(ByteString, DIP, DIP);
-		DIP = DIP + 1;
-		return a;
+	if hrp['Parent'] then
+		hrp['AssemblyLinearVelocity'] = Vector3['zero'];
 	end
-	local function gBits16()
-		local a, b = Byte(ByteString, DIP, DIP + 2);
-		DIP = DIP + 2;
-		return (b * 256) + a;
+	return arrived;
+end
+local function cancelTravel()
+	RT['TravelToken'] = RT['TravelToken'] + 1;
+	RT['Traveling'] = false;
+	RT['TravelStatus'] = LUAOBFUSACTOR_DECRYPT_STR_0("\196\161\139\126", "\92\141\197\231\27\112\211\51");
+end
+local function safeTravelTo(targetPos, checkFn, exitAtArrival, trackPlayer)
+	RT['TravelToken'] = RT['TravelToken'] + 1;
+	local myToken = RT['TravelToken'];
+	RT['Traveling'] = true;
+	local function alive()
+		return S['Running'] and (myToken == RT['TravelToken']) and (not checkFn or checkFn());
 	end
-	local function gBits32()
-		local a, b, c, d = Byte(ByteString, DIP, DIP + 3);
-		DIP = DIP + 4;
-		return (d * 16777216) + (c * 65536) + (b * 256) + a;
-	end
-	local function gFloat()
-		local Left = gBits32();
-		local Right = gBits32();
-		local IsNormal = 1;
-		local Mantissa = (gBit(Right, 1, 20) * (2 ^ 32)) + Left;
-		local Exponent = gBit(Right, 21, 31);
-		local Sign = ((gBit(Right, 32) == 1) and -1) or 1;
-		if (Exponent == 0) then
-			if (Mantissa == 0) then
-				return Sign * 0;
-			else
-				Exponent = 1;
-				IsNormal = 0;
-			end
-		elseif (Exponent == 2047) then
-			return ((Mantissa == 0) and (Sign * (1 / 0))) or (Sign * NaN);
-		end
-		return LDExp(Sign, Exponent - 1023) * (IsNormal + (Mantissa / (2 ^ 52)));
-	end
-	local function gString(Len)
-		local Str;
-		if not Len then
-			Len = gBits32();
-			if (Len == 0) then
-				return "";
-			end
-		end
-		Str = Sub(ByteString, DIP, (DIP + Len) - 1);
-		DIP = DIP + Len;
-		local FStr = {};
-		for Idx = 1, #Str do
-			FStr[Idx] = Char(Byte(Sub(Str, Idx, Idx)));
-		end
-		return Concat(FStr);
-	end
-	local gInt = gBits32;
-	local function _R(...)
-		return {...}, Select("#", ...);
-	end
-	local function Deserialize()
-		local Instrs = {};
-		local Functions = {};
-		local Lines = {};
-		local Chunk = {Instrs,Functions,nil,Lines};
-		local ConstCount = gBits32();
-		local Consts = {};
-		for Idx = 1, ConstCount do
-			local Type = gBits8();
-			local Cons;
-			if (Type == 1) then
-				Cons = gBits8() ~= 0;
-			elseif (Type == 2) then
-				Cons = gFloat();
-			elseif (Type == 3) then
-				Cons = gString();
-			end
-			Consts[Idx] = Cons;
-		end
-		Chunk[3] = gBits8();
-		for Idx = 1, gBits32() do
-			local Descriptor = gBits8();
-			if (gBit(Descriptor, 1, 1) == 0) then
-				local Type = gBit(Descriptor, 2, 3);
-				local Mask = gBit(Descriptor, 4, 6);
-				local Inst = {gBits16(),gBits16(),nil,nil};
-				if (Type == 0) then
-					Inst[3] = gBits16();
-					Inst[4] = gBits16();
-				elseif (Type == 1) then
-					Inst[3] = gBits32();
-				elseif (Type == 2) then
-					Inst[3] = gBits32() - (2 ^ 16);
-				elseif (Type == 3) then
-					Inst[3] = gBits32() - (2 ^ 16);
-					Inst[4] = gBits16();
-				end
-				if (gBit(Mask, 1, 1) == 1) then
-					Inst[2] = Consts[Inst[2]];
-				end
-				if (gBit(Mask, 2, 2) == 1) then
-					Inst[3] = Consts[Inst[3]];
-				end
-				if (gBit(Mask, 3, 3) == 1) then
-					Inst[4] = Consts[Inst[4]];
-				end
-				Instrs[Idx] = Inst;
+	local function getGoal()
+		if (trackPlayer and trackPlayer['Parent']) then
+			local live = getServerPosForPlayer(trackPlayer);
+			if live then
+				return live;
 			end
 		end
-		for Idx = 1, gBits32() do
-			Functions[Idx - 1] = Deserialize();
-		end
-		return Chunk;
+		return targetPos;
 	end
-	local function Wrap(Chunk, Upvalues, Env)
-		local Instr = Chunk[1];
-		local Proto = Chunk[2];
-		local Params = Chunk[3];
-		return function(...)
-			local Instr = Instr;
-			local Proto = Proto;
-			local Params = Params;
-			local _R = _R;
-			local VIP = 1;
-			local Top = -1;
-			local Vararg = {};
-			local Args = {...};
-			local PCount = Select("#", ...) - 1;
-			local Lupvals = {};
-			local Stk = {};
-			for Idx = 0, PCount do
-				if (Idx >= Params) then
-					Vararg[Idx - Params] = Args[Idx + 1];
+	local ch, hrp = getCharParts(LP);
+	if not (ch and hrp) then
+		RT['Traveling'] = false;
+		return false;
+	end
+	local goalNow = getGoal();
+	local startDist = (goalNow - hrp['Position'])['Magnitude'];
+	if ((startDist <= 42) and not (VehicleUtils and VehicleUtils.GetLocalVehiclePacket())) then
+		RT['TravelStatus'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\213\235\143\179\145\174\186\196\243\215\235\182", "\177\134\159\234\195"), startDist);
+		local okF = walkPathTo(goalNow, 4, alive);
+		RT['Traveling'] = false;
+		return okF;
+	end
+	local pkt = ensureDriverVehicle();
+	local retryEnter = 0;
+	if (pkt and pkt['Model']) then
+		local eng = pkt['Model']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\152\229\56\169\199\184", "\169\221\139\95\192")) or pkt['Model']['PrimaryPart'];
+		if eng then
+			local isHeli = (pkt['Type'] == LUAOBFUSACTOR_DECRYPT_STR_0("\246\142\115\54", "\70\190\235\31\95\66")) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\146\231\22\239", "\133\218\130\122\134")) ~= nil) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\16\246\247\208\208\166\26\53\237\231", "\88\92\159\131\164\188\195")) ~= nil) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\162\34\190\72\220\195\220\151\37", "\189\224\78\223\43\183\139")) ~= nil);
+			local att, lv, ao;
+			local function attachMovers(targetEng)
+				if lv then
+					pcall(function()
+						lv:Destroy();
+					end);
+					lv = nil;
+				end
+				if ao then
+					pcall(function()
+						ao:Destroy();
+					end);
+					ao = nil;
+				end
+				att = targetEng:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\17\223\131\19\204\32\229\164\23\215\15\232\158", "\161\78\156\234\118")) or Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\134\163\221\221\164\191\196\217\169\163", "\188\199\215\169"), targetEng);
+				att['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\195\42\86\126\229\242\16\113\122\254\221\29\75", "\136\156\105\63\27");
+				lv = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\55\133\119\49\26\158\79\49\23\131\122\61\15\149", "\84\123\236\25"));
+				lv['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\207\168\163\18\161\187\233\165\171\1\128\131", "\213\144\235\202\119\204");
+				lv['Attachment0'] = att;
+				lv['MaxForce'] = 1000000000;
+				lv['RelativeTo'] = Enum['ActuatorRelativeTo']['World'];
+				lv['Parent'] = targetEng;
+				ao = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\2\20\215\45\38\12\95\42\29\208\62\41\55\68\44\22", "\45\67\120\190\74\72\67"));
+				ao['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\31\1\228\160\244\134\247\199\33\52\204\138", "\137\64\66\141\197\153\232\142");
+				ao['Attachment0'] = att;
+				ao['Mode'] = Enum['OrientationAlignmentMode']['OneAttachment'];
+				ao['MaxTorque'] = 100000000;
+				ao['Responsiveness'] = 40;
+				ao['Parent'] = targetEng;
+			end
+			local rp = RaycastParams.new();
+			rp['FilterType'] = Enum['RaycastFilterType']['Exclude'];
+			local vf = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\53\213\42\175\139\15\213\49", "\232\99\176\66\198"));
+			rp['FilterDescendantsInstances'] = {pkt['Model'],vf,LP['Character']};
+			attachMovers(eng);
+			if (not isHeli and AlexChassisMod and (type(AlexChassisMod.setForward) == LUAOBFUSACTOR_DECRYPT_STR_0("\234\52\38\5\111\132\246\34", "\76\140\65\72\102\27\237\153"))) then
+				callGame(AlexChassisMod.setForward, true);
+			end
+			local steerSign = 1;
+			local lastPos = eng['Position'];
+			local stuckTimer = 0;
+			local tStart = os.clock();
+			local spd = math.clamp(S['TravelSpeed'] or 85, 60, (isHeli and 165) or 95);
+			while alive() and ((os.clock() - tStart) < 35) do
+				local curPkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+				if not (curPkt and curPkt['Model'] and curPkt['Model']['Parent']) then
+					if (retryEnter < 1) then
+						retryEnter = retryEnter + 1;
+						if (not isHeli and AlexChassisMod and (type(AlexChassisMod.setForward) == LUAOBFUSACTOR_DECRYPT_STR_0("\76\207\24\209\195\8\177\68", "\222\42\186\118\178\183\97"))) then
+							callGame(AlexChassisMod.setForward, false);
+						end
+						curPkt = ensureDriverVehicle();
+						if (curPkt and curPkt['Model']) then
+							pkt = curPkt;
+							isHeli = (pkt['Type'] == LUAOBFUSACTOR_DECRYPT_STR_0("\117\233\72\131", "\234\61\140\36")) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\9\216\182\123", "\111\65\189\218\18")) ~= nil) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\111\66\15\33\7\89\141\74\89\31", "\207\35\43\123\85\107\60")) ~= nil) or (pkt['Model']['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\82\166\161\233\114\88\171\183\225", "\25\16\202\192\138")) ~= nil);
+							eng = pkt['Model']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\216\197\170\235\167\241", "\148\157\171\205\130\201")) or pkt['Model']['PrimaryPart'];
+							if eng then
+								rp['FilterDescendantsInstances'] = {pkt['Model'],vf,LP['Character']};
+								attachMovers(eng);
+								if (not isHeli and AlexChassisMod and (type(AlexChassisMod.setForward) == LUAOBFUSACTOR_DECRYPT_STR_0("\37\193\122\42\197\255\44\218", "\150\67\180\20\73\177"))) then
+									callGame(AlexChassisMod.setForward, true);
+								end
+							else
+								break;
+							end
+						else
+							break;
+						end
+					else
+						break;
+					end
+				end
+				if not (eng and eng['Parent']) then
+					break;
+				end
+				goalNow = getGoal();
+				local p = eng['Position'];
+				local xzDiff = Vector3.new(goalNow['X'] - p['X'], 0, goalNow['Z'] - p['Z']);
+				local dXZ = xzDiff['Magnitude'];
+				local d3 = (goalNow - p)['Magnitude'];
+				RT['TravelStatus'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\190\19\19\64\128\17\20\74\205\80\95\3\221\30\23\4", "\45\237\120\122"), d3);
+				if (dXZ <= 24) then
+					break;
+				end
+				local dirXZ = xzDiff['Unit'];
+				local rightXZ = Vector3.new(-dirXZ['Z'], 0, dirXZ.X);
+				local moveDir = dirXZ;
+				local wantY;
+				if isHeli then
+					local cruiseY = math.max(S['SkyCruiseY'] or 220, math.max(p.Y, goalNow.Y) + 45);
+					wantY = ((dXZ < 90) and (goalNow['Y'] + 8)) or cruiseY;
 				else
-					Stk[Idx] = Args[Idx + 1];
+					local rDown = Workspace:Raycast(Vector3.new(p.X, p['Y'] + 40, p.Z), Vector3.new(0, -200, 0), rp);
+					local rAhead = Workspace:Raycast(Vector3.new(p['X'] + (dirXZ['X'] * 18), p['Y'] + 40, p['Z'] + (dirXZ['Z'] * 18)), Vector3.new(0, -200, 0), rp);
+					local localGnd = math.max(15, (rDown and rDown['Position']['Y']) or 18);
+					local aheadGnd = math.max(15, (rAhead and rAhead['Position']['Y']) or localGnd);
+					wantY = math.max(localGnd, aheadGnd) + 5.5;
+					local hitC = Workspace:Raycast(p + Vector3.new(0, 1, 0), dirXZ * 24, rp);
+					local hitL = Workspace:Raycast((p - (rightXZ * 5)) + Vector3.new(0, 1, 0), dirXZ * 24, rp);
+					local hitR = Workspace:Raycast(p + (rightXZ * 5) + Vector3.new(0, 1, 0), dirXZ * 24, rp);
+					if (hitC or hitL or hitR) then
+						wantY = math.min(localGnd + 26, math.max(wantY, p['Y'] + 18));
+						if (hitL and not hitR) then
+							moveDir = (dirXZ + (rightXZ * 0.9))['Unit'];
+							steerSign = 1;
+						elseif (hitR and not hitL) then
+							moveDir = (dirXZ - (rightXZ * 0.9))['Unit'];
+							steerSign = -1;
+						else
+							moveDir = (dirXZ + (rightXZ * 0.9 * steerSign))['Unit'];
+						end
+					end
+					if ((p - lastPos)['Magnitude'] < 1) then
+						stuckTimer = stuckTimer + 0.03;
+						if (stuckTimer > 0.35) then
+							moveDir = ((rightXZ * steerSign) + (dirXZ * 0.25))['Unit'];
+							wantY = math.min(localGnd + 24, p['Y'] + 14);
+						end
+					else
+						stuckTimer = 0;
+						lastPos = p;
+					end
+				end
+				local vy = math.clamp((wantY - p['Y']) * 7, -55, 55);
+				local useSpd = math.min(spd, math.max(35, dXZ * 3.5));
+				lv['VectorVelocity'] = Vector3.new(moveDir['X'] * useSpd, vy, moveDir['Z'] * useSpd);
+				ao['CFrame'] = CFrame.lookAt(Vector3.zero, moveDir);
+				task.wait(0.03);
+			end
+			if (not isHeli and AlexChassisMod and (type(AlexChassisMod.setForward) == LUAOBFUSACTOR_DECRYPT_STR_0("\209\253\172\47\195\225\173\34", "\76\183\136\194"))) then
+				callGame(AlexChassisMod.setForward, false);
+			end
+			pcall(function()
+				if lv then
+					lv:Destroy();
+				end
+			end);
+			pcall(function()
+				if ao then
+					ao:Destroy();
+				end
+			end);
+			if (eng and eng['Parent']) then
+				eng['AssemblyLinearVelocity'] = Vector3['zero'];
+				eng['AssemblyAngularVelocity'] = Vector3['zero'];
+			end
+		end
+	else
+		RT['TravelStatus'] = LUAOBFUSACTOR_DECRYPT_STR_0("\74\231\241\48\16\105\21\118\234\231\57\83\68", "\116\26\134\133\88\48\47");
+		walkPathTo(goalNow, 7, alive);
+	end
+	if (exitAtArrival ~= false) then
+		exitCurrentVehicle();
+	end
+	RT['Traveling'] = false;
+	RT['TravelStatus'] = LUAOBFUSACTOR_DECRYPT_STR_0("\63\211\178\237\171\119\26", "\18\126\161\192\132\221");
+	local _, finalHrp = getCharParts(LP);
+	goalNow = getGoal();
+	return finalHrp and ((Vector3.new(finalHrp['Position'].X, 0, finalHrp['Position'].Z) - Vector3.new(goalNow.X, 0, goalNow.Z))['Magnitude'] <= 55);
+end
+local function findPlayerSpec(plrName)
+	if (not CircleAction or not CircleAction['Specs']) then
+		return nil;
+	end
+	for _, sp in ipairs(CircleAction.Specs) do
+		if (sp['IsPlayer'] and (sp['PlayerName'] == plrName)) then
+			return sp;
+		end
+	end
+	return nil;
+end
+local function findCriminalVehicleSeat(plr)
+	if not plr then
+		return nil, nil;
+	end
+	local vf = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\105\45\166\13\85\83\45\189", "\54\63\72\206\100"));
+	if not vf then
+		return nil, nil;
+	end
+	for _, v in ipairs(vf:GetChildren()) do
+		for _, d in ipairs(v:GetDescendants()) do
+			if (d:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\234\88\86\127\213\122\218\77", "\27\168\57\37\26\133")) and ((d['Name'] == LUAOBFUSACTOR_DECRYPT_STR_0("\30\175\125\188", "\183\77\202\28\200")) or d['Name']:find(LUAOBFUSACTOR_DECRYPT_STR_0("\39\50\154\27\18\61\142\13\5", "\104\119\83\233")))) then
+				local pn = d:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\197\244\38\59\70\231\214\38\47\70", "\35\149\152\71\66"));
+				if (pn and pn:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\42\252\80\185\52\30\222\67\188\47\28", "\90\121\136\34\208")) and (pn['Value'] == plr['Name'])) then
+					return v, d;
 				end
 			end
-			local Varargsz = (PCount - Params) + 1;
-			local Inst;
-			local Enum;
-			while true do
-				Inst = Instr[VIP];
-				Enum = Inst[1];
-				if (Enum <= 82) then
-					if (Enum <= 40) then
-						if (Enum <= 19) then
-							if (Enum <= 9) then
-								if (Enum <= 4) then
-									if (Enum <= 1) then
-										if (Enum > 0) then
-											local A = Inst[2];
-											local Results, Limit = _R(Stk[A](Stk[A + 1]));
-											Top = (Limit + A) - 1;
-											local Edx = 0;
-											for Idx = A, Top do
-												Edx = Edx + 1;
-												Stk[Idx] = Results[Edx];
-											end
-										else
-											Stk[Inst[2]] = Wrap(Proto[Inst[3]], nil, Env);
-										end
-									elseif (Enum <= 2) then
-										if Stk[Inst[2]] then
-											VIP = VIP + 1;
-										else
-											VIP = Inst[3];
-										end
-									elseif (Enum > 3) then
-										local A = Inst[2];
-										local B = Stk[Inst[3]];
-										Stk[A + 1] = B;
-										Stk[A] = B[Inst[4]];
-									else
-										local A = Inst[2];
-										local Index = Stk[A];
-										local Step = Stk[A + 2];
-										if (Step > 0) then
-											if (Index > Stk[A + 1]) then
-												VIP = Inst[3];
-											else
-												Stk[A + 3] = Index;
-											end
-										elseif (Index < Stk[A + 1]) then
-											VIP = Inst[3];
-										else
-											Stk[A + 3] = Index;
-										end
-									end
-								elseif (Enum <= 6) then
-									if (Enum == 5) then
-										local A = Inst[2];
-										local T = Stk[A];
-										local Offset = (Inst[4] - 1) * 50;
-										for Idx = A + 1, Top do
-											T[(Offset + Idx) - A] = Stk[Idx];
-										end
-									else
-										local A = Inst[2];
-										Top = (A + Varargsz) - 1;
-										for Idx = A, Top do
-											local VA = Vararg[Idx - A];
-											Stk[Idx] = VA;
-										end
-									end
-								elseif (Enum <= 7) then
-									local A = Inst[2];
-									local Results = {Stk[A](Unpack(Stk, A + 1, Inst[3]))};
-									local Edx = 0;
-									for Idx = A, Inst[4] do
-										Edx = Edx + 1;
-										Stk[Idx] = Results[Edx];
-									end
-								elseif (Enum == 8) then
-									Stk[Inst[2]] = Stk[Inst[3]][Stk[Inst[4]]];
-								else
-									local A = Inst[2];
-									Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
-								end
-							elseif (Enum <= 14) then
-								if (Enum <= 11) then
-									if (Enum == 10) then
-										local A = Inst[2];
-										do
-											return Stk[A], Stk[A + 1];
-										end
-									else
-										local B = Inst[3];
-										local K = Stk[B];
-										for Idx = B + 1, Inst[4] do
-											K = K .. Stk[Idx];
-										end
-										Stk[Inst[2]] = K;
-									end
-								elseif (Enum <= 12) then
-									Stk[Inst[2]] = Upvalues[Inst[3]];
-								elseif (Enum > 13) then
-									local B = Stk[Inst[4]];
-									if B then
-										VIP = VIP + 1;
-									else
-										Stk[Inst[2]] = B;
-										VIP = Inst[3];
-									end
-								else
-									local A = Inst[2];
-									Stk[A](Unpack(Stk, A + 1, Top));
-								end
-							elseif (Enum <= 16) then
-								if (Enum == 15) then
-									if (Stk[Inst[2]] < Inst[4]) then
-										VIP = VIP + 1;
-									else
-										VIP = Inst[3];
-									end
-								else
-									Stk[Inst[2]][Stk[Inst[3]]] = Inst[4];
-								end
-							elseif (Enum <= 17) then
-								local B = Stk[Inst[4]];
-								if not B then
-									VIP = VIP + 1;
-								else
-									Stk[Inst[2]] = B;
-									VIP = Inst[3];
-								end
-							elseif (Enum > 18) then
-								Stk[Inst[2]] = Inst[3] ~= 0;
-								VIP = VIP + 1;
-							elseif (Stk[Inst[2]] ~= Inst[4]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum <= 29) then
-							if (Enum <= 24) then
-								if (Enum <= 21) then
-									if (Enum == 20) then
-										local A = Inst[2];
-										local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
-										Top = (Limit + A) - 1;
-										local Edx = 0;
-										for Idx = A, Top do
-											Edx = Edx + 1;
-											Stk[Idx] = Results[Edx];
-										end
-									elseif (Inst[2] < Stk[Inst[4]]) then
-										VIP = Inst[3];
-									else
-										VIP = VIP + 1;
-									end
-								elseif (Enum <= 22) then
-									Stk[Inst[2]] = Env[Inst[3]];
-								elseif (Enum > 23) then
-									local A = Inst[2];
-									local T = Stk[A];
-									local B = Inst[3];
-									for Idx = 1, B do
-										T[Idx] = Stk[A + Idx];
-									end
-								else
-									Stk[Inst[2]] = Inst[3] * Stk[Inst[4]];
-								end
-							elseif (Enum <= 26) then
-								if (Enum == 25) then
-									local A = Inst[2];
-									local Step = Stk[A + 2];
-									local Index = Stk[A] + Step;
-									Stk[A] = Index;
-									if (Step > 0) then
-										if (Index <= Stk[A + 1]) then
-											VIP = Inst[3];
-											Stk[A + 3] = Index;
-										end
-									elseif (Index >= Stk[A + 1]) then
-										VIP = Inst[3];
-										Stk[A + 3] = Index;
-									end
-								else
-									Stk[Inst[2]] = Stk[Inst[3]] + Inst[4];
-								end
-							elseif (Enum <= 27) then
-								local A = Inst[2];
-								Stk[A] = Stk[A](Stk[A + 1]);
-							elseif (Enum > 28) then
-								local A = Inst[2];
-								do
-									return Unpack(Stk, A, A + Inst[3]);
-								end
-							else
-								local B = Stk[Inst[4]];
-								if B then
-									VIP = VIP + 1;
-								else
-									Stk[Inst[2]] = B;
-									VIP = Inst[3];
-								end
-							end
-						elseif (Enum <= 34) then
-							if (Enum <= 31) then
-								if (Enum > 30) then
-									do
-										return Stk[Inst[2]];
-									end
-								else
-									local B = Inst[3];
-									local K = Stk[B];
-									for Idx = B + 1, Inst[4] do
-										K = K .. Stk[Idx];
-									end
-									Stk[Inst[2]] = K;
-								end
-							elseif (Enum <= 32) then
-								local A = Inst[2];
-								local T = Stk[A];
-								local B = Inst[3];
-								for Idx = 1, B do
-									T[Idx] = Stk[A + Idx];
-								end
-							elseif (Enum == 33) then
-								local A = Inst[2];
-								Stk[A] = Stk[A](Unpack(Stk, A + 1, Inst[3]));
-							else
-								Stk[Inst[2]] = Stk[Inst[3]][Stk[Inst[4]]];
-							end
-						elseif (Enum <= 37) then
-							if (Enum <= 35) then
-								local A = Inst[2];
-								local B = Stk[Inst[3]];
-								Stk[A + 1] = B;
-								Stk[A] = B[Stk[Inst[4]]];
-							elseif (Enum > 36) then
-								if (Stk[Inst[2]] > Inst[4]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							else
-								Stk[Inst[2]] = Inst[3] / Stk[Inst[4]];
-							end
-						elseif (Enum <= 38) then
-							Stk[Inst[2]][Inst[3]] = Stk[Inst[4]];
-						elseif (Enum > 39) then
-							local A = Inst[2];
-							Stk[A] = Stk[A](Unpack(Stk, A + 1, Top));
-						else
-							local A = Inst[2];
-							Stk[A](Unpack(Stk, A + 1, Top));
-						end
-					elseif (Enum <= 61) then
-						if (Enum <= 50) then
-							if (Enum <= 45) then
-								if (Enum <= 42) then
-									if (Enum == 41) then
-										local A = Inst[2];
-										Stk[A] = Stk[A]();
-									else
-										local A = Inst[2];
-										local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Top)));
-										Top = (Limit + A) - 1;
-										local Edx = 0;
-										for Idx = A, Top do
-											Edx = Edx + 1;
-											Stk[Idx] = Results[Edx];
-										end
-									end
-								elseif (Enum <= 43) then
-									local A = Inst[2];
-									do
-										return Stk[A](Unpack(Stk, A + 1, Inst[3]));
-									end
-								elseif (Enum > 44) then
-									Stk[Inst[2]]();
-								elseif not Stk[Inst[2]] then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum <= 47) then
-								if (Enum == 46) then
-									do
-										return;
-									end
-								else
-									Stk[Inst[2]] = {};
-								end
-							elseif (Enum <= 48) then
-								Stk[Inst[2]][Stk[Inst[3]]] = Stk[Inst[4]];
-							elseif (Enum == 49) then
-								if (Stk[Inst[2]] < Stk[Inst[4]]) then
-									VIP = Inst[3];
-								else
-									VIP = VIP + 1;
-								end
-							else
-								local A = Inst[2];
-								do
-									return Stk[A], Stk[A + 1];
-								end
-							end
-						elseif (Enum <= 55) then
-							if (Enum <= 52) then
-								if (Enum > 51) then
-									Stk[Inst[2]] = Stk[Inst[3]] * Inst[4];
-								elseif (Stk[Inst[2]] < Inst[4]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum <= 53) then
-								Stk[Inst[2]] = Wrap(Proto[Inst[3]], nil, Env);
-							elseif (Enum > 54) then
-								Stk[Inst[2]] = Stk[Inst[3]] - Inst[4];
-							else
-								for Idx = Inst[2], Inst[3] do
-									Stk[Idx] = nil;
-								end
-							end
-						elseif (Enum <= 58) then
-							if (Enum <= 56) then
-								Stk[Inst[2]] = #Stk[Inst[3]];
-							elseif (Enum == 57) then
-								local A = Inst[2];
-								local Index = Stk[A];
-								local Step = Stk[A + 2];
-								if (Step > 0) then
-									if (Index > Stk[A + 1]) then
-										VIP = Inst[3];
-									else
-										Stk[A + 3] = Index;
-									end
-								elseif (Index < Stk[A + 1]) then
-									VIP = Inst[3];
-								else
-									Stk[A + 3] = Index;
-								end
-							else
-								local B = Stk[Inst[4]];
-								if not B then
-									VIP = VIP + 1;
-								else
-									Stk[Inst[2]] = B;
-									VIP = Inst[3];
-								end
-							end
-						elseif (Enum <= 59) then
-							local A = Inst[2];
-							local Results = {Stk[A](Unpack(Stk, A + 1, Top))};
-							local Edx = 0;
-							for Idx = A, Inst[4] do
-								Edx = Edx + 1;
-								Stk[Idx] = Results[Edx];
-							end
-						elseif (Enum > 60) then
-							Stk[Inst[2]] = Inst[3] - Stk[Inst[4]];
-						else
-							Stk[Inst[2]] = not Stk[Inst[3]];
-						end
-					elseif (Enum <= 71) then
-						if (Enum <= 66) then
-							if (Enum <= 63) then
-								if (Enum == 62) then
-									Stk[Inst[2]] = Stk[Inst[3]] / Stk[Inst[4]];
-								else
-									local A = Inst[2];
-									Stk[A](Unpack(Stk, A + 1, Inst[3]));
-								end
-							elseif (Enum <= 64) then
-								if (Inst[2] < Stk[Inst[4]]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum == 65) then
-								if (Stk[Inst[2]] == Inst[4]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							else
-								local A = Inst[2];
-								Stk[A] = Stk[A]();
-							end
-						elseif (Enum <= 68) then
-							if (Enum == 67) then
-								Stk[Inst[2]] = Stk[Inst[3]] % Stk[Inst[4]];
-							else
-								do
-									return Stk[Inst[2]];
-								end
-							end
-						elseif (Enum <= 69) then
-							if (Stk[Inst[2]] <= Inst[4]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum == 70) then
-							if (Stk[Inst[2]] > Inst[4]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						else
-							local A = Inst[2];
-							Stk[A](Unpack(Stk, A + 1, Inst[3]));
-						end
-					elseif (Enum <= 76) then
-						if (Enum <= 73) then
-							if (Enum == 72) then
-								local A = Inst[2];
-								Stk[A] = Stk[A](Stk[A + 1]);
-							else
-								Stk[Inst[2]] = Stk[Inst[3]] / Inst[4];
-							end
-						elseif (Enum <= 74) then
-							local A = Inst[2];
-							Top = (A + Varargsz) - 1;
-							for Idx = A, Top do
-								local VA = Vararg[Idx - A];
-								Stk[Idx] = VA;
-							end
-						elseif (Enum > 75) then
-							local A = Inst[2];
-							local Results, Limit = _R(Stk[A](Stk[A + 1]));
-							Top = (Limit + A) - 1;
-							local Edx = 0;
-							for Idx = A, Top do
-								Edx = Edx + 1;
-								Stk[Idx] = Results[Edx];
-							end
-						else
-							VIP = Inst[3];
-						end
-					elseif (Enum <= 79) then
-						if (Enum <= 77) then
-							Upvalues[Inst[3]] = Stk[Inst[2]];
-						elseif (Enum == 78) then
-							local A = Inst[2];
-							local Results = {Stk[A](Stk[A + 1])};
-							local Edx = 0;
-							for Idx = A, Inst[4] do
-								Edx = Edx + 1;
-								Stk[Idx] = Results[Edx];
-							end
-						else
-							local A = Inst[2];
-							do
-								return Unpack(Stk, A, A + Inst[3]);
-							end
-						end
-					elseif (Enum <= 80) then
-						if (Inst[2] < Stk[Inst[4]]) then
-							VIP = Inst[3];
-						else
-							VIP = VIP + 1;
-						end
-					elseif (Enum == 81) then
-						Stk[Inst[2]]();
-					else
-						local A = Inst[2];
-						local C = Inst[4];
-						local CB = A + 2;
-						local Result = {Stk[A](Stk[A + 1], Stk[CB])};
-						for Idx = 1, C do
-							Stk[CB + Idx] = Result[Idx];
-						end
-						local R = Result[1];
-						if R then
-							Stk[CB] = R;
-							VIP = Inst[3];
-						else
-							VIP = VIP + 1;
-						end
-					end
-				elseif (Enum <= 123) then
-					if (Enum <= 102) then
-						if (Enum <= 92) then
-							if (Enum <= 87) then
-								if (Enum <= 84) then
-									if (Enum > 83) then
-										for Idx = Inst[2], Inst[3] do
-											Stk[Idx] = nil;
-										end
-									else
-										local A = Inst[2];
-										local Results, Limit = _R(Stk[A]());
-										Top = (Limit + A) - 1;
-										local Edx = 0;
-										for Idx = A, Top do
-											Edx = Edx + 1;
-											Stk[Idx] = Results[Edx];
-										end
-									end
-								elseif (Enum <= 85) then
-									Stk[Inst[2]] = Inst[3];
-								elseif (Enum == 86) then
-									Upvalues[Inst[3]] = Stk[Inst[2]];
-								else
-									local A = Inst[2];
-									do
-										return Stk[A](Unpack(Stk, A + 1, Top));
-									end
-								end
-							elseif (Enum <= 89) then
-								if (Enum > 88) then
-									local NewProto = Proto[Inst[3]];
-									local NewUvals;
-									local Indexes = {};
-									NewUvals = Setmetatable({}, {__index=function(_, Key)
-										local Val = Indexes[Key];
-										return Val[1][Val[2]];
-									end,__newindex=function(_, Key, Value)
-										local Val = Indexes[Key];
-										Val[1][Val[2]] = Value;
-									end});
-									for Idx = 1, Inst[4] do
-										VIP = VIP + 1;
-										local Mvm = Instr[VIP];
-										if (Mvm[1] == 135) then
-											Indexes[Idx - 1] = {Stk,Mvm[3]};
-										else
-											Indexes[Idx - 1] = {Upvalues,Mvm[3]};
-										end
-										Lupvals[#Lupvals + 1] = Indexes;
-									end
-									Stk[Inst[2]] = Wrap(NewProto, NewUvals, Env);
-								else
-									Stk[Inst[2]] = Stk[Inst[3]] * Stk[Inst[4]];
-								end
-							elseif (Enum <= 90) then
-								if (Stk[Inst[2]] ~= Stk[Inst[4]]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum > 91) then
-								Stk[Inst[2]][Inst[3]] = Inst[4];
-							elseif Stk[Inst[2]] then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum <= 97) then
-							if (Enum <= 94) then
-								if (Enum == 93) then
-									if (Stk[Inst[2]] < Stk[Inst[4]]) then
-										VIP = Inst[3];
-									else
-										VIP = VIP + 1;
-									end
-								else
-									local NewProto = Proto[Inst[3]];
-									local NewUvals;
-									local Indexes = {};
-									NewUvals = Setmetatable({}, {__index=function(_, Key)
-										local Val = Indexes[Key];
-										return Val[1][Val[2]];
-									end,__newindex=function(_, Key, Value)
-										local Val = Indexes[Key];
-										Val[1][Val[2]] = Value;
-									end});
-									for Idx = 1, Inst[4] do
-										VIP = VIP + 1;
-										local Mvm = Instr[VIP];
-										if (Mvm[1] == 135) then
-											Indexes[Idx - 1] = {Stk,Mvm[3]};
-										else
-											Indexes[Idx - 1] = {Upvalues,Mvm[3]};
-										end
-										Lupvals[#Lupvals + 1] = Indexes;
-									end
-									Stk[Inst[2]] = Wrap(NewProto, NewUvals, Env);
-								end
-							elseif (Enum <= 95) then
-								Stk[Inst[2]] = Inst[3] * Stk[Inst[4]];
-							elseif (Enum == 96) then
-								Stk[Inst[2]] = Stk[Inst[3]] + Inst[4];
-							elseif (Stk[Inst[2]] ~= Stk[Inst[4]]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum <= 99) then
-							if (Enum == 98) then
-								if (Stk[Inst[2]] < Stk[Inst[4]]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							else
-								local A = Inst[2];
-								do
-									return Unpack(Stk, A, Top);
-								end
-							end
-						elseif (Enum <= 100) then
-							Stk[Inst[2]] = Inst[3];
-						elseif (Enum == 101) then
-							local A = Inst[2];
-							do
-								return Unpack(Stk, A, Top);
-							end
-						else
-							Stk[Inst[2]] = Stk[Inst[3]] - Stk[Inst[4]];
-						end
-					elseif (Enum <= 112) then
-						if (Enum <= 107) then
-							if (Enum <= 104) then
-								if (Enum > 103) then
-									Stk[Inst[2]] = Stk[Inst[3]] / Inst[4];
-								elseif (Stk[Inst[2]] < Stk[Inst[4]]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum <= 105) then
-								Stk[Inst[2]] = -Stk[Inst[3]];
-							elseif (Enum > 106) then
-								local A = Inst[2];
-								local Results = {Stk[A](Stk[A + 1])};
-								local Edx = 0;
-								for Idx = A, Inst[4] do
-									Edx = Edx + 1;
-									Stk[Idx] = Results[Edx];
-								end
-							else
-								local A = Inst[2];
-								local Cls = {};
-								for Idx = 1, #Lupvals do
-									local List = Lupvals[Idx];
-									for Idz = 0, #List do
-										local Upv = List[Idz];
-										local NStk = Upv[1];
-										local DIP = Upv[2];
-										if ((NStk == Stk) and (DIP >= A)) then
-											Cls[DIP] = NStk[DIP];
-											Upv[1] = Cls;
-										end
-									end
-								end
-							end
-						elseif (Enum <= 109) then
-							if (Enum == 108) then
-								local A = Inst[2];
-								local Results, Limit = _R(Stk[A]());
-								Top = (Limit + A) - 1;
-								local Edx = 0;
-								for Idx = A, Top do
-									Edx = Edx + 1;
-									Stk[Idx] = Results[Edx];
-								end
-							else
-								local A = Inst[2];
-								local Results = {Stk[A](Unpack(Stk, A + 1, Inst[3]))};
-								local Edx = 0;
-								for Idx = A, Inst[4] do
-									Edx = Edx + 1;
-									Stk[Idx] = Results[Edx];
-								end
-							end
-						elseif (Enum <= 110) then
-							local A = Inst[2];
-							Stk[A](Stk[A + 1]);
-						elseif (Enum > 111) then
-							Stk[Inst[2]] = Stk[Inst[3]] / Stk[Inst[4]];
-						else
-							Stk[Inst[2]] = Stk[Inst[3]] * Inst[4];
-						end
-					elseif (Enum <= 117) then
-						if (Enum <= 114) then
-							if (Enum > 113) then
-								local A = Inst[2];
-								Stk[A](Stk[A + 1]);
-							else
-								Stk[Inst[2]] = Inst[3] / Stk[Inst[4]];
-							end
-						elseif (Enum <= 115) then
-							Stk[Inst[2]] = Upvalues[Inst[3]];
-						elseif (Enum == 116) then
-							if not Stk[Inst[2]] then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						else
-							Stk[Inst[2]] = Stk[Inst[3]] - Stk[Inst[4]];
-						end
-					elseif (Enum <= 120) then
-						if (Enum <= 118) then
-							if (Stk[Inst[2]] <= Inst[4]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum > 119) then
-							Stk[Inst[2]] = Inst[3] + Stk[Inst[4]];
-						else
-							Stk[Inst[2]][Inst[3]] = Stk[Inst[4]];
-						end
-					elseif (Enum <= 121) then
-						Stk[Inst[2]][Stk[Inst[3]]] = Inst[4];
-					elseif (Enum > 122) then
-						if (Inst[2] < Stk[Inst[4]]) then
-							VIP = VIP + 1;
-						else
-							VIP = Inst[3];
-						end
-					else
-						local A = Inst[2];
-						local T = Stk[A];
-						local Offset = (Inst[4] - 1) * 50;
-						for Idx = A + 1, Inst[3] do
-							T[(Offset + Idx) - A] = Stk[Idx];
-						end
-					end
-				elseif (Enum <= 144) then
-					if (Enum <= 133) then
-						if (Enum <= 128) then
-							if (Enum <= 125) then
-								if (Enum == 124) then
-									local A = Inst[2];
-									local C = Inst[4];
-									local CB = A + 2;
-									local Result = {Stk[A](Stk[A + 1], Stk[CB])};
-									for Idx = 1, C do
-										Stk[CB + Idx] = Result[Idx];
-									end
-									local R = Result[1];
-									if R then
-										Stk[CB] = R;
-										VIP = Inst[3];
-									else
-										VIP = VIP + 1;
-									end
-								elseif (Stk[Inst[2]] ~= Inst[4]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Enum <= 126) then
-								Stk[Inst[2]] = Inst[3] ~= 0;
-							elseif (Enum == 127) then
-								if (Stk[Inst[2]] <= Stk[Inst[4]]) then
-									VIP = VIP + 1;
-								else
-									VIP = Inst[3];
-								end
-							elseif (Stk[Inst[2]] == Stk[Inst[4]]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum <= 130) then
-							if (Enum == 129) then
-								Stk[Inst[2]] = Stk[Inst[3]] * Stk[Inst[4]];
-							else
-								local A = Inst[2];
-								local Cls = {};
-								for Idx = 1, #Lupvals do
-									local List = Lupvals[Idx];
-									for Idz = 0, #List do
-										local Upv = List[Idz];
-										local NStk = Upv[1];
-										local DIP = Upv[2];
-										if ((NStk == Stk) and (DIP >= A)) then
-											Cls[DIP] = NStk[DIP];
-											Upv[1] = Cls;
-										end
-									end
-								end
-							end
-						elseif (Enum <= 131) then
-							Stk[Inst[2]] = Stk[Inst[3]] + Stk[Inst[4]];
-						elseif (Enum == 132) then
-							if (Stk[Inst[2]] <= Stk[Inst[4]]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						else
-							Stk[Inst[2]] = Stk[Inst[3]] % Stk[Inst[4]];
-						end
-					elseif (Enum <= 138) then
-						if (Enum <= 135) then
-							if (Enum > 134) then
-								Stk[Inst[2]] = Stk[Inst[3]];
-							else
-								Stk[Inst[2]] = {};
-							end
-						elseif (Enum <= 136) then
-							Stk[Inst[2]] = Stk[Inst[3]] % Inst[4];
-						elseif (Enum > 137) then
-							Stk[Inst[2]][Stk[Inst[3]]] = Stk[Inst[4]];
-						else
-							Stk[Inst[2]] = Stk[Inst[3]][Inst[4]];
-						end
-					elseif (Enum <= 141) then
-						if (Enum <= 139) then
-							Stk[Inst[2]] = Stk[Inst[3]] % Inst[4];
-						elseif (Enum == 140) then
-							VIP = Inst[3];
-						else
-							do
-								return;
-							end
-						end
-					elseif (Enum <= 142) then
-						Stk[Inst[2]] = Inst[3] - Stk[Inst[4]];
-					elseif (Enum > 143) then
-						Stk[Inst[2]] = Env[Inst[3]];
-					else
-						Stk[Inst[2]] = Stk[Inst[3]] + Stk[Inst[4]];
-					end
-				elseif (Enum <= 154) then
-					if (Enum <= 149) then
-						if (Enum <= 146) then
-							if (Enum == 145) then
-								local A = Inst[2];
-								local Step = Stk[A + 2];
-								local Index = Stk[A] + Step;
-								Stk[A] = Index;
-								if (Step > 0) then
-									if (Index <= Stk[A + 1]) then
-										VIP = Inst[3];
-										Stk[A + 3] = Index;
-									end
-								elseif (Index >= Stk[A + 1]) then
-									VIP = Inst[3];
-									Stk[A + 3] = Index;
-								end
-							elseif (Inst[2] <= Stk[Inst[4]]) then
-								VIP = VIP + 1;
-							else
-								VIP = Inst[3];
-							end
-						elseif (Enum <= 147) then
-							Stk[Inst[2]] = Stk[Inst[3]] - Inst[4];
-						elseif (Enum > 148) then
-							Stk[Inst[2]] = -Stk[Inst[3]];
-						elseif (Inst[2] <= Stk[Inst[4]]) then
-							VIP = VIP + 1;
-						else
-							VIP = Inst[3];
-						end
-					elseif (Enum <= 151) then
-						if (Enum == 150) then
-							local A = Inst[2];
-							do
-								return Stk[A](Unpack(Stk, A + 1, Top));
-							end
-						elseif (Stk[Inst[2]] == Inst[4]) then
-							VIP = VIP + 1;
-						else
-							VIP = Inst[3];
-						end
-					elseif (Enum <= 152) then
-						Stk[Inst[2]] = Inst[3] ~= 0;
-					elseif (Enum > 153) then
-						Stk[Inst[2]] = #Stk[Inst[3]];
-					else
-						Stk[Inst[2]] = Inst[3] + Stk[Inst[4]];
-					end
-				elseif (Enum <= 159) then
-					if (Enum <= 156) then
-						if (Enum == 155) then
-							Stk[Inst[2]] = Stk[Inst[3]];
-						elseif (Stk[Inst[2]] == Stk[Inst[4]]) then
-							VIP = VIP + 1;
-						else
-							VIP = Inst[3];
-						end
-					elseif (Enum <= 157) then
-						local A = Inst[2];
-						local B = Stk[Inst[3]];
-						Stk[A + 1] = B;
-						Stk[A] = B[Inst[4]];
-					elseif (Enum == 158) then
-						Stk[Inst[2]] = Inst[3] ~= 0;
-						VIP = VIP + 1;
-					else
-						Stk[Inst[2]] = Stk[Inst[3]][Inst[4]];
-					end
-				elseif (Enum <= 162) then
-					if (Enum <= 160) then
-						local A = Inst[2];
-						local B = Stk[Inst[3]];
-						Stk[A + 1] = B;
-						Stk[A] = B[Stk[Inst[4]]];
-					elseif (Enum == 161) then
-						local A = Inst[2];
-						local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Top)));
-						Top = (Limit + A) - 1;
-						local Edx = 0;
-						for Idx = A, Top do
-							Edx = Edx + 1;
-							Stk[Idx] = Results[Edx];
-						end
-					else
-						Stk[Inst[2]][Inst[3]] = Inst[4];
-					end
-				elseif (Enum <= 163) then
-					local A = Inst[2];
-					do
-						return Stk[A](Unpack(Stk, A + 1, Inst[3]));
-					end
-				elseif (Enum == 164) then
-					local A = Inst[2];
-					local Results, Limit = _R(Stk[A](Unpack(Stk, A + 1, Inst[3])));
-					Top = (Limit + A) - 1;
-					local Edx = 0;
-					for Idx = A, Top do
-						Edx = Edx + 1;
-						Stk[Idx] = Results[Edx];
-					end
-				else
-					Stk[Inst[2]] = not Stk[Inst[3]];
+		end
+	end
+	local tPos = getServerPosForPlayer(plr);
+	if tPos then
+		local bestV, bestS, bestD = nil, nil, 18;
+		for _, v in ipairs(vf:GetChildren()) do
+			local seat = v:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\244\11\84\10", "\126\167\110\53"));
+			local pVal = seat and seat:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\13\28\47\225\217\45", "\95\93\112\78\152\188"));
+			if (seat and seat:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\227\244\150\16\212\191\192\213", "\178\161\149\229\117\132\222")) and pVal and (pVal['Value'] == true)) then
+				local d = (seat['Position'] - tPos)['Magnitude'];
+				if (d < bestD) then
+					bestD = d;
+					bestV = v;
+					bestS = seat;
 				end
-				VIP = VIP + 1;
+			end
+		end
+		return bestV, bestS;
+	end
+	return nil, nil;
+end
+local function ejectCriminalFromVehicle(plr)
+	if (not plr or not plr['Character']) then
+		return;
+	end
+	equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\160\218\211\168\162\3\160\37\155", "\67\232\187\189\204\193\118\198"));
+	local _, seatPart = findCriminalVehicleSeat(plr);
+	if (fnEjectOccupant and seatPart) then
+		callGame(fnEjectOccupant, seatPart);
+	end
+	if (CircleAction and CircleAction['Specs']) then
+		local tPos = getServerPosForPlayer(plr);
+		if tPos then
+			for _, sp in ipairs(CircleAction.Specs) do
+				if (sp['IsVehicle'] and sp['Part'] and ((sp['Part'] == seatPart) or ((sp['Part']['Position'] - tPos)['Magnitude'] <= 22)) and (type(sp.Callback) == LUAOBFUSACTOR_DECRYPT_STR_0("\141\59\187\35\47\11\224\133", "\143\235\78\213\64\91\98"))) then
+					if (sp['ShouldEject'] or (sp['Part'] == seatPart)) then
+						sp['ShouldEject'] = true;
+						sp['Enabled'] = true;
+						callGame(sp.Callback, sp, true);
+					end
+				end
+			end
+		end
+	end
+end
+local function arrestPlayer(plr)
+	if not (plr and plr['Character']) then
+		return false;
+	end
+	local tPos = getServerPosForPlayer(plr);
+	if not tPos then
+		return false;
+	end
+	if (VehicleUtils and VehicleUtils.GetLocalVehiclePacket()) then
+		exitCurrentVehicle();
+	end
+	if (S['AutoEject'] and (plr['Character']:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\164\70\178\236\120\191\142\68\129", "\214\237\40\228\137\16")) == true)) then
+		ejectCriminalFromVehicle(plr);
+		task.wait(0.22);
+		if (plr['Character'] and (plr['Character']:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\172\237\217\220\11\175\134\239\234", "\198\229\131\143\185\99")) == true)) then
+			ejectCriminalFromVehicle(plr);
+			task.wait(0.18);
+		end
+	end
+	local livePos = getServerPosForPlayer(plr);
+	local _, myHrp = getCharParts(LP);
+	if (livePos and myHrp and ((livePos - myHrp['Position'])['Magnitude'] > 11)) then
+		stepFootMove(livePos, 55, 1.4, function()
+			return S['Running'] and (plr['Parent'] ~= nil);
+		end);
+	end
+	if (S['AutoTase'] and TaserMod and equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\101\141\187\118\67", "\19\49\236\200"))) then
+		local eq = ItemSystem and ItemSystem.GetLocalEquipped();
+		local aimPos = getServerPosForPlayer(plr) or tPos;
+		if (eq and (type(eq.Tase) == LUAOBFUSACTOR_DECRYPT_STR_0("\248\34\248\180\240\179\241\57", "\218\158\87\150\215\132"))) then
+			eq['MousePosition'] = aimPos;
+			callGame(function()
+				eq:Tase({[LUAOBFUSACTOR_DECRYPT_STR_0("\206\13\220\240\31\44\221\238\10\237\251\38\39", "\173\155\126\185\130\86\66")]=Enum['UserInputType']['MouseButton1']});
+			end);
+		end
+		task.wait(0.1);
+	end
+	if S['AutoEquipCuffs'] then
+		equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\205\167\180\195\139\249\227\160\169", "\140\133\198\218\167\232"));
+	end
+	local sp = findPlayerSpec(plr.Name);
+	if sp then
+		sp['Duration'] = 0;
+		sp['Timed'] = false;
+		sp['ShouldArrest'] = true;
+		sp['Enabled'] = true;
+		if (type(sp.Callback) == LUAOBFUSACTOR_DECRYPT_STR_0("\179\59\186\126\144\188\33\186", "\228\213\78\212\29")) then
+			callGame(sp.Callback, sp, false);
+			task.wait(0.16);
+			callGame(sp.Callback, sp, true);
+			if fnFinishArrestHold then
+				pcall(fnFinishArrestHold);
+			end
+			return true;
+		end
+	end
+	return false;
+end
+local function getEligibleCriminals()
+	parseBountyData();
+	local _, myHrp = getCharParts(LP);
+	local out = {};
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if (plr ~= LP) then
+			local tm = getPlayerTeamName(plr);
+			local ch = plr['Character'];
+			local hum = ch and ch:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\175\89\187\4\229\136\69\178", "\139\231\44\214\101"));
+			local cuffed = ch and (ch:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\241\238\21\118\17\191\53\21\204\233\0\77", "\118\185\143\102\62\112\209\81")) == true);
+			if ((tm == LUAOBFUSACTOR_DECRYPT_STR_0("\127\98\32\235\172\27\29\52", "\88\60\16\73\134\197\117\124")) and ch and hum and (hum['Health'] > 0) and not cuffed) then
+				local pos = getServerPosForPlayer(plr);
+				if pos then
+					local bounty = RT['BountyMap'][plr['Name']] or 0;
+					local dist = (myHrp and (pos - myHrp['Position'])['Magnitude']) or 9999;
+					table.insert(out, {[LUAOBFUSACTOR_DECRYPT_STR_0("\96\230\249\209\68\66", "\33\48\138\152\168")]=plr,[LUAOBFUSACTOR_DECRYPT_STR_0("\66\25\35", "\87\18\118\80\49\161")]=pos,[LUAOBFUSACTOR_DECRYPT_STR_0("\110\17\207\174\164\85", "\208\44\126\186\192")]=bounty,[LUAOBFUSACTOR_DECRYPT_STR_0("\211\19\183\210", "\46\151\122\196\166\116\156\169")]=dist});
+				end
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a['Dist'] < b['Dist'];
+	end);
+	return out;
+end
+local function getRobberyStateMap()
+	local rsf = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\215\226\68\24\254\247\244\117\14\250\241\232", "\155\133\141\38\122"));
+	local map = {};
+	if rsf then
+		for _, v in ipairs(rsf:GetChildren()) do
+			local id = tonumber(v.Name);
+			if (id and v:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\19\43\160\84\74\93\164\54\47", "\197\69\74\204\33\47\31"))) then
+				map[id] = v['Value'];
+			end
+		end
+	end
+	return map;
+end
+local function triggerNearbyRobPrompts(centerPos, radius)
+	if not (CircleAction and CircleAction['Specs']) then
+		return 0;
+	end
+	local fired = 0;
+	for _, sp in ipairs(CircleAction.Specs) do
+		if (not sp['IsPlayer'] and not sp['IsVehicle'] and sp['Part'] and (type(sp.Callback) == LUAOBFUSACTOR_DECRYPT_STR_0("\246\90\84\132\228\70\85\137", "\231\144\47\58"))) then
+			local nm = tostring(sp.Name);
+			if ((nm == LUAOBFUSACTOR_DECRYPT_STR_0("\128\215\216", "\89\210\184\186\21\120\93\175")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\146\92\112\217\124\57\165", "\90\209\51\28\181\25")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\255\107\82\224\255\243\105\86\250\186", "\223\176\27\55\142")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\11\171\203\187", "\213\68\219\174")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\40\242\34\228\33\133\27\112\4\242", "\31\107\128\67\135\74\165\95")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\252\225\239\76\67\189\221\168\207\72\66\164\202\225\232\84", "\209\184\136\156\45\33")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\40\216\112\6\248\38\252\88", "\216\103\168\21\104")) or (nm == LUAOBFUSACTOR_DECRYPT_STR_0("\87\189\70\170\56\158\75\177\108\185\70\182\107", "\196\24\205\35")) or nm:find(LUAOBFUSACTOR_DECRYPT_STR_0("\9\153\226\4", "\102\78\235\131")) or nm:find(LUAOBFUSACTOR_DECRYPT_STR_0("\216\60\49\69\76", "\84\154\78\84\36\39\89\215")) or nm:find(LUAOBFUSACTOR_DECRYPT_STR_0("\205\244\90\84", "\101\157\129\54\56")) or nm:find(LUAOBFUSACTOR_DECRYPT_STR_0("\45\165\139\168\38", "\25\125\201\234\203\67"))) then
+				local okP, pPos = pcall(function()
+					return sp['Part']['Position'];
+				end);
+				if (okP and (typeof(pPos) == LUAOBFUSACTOR_DECRYPT_STR_0("\79\241\27\23\27\53\64", "\115\25\148\120\99\116\71")) and ((pPos - centerPos)['Magnitude'] <= (radius or 24))) then
+					sp['Duration'] = 0;
+					sp['Timed'] = false;
+					sp['Enabled'] = true;
+					pcall(function()
+						sp.Callback(sp, true);
+					end);
+					fired = fired + 1;
+					if (fired >= 6) then
+						break;
+					end
+				end
+			end
+		end
+	end
+	return fired;
+end
+local modCopGear = hub:CreateModuleCard(tabCop, {[LUAOBFUSACTOR_DECRYPT_STR_0("\34\60\180\33", "\33\108\93\217\68")]=LUAOBFUSACTOR_DECRYPT_STR_0("\248\68\177\237\250\88\178\164\200\95\225\235\155\106\180\191\218\88", "\205\187\43\193"),[LUAOBFUSACTOR_DECRYPT_STR_0("\218\119\22\220", "\191\158\18\101")]=LUAOBFUSACTOR_DECRYPT_STR_0("\236\205\148\163\174\203\215\199\191\160\201\199\203\247\167\196\205\131\180\186\195\197\148\248\187\196\208\130\165\239\192\210\146\190\191\137\131\137\178\174\215\193\158\247\170\207\198\132\163\239\131\131\134\165\189\192\208\147\247\174\208\209\134\164", "\207\165\163\231\215"),[LUAOBFUSACTOR_DECRYPT_STR_0("\238\248\234\101\51\121\210\250\241", "\16\166\153\153\54\68")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\247\171\208\71\58\37\252\214", "\153\178\211\160\38\84\65")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\170\10\73\24\150\10\78\62\145", "\75\226\107\58")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\113\208\24\110\24\195\193\107\202\16\110\4\209", "\173\56\190\113\26\113\162")]=LUAOBFUSACTOR_DECRYPT_STR_0("\249\219\44\1\238", "\151\171\190\77\101")});
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\236\33\235\189\249\115\31\133\14\234\187\253\110\31\133\7\247\165\252\61\67\149\60\177", "\107\165\79\152\201\152\29"), true, function(v)
+	S['InstantArrestHold'] = v;
+end);
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\118\91\252\196\20\90\70\91\225\219\20\87\86\64\236\200\65\121\81\93", "\31\55\46\136\171\52"), true, function(v)
+	S['AutoEquipCuffs'] = v;
+end);
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\240\61\200\251\145\28\221\231\212\104\211\250\145\9\206\230\212\59\200", "\148\177\72\188"), true, function(v)
+	S['AutoTase'] = v;
+end);
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\136\179\86\193\164\175\23\242\180\164\82\192\178\246\118\198\180\183\23\155\247\224\90\154", "\179\198\214\55"), false, function(v)
+	S['NearbyArrestAura'] = v;
+end);
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\222\9\115\100\71\202\176\58\119\126\76\208\252\9\50\83\79\214\243\24\50\62\23\134\253\69", "\179\144\108\18\22\37"), false, function(v)
+	S['NearbyEjectAura'] = v;
+end);
+modCopGear:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\242\162\8\140\143\232\166\26\155\205\223\227\56\155\198\203\170\21\136\195\213\227\83\221\154\203\234", "\175\166\195\123\233"), false, function(v)
+	S['TaseAura'] = v;
+end);
+modCopGear:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\202\211\72\64\224\175\234\92\71\244\236\215\91\79\227\175\236\82\94", "\144\143\162\61\41"), LUAOBFUSACTOR_DECRYPT_STR_0("\197\194\8\89\98", "\83\128\179\125\48\18\231"), function()
+	equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\117\182\253\217\68\11\91\177\224", "\126\61\215\147\189\39"));
+end);
+modCopGear:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\93\238\8\76\104\191\41\68\107\250\15\5\86\240\10", "\37\24\159\125"), LUAOBFUSACTOR_DECRYPT_STR_0("\255\183\96\75\202", "\34\186\198\21"), function()
+	equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\204\9\214\88\208", "\162\152\104\165\61"));
+end);
+modCopGear:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\254\56\187\105\115\237\141\59\189\61\64\234\193\38\177\120\48\209\200\46\191", "\133\173\79\210\29\16"), LUAOBFUSACTOR_DECRYPT_STR_0("\189\115\225\34\142\121", "\75\237\28\141"), function()
+	switchTeam(LUAOBFUSACTOR_DECRYPT_STR_0("\236\80\192\184\44\30", "\129\188\63\172\209\79\123\135"));
+end);
+local modCopTarget = hub:CreateModuleCard(tabCop, {[LUAOBFUSACTOR_DECRYPT_STR_0("\110\229\235\200", "\173\32\132\134")]=LUAOBFUSACTOR_DECRYPT_STR_0("\108\20\29\225\186\40\141\8\91\43\253\167\60\196\64\26\4\175\135\63\217\75\23", "\173\46\123\104\143\206\81"),[LUAOBFUSACTOR_DECRYPT_STR_0("\144\24\49\137", "\97\212\125\66\234\37\227")]=LUAOBFUSACTOR_DECRYPT_STR_0("\190\241\183\54\21\153\163\183\54\10\131\245\179\117\29\152\234\187\60\16\139\239\165\121\94\136\236\163\59\10\131\230\165\121\94\139\237\178\117\22\131\228\190\57\23\141\235\162\38\94\153\230\186\48\29\158\230\178\117\10\139\241\177\48\10", "\126\234\131\214\85"),[LUAOBFUSACTOR_DECRYPT_STR_0("\172\212\90\105\88\141\193\74\82", "\47\228\181\41\58")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\131\228\201\58\13\52\26\162", "\127\198\156\185\91\99\80")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\221\27\223\195\179\10\45\203\230", "\190\149\122\172\144\199\107\89")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\27\11\248\234\247\51\9\194\234\255\38\16\226", "\158\82\101\145\158")]=LUAOBFUSACTOR_DECRYPT_STR_0("\67\253\3\24\74\121\240\5\88\10\62", "\36\16\158\98\118")});
+local crimDropdown = modCopTarget:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\227\4\202\246\81\230\38\233\128\34\194\233\95\237\51", "\133\160\118\163\155\56\136\71"), {LUAOBFUSACTOR_DECRYPT_STR_0("\216\173\127\247", "\213\150\194\17\146\214\127")}, 1, function(_, choice)
+	S['SelectedCrimName'] = tostring(choice):match(LUAOBFUSACTOR_DECRYPT_STR_0("\37\225\159\234\3\183\159\125\82", "\86\123\201\196\180\38\196\194")) or tostring(choice);
+end);
+local function refreshCrimList()
+	parseBountyData();
+	local list = {};
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if ((plr ~= LP) and (getPlayerTeamName(plr) == LUAOBFUSACTOR_DECRYPT_STR_0("\212\250\208\162\254\230\216\163", "\207\151\136\185"))) then
+			local b = RT['BountyMap'][plr['Name']] or 0;
+			table.insert(list, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\237\144\104\202\48\61\117\225", "\17\200\227\72\226\20\24"), plr.Name, b));
+		end
+	end
+	if (#list == 0) then
+		list = {LUAOBFUSACTOR_DECRYPT_STR_0("\158\78\21\210", "\159\208\33\123\183\169\145\143")};
+	end
+	crimDropdown.SetOptions(list, 1);
+	S['SelectedCrimName'] = tostring(list[1]):match(LUAOBFUSACTOR_DECRYPT_STR_0("\204\18\3\8\183\73\5\125\187", "\86\146\58\88")) or LUAOBFUSACTOR_DECRYPT_STR_0("\118\208\228\197", "\154\56\191\138\160\206\137\86");
+end
+modCopTarget:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\180\92\243\149\121\41\137\140\165\75\252\138\117\52\128\192\198\117\252\148\104", "\172\230\57\149\231\28\90\225"), LUAOBFUSACTOR_DECRYPT_STR_0("\48\175\128\192\45\200\10", "\187\98\202\230\178\72"), refreshCrimList);
+modCopTarget:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\9\232\163\56\70\40\230\172\36\10\18\228\168\53\73\53\228\160\112\126\32\243\163\53\94", "\42\65\129\196\80"), false, function(v)
+	S['HighlightTarget'] = v;
+end);
+modCopTarget:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\39\64\88\217\3\71\44\235\3\88\88\201\3\71\49\235\3\94\88\222\87\36\16\231\15\67\83\219\27", "\142\98\42\61\186\119\103\98"), LUAOBFUSACTOR_DECRYPT_STR_0("\29\181\7\11\44", "\104\88\223\98"), function()
+	local crims = getEligibleCriminals();
+	for _, entry in ipairs(crims) do
+		if ((entry['Dist'] <= 28) and entry['Player']['Character'] and (entry['Player']['Character']:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\109\249\212\203\10\228\71\251\231", "\141\36\151\130\174\98")) == true)) then
+			task.spawn(function()
+				ejectCriminalFromVehicle(entry.Player);
+			end);
+			break;
+		end
+	end
+end);
+local modRobAssist = hub:CreateModuleCard(tabRob, {[LUAOBFUSACTOR_DECRYPT_STR_0("\170\123\207\8", "\109\228\26\162")]=LUAOBFUSACTOR_DECRYPT_STR_0("\108\234\255\122\229\244\71\165\187\56\211\242\81\247\248\56\212\233\81\233\238", "\134\62\133\157\24\128"),[LUAOBFUSACTOR_DECRYPT_STR_0("\35\160\9\218", "\182\103\197\122\185\79\209")]=LUAOBFUSACTOR_DECRYPT_STR_0("\218\137\242\99\1\70\231\199\196\55\8\71\255\131\173\55\15\88\246\137\161\100\20\71\225\130\161\123\9\94\246\199\236\120\14\65\231\136\243\59\64\88\225\136\236\103\20\8\231\149\232\112\7\77\225\199\167\55\16\65\240\140\244\103\19", "\40\147\231\129\23\96"),[LUAOBFUSACTOR_DECRYPT_STR_0("\93\249\159\118\172\165\200\118\240", "\188\21\152\236\37\219\204")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\101\241\39\13\78\237\50\8", "\108\32\137\87")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\130\233\19\149\59\248\95\76\185", "\57\202\136\96\198\79\153\43")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\130\45\163\179\132\166\244\152\55\171\179\152\180", "\152\203\67\202\199\237\199")]=LUAOBFUSACTOR_DECRYPT_STR_0("\201\64\161\1\17\124\119\225\180\13\238", "\134\154\35\192\111\127\21\25")});
+modRobAssist:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\150\41\73\61\33\219\172\102\44\74\104\251\182\53\29\11\46\198\248\22\27\5\45\194\172\53\64", "\178\216\70\105\106\64"), true, function(v)
+	S['NoWaitE'] = v;
+end);
+modRobAssist:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\30\62\110\249\137\246\219\140\51\46\121\226\137\241\198\143\47\59\127\242\137\246\213\147\55", "\224\95\75\26\150\169\181\180"), false, function(v)
+	S['AutoCollectCash'] = v;
+end);
+modRobAssist:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\42\207\204\39\4\156\127\8\209\200\39\71\167\115\31\154\246\45\69\190\116\18\154\232\39\72\165\117\14", "\22\107\186\184\72\36\204"), false, function(v)
+	S['AutoPickpocket'] = v;
+end);
+modRobAssist:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\198\168\48\65\78\197\175\33\79\5\232\168\48\14\45\242\187\34\75\10\167\141\54\71\29\232\179\33\92\29", "\110\135\221\68\46"), false, function(v)
+	S['AutoBreakout'] = v;
+end);
+modRobAssist:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\215\36\5\236\201\182\41\163\24\9\234\220\177\34\163\4\3\233\142\131\41\236\59\28\255\221", "\91\131\86\108\139\174\211"), LUAOBFUSACTOR_DECRYPT_STR_0("\207\57\177\16\90\254\57", "\61\155\75\216\119"), function()
+	local _, hrp = getCharParts(LP);
+	if hrp then
+		triggerNearbyRobPrompts(hrp.Position, 35);
+	end
+end);
+local modCrimUtil = hub:CreateModuleCard(tabRob, {[LUAOBFUSACTOR_DECRYPT_STR_0("\42\170\191\57", "\189\100\203\210\92\56\105")]=LUAOBFUSACTOR_DECRYPT_STR_0("\31\67\244\59\32\95\189\110\111\97\242\36\38\82\248\104\14\93\248\58\59\66", "\72\79\49\157"),[LUAOBFUSACTOR_DECRYPT_STR_0("\172\181\34\191", "\220\232\208\81")]=LUAOBFUSACTOR_DECRYPT_STR_0("\197\172\236\35\35\84\225\240\173\230\49\60\95\237\181\178\236\38\41\26\177\250\178\236\51\41\26\177\231\177\253\57\33\83\181\236\254\242\49\62\84\168\251\185\169\112\45\84\165\181\187\243\49\40\95\225\244\173\246\57\63\78", "\193\149\222\133\80\76\58"),[LUAOBFUSACTOR_DECRYPT_STR_0("\238\92\92\225\209\84\91\209\206", "\178\166\61\47")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\222\82\248\123\196\58\254\78", "\94\155\42\136\26\170")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\172\62\53\134\144\62\50\160\151", "\213\228\95\70")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\3\181\203\144\126\43\183\241\144\118\62\174\209", "\23\74\219\162\228")]=LUAOBFUSACTOR_DECRYPT_STR_0("\26\234\67\174\41", "\91\89\134\38\207")});
+modCrimUtil:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\101\251\220\57\83\245\52\71\239\216\51\83\224\53\77\253\199\56", "\71\36\142\168\86\115\176"), false, function(v)
+	S['AutoEscapePrison'] = v;
+end);
+modCrimUtil:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\239\174\126\182\0\187\22\121\205\174\106\182\14\183\66\80\159\128\126\186\17\170", "\41\191\193\18\223\99\222\54"), true, function(v)
+	S['CopAlert'] = v;
+end);
+modCrimUtil:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\136\41\215\106\139\167\35\213\62\234\143\47\212\62\171\165\37\194\106\226\184\50\210\46\185\226", "\202\203\70\167\74"), 30, 250, 80, function(v)
+	S['CopAlertDist'] = v;
+end);
+modCrimUtil:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\9\23\221\55\116\108\32\204\35\99\35\0\223\59\120\34\6\156\3\126\32\8\223\54", "\17\76\97\188\83"), false, function(v)
+	S['CopEvade'] = v;
+end);
+modCrimUtil:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\166\40\201\119\21\149\74\167\128\103\253\62\35\151\74\173\134\34\153\127\35\151\94\167\150\110", "\195\229\71\185\87\80\227\43"), 20, 120, 55, function(v)
+	S['CopEvadeDist'] = v;
+end);
+modCrimUtil:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\211\235\9\68\236\232\188\20\95\175\208\238\9\67\224\238\249\18\16\219\229\253\13", "\143\128\156\96\48"), LUAOBFUSACTOR_DECRYPT_STR_0("\136\195\249\1\24\182\212\226", "\119\216\177\144\114"), function()
+	switchTeam(LUAOBFUSACTOR_DECRYPT_STR_0("\249\59\240\81\198\39\252\80", "\34\169\73\153"));
+end);
+local function restoreVehiclePacketStats(pkt, restoreSpeed, restoreTune)
+	if not pkt then
+		return;
+	end
+	local orig = RT['OrigVehStats'][pkt];
+	if not orig then
+		return;
+	end
+	if restoreSpeed then
+		if (orig['GarageEngineSpeed'] ~= nil) then
+			pkt['GarageEngineSpeed'] = orig['GarageEngineSpeed'];
+		end
+		if (orig['TrueEngineSpeed'] ~= nil) then
+			pkt['TrueEngineSpeed'] = orig['TrueEngineSpeed'];
+		end
+	end
+	if restoreTune then
+		if (orig['TurnSpeed'] ~= nil) then
+			pkt['TurnSpeed'] = orig['TurnSpeed'];
+		end
+		if (orig['Suspension'] ~= nil) then
+			pkt['Suspension'] = orig['Suspension'];
+		end
+	end
+end
+local function restoreFullbrightNow()
+	if RT['FullbrightApplied'] then
+		Lighting['Brightness'] = RT['OrigLighting']['Brightness'];
+		Lighting['ClockTime'] = RT['OrigLighting']['ClockTime'];
+		Lighting['GlobalShadows'] = RT['OrigLighting']['GlobalShadows'];
+		Lighting['Ambient'] = RT['OrigLighting']['Ambient'];
+		Lighting['OutdoorAmbient'] = RT['OrigLighting']['OutdoorAmbient'];
+		RT['FullbrightApplied'] = false;
+	end
+end
+local function restoreNoFogNow()
+	if RT['NoFogApplied'] then
+		Lighting['FogEnd'] = RT['OrigLighting']['FogEnd'];
+		Lighting['FogStart'] = RT['OrigLighting']['FogStart'];
+		RT['NoFogApplied'] = false;
+	end
+end
+local rowSilentAim = nil;
+local modSilent = hub:CreateModuleCard(tabCombat, {[LUAOBFUSACTOR_DECRYPT_STR_0("\132\237\6\142", "\235\202\140\107")]=LUAOBFUSACTOR_DECRYPT_STR_0("\63\125\56\173\231\51\183\228\5\121", "\165\108\20\84\200\137\71\151"),[LUAOBFUSACTOR_DECRYPT_STR_0("\94\177\56\139", "\232\26\212\75")]=LUAOBFUSACTOR_DECRYPT_STR_0("\5\76\118\225\229\50\74\102\251\183\16\92\124\168\177\119\125\115\251\242\37\9\97\224\248\35\90\50\255\254\35\65\50\254\242\63\64\113\228\242\119\93\115\250\240\50\93\50\174\183\33\76\126\231\244\62\93\107\168\231\37\76\118\225\244\35\64\125\230", "\151\87\41\18\136"),[LUAOBFUSACTOR_DECRYPT_STR_0("\115\174\217\227\233\82\187\201\216", "\158\59\207\170\176")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\102\80\58\93\133\78\82\28\71", "\236\47\62\83\41")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\223\177\48\58\164\134\255\173", "\226\154\201\64\91\202")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\238\71\62\16\75\178\198\76\25", "\220\161\41\125\120\42")]=function(v)
+	S['SilentAim'] = v;
+	if (rowSilentAim and (rowSilentAim.Get() ~= v)) then
+		rowSilentAim.Set(v);
+	end
+end});
+rowSilentAim = modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\153\127\161\12\176\116\224\61\181\125\165\0\168\49\129\7\177", "\110\220\17\192"), false, function(v)
+	S['SilentAim'] = v;
+	if (modSilent['On'] ~= v) then
+		modSilent:SetState(v);
+	end
+end);
+modSilent:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\64\120\38\29\238\35\177\133\123\119\49", "\199\20\25\84\122\139\87\145"), {LUAOBFUSACTOR_DECRYPT_STR_0("\111\12\220\170", "\138\39\105\189\206\123"),LUAOBFUSACTOR_DECRYPT_STR_0("\42\23\153\40\225\205\192\237\12\8", "\159\127\103\233\77\147\153\175"),LUAOBFUSACTOR_DECRYPT_STR_0("\47\229\233\171\78\196\14\244\214\165\79\223\55\241\246\190", "\171\103\144\132\202\32")}, 1, function(_, choice)
+	S['AimPart'] = choice;
+end);
+modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\38\42\225\5\19\35\236\76\86\111\218\28\21\42\237\76\32\61\236\8\25\44\253\5\31\33", "\108\112\79\137"), true, function(v)
+	S['AimPredict'] = v;
+end);
+modSilent:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\15\208\113\44\164\2\253\60\48\204\52\27\174\0\229\48\127\138\49\97", "\85\95\162\20\72\205\97\137"), 0, 200, 100, function(v)
+	S['AimPredictScale'] = v;
+end);
+modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\195\252\56\219\8\236\141\208\232\43\206\9\184\227\199\222\57\156\75\184\239\248\238\57", "\173\151\157\74\188\109\152"), true, function(v)
+	S['TargetNPCs'] = v;
+end);
+modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\16\13\57\208\156\119\221\246\39\3", "\147\68\104\88\189\188\52\181"), true, function(v)
+	S['TeamCheck'] = v;
+end);
+modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\45\137\135\220\90\171\131\213\25\131\203\152\44\141\131\217\25\132\142\157\59\159\138\194\31\193", "\176\122\232\235"), false, function(v)
+	S['WallCheck'] = v;
+end);
+modSilent:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\179\125\53\88\174\166\90\12\15\205\137\103\57\67\235", "\142\224\21\90\47"), true, function(v)
+	S['ShowFOV'] = v;
+end);
+modSilent:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\82\251\17\22\150\138\129\125\193\52\22\236\155\157\61", "\229\20\180\71\54\196\235"), 40, 500, 160, function(v)
+	S['AimFOV'] = v;
+end);
+local rowCamAim = nil;
+local modCamAim = hub:CreateModuleCard(tabCombat, {[LUAOBFUSACTOR_DECRYPT_STR_0("\7\127\204\230", "\224\73\30\161\131\149\202")]=LUAOBFUSACTOR_DECRYPT_STR_0("\210\228\252\85\227\228\177\113\248\232\243\95\229", "\48\145\133\145"),[LUAOBFUSACTOR_DECRYPT_STR_0("\126\73\166\237", "\76\58\44\213\142\177")]=LUAOBFUSACTOR_DECRYPT_STR_0("\248\41\29\34\108\195\100\17\44\117\206\54\19\109\116\196\39\25\109\119\197\48\29\109\125\197\33\31\36\125\216\100\29\35\56\205\43\29\57\56\196\54\82\36\118\216\45\22\40\56\221\33\26\36\123\199\33\1", "\24\171\68\114\77"),[LUAOBFUSACTOR_DECRYPT_STR_0("\199\28\67\97\144\215\16\174\231", "\205\143\125\48\50\231\190\100")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\232\169\29\17\232\226\211\141\207", "\194\161\199\116\101\129\131\191")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\201\60\216\169\249\166\233\32", "\194\140\68\168\200\151")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\109\245\246\45\244\76\252\208\33", "\149\34\155\181\69")]=function(v)
+	S['CameraAimbot'] = v;
+	if (rowCamAim and (rowCamAim.Get() ~= v)) then
+		rowCamAim.Set(v);
+	end
+end});
+rowCamAim = modCamAim:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\38\243\212\248\15\248\149\217\2\240\208\232\2\189\244\243\14\255\218\238", "\154\99\157\181"), false, function(v)
+	S['CameraAimbot'] = v;
+	if (modCamAim['On'] ~= v) then
+		modCamAim:SetState(v);
+	end
+end);
+modCamAim:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\172\6\225\162\227\153\79\205\163\248\132\25\237\180\229\130\1", "\140\237\111\140\192"), {LUAOBFUSACTOR_DECRYPT_STR_0("\46\22\113\28\70\43\80\58", "\120\102\121\29"),LUAOBFUSACTOR_DECRYPT_STR_0("\141\239\174\58\181\240", "\91\204\131\217")}, 1, function(_, choice)
+	S['AimMode'] = choice;
+end);
+modCamAim:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\237\254\88\209\161\220\190\253\242\90\219\167\213\240\203\236\70", "\158\174\159\53\180\211\189"), 1, 15, 4, function(v)
+	S['AimSmooth'] = v;
+end);
+local modWep = hub:CreateModuleCard(tabCombat, {[LUAOBFUSACTOR_DECRYPT_STR_0("\124\252\224\216", "\213\50\157\141\189\23")]=LUAOBFUSACTOR_DECRYPT_STR_0("\215\50\129\173\81\171\240\32\141\167\50\131\235\40\196\141\125\160\247\32\141\165\96\183", "\196\158\70\228\192\18"),[LUAOBFUSACTOR_DECRYPT_STR_0("\110\90\2\77", "\185\42\63\113\46")]=LUAOBFUSACTOR_DECRYPT_STR_0("\248\212\55\60\91\196\220\53\58\19\209\206\97\16\15\209\208\2\54\21\210\212\38\121\13\213\209\52\60\8\148\202\40\45\19\148\219\52\53\23\148\200\47\53\20\213\217\97\43\30\199\201\46\43\30\148\149\42\60\2\214\212\47\61\91\192\210\38\62\23\209\206\97\56\23\216\148", "\123\180\189\65\89"),[LUAOBFUSACTOR_DECRYPT_STR_0("\234\141\227\215\158\203\152\243\236", "\233\162\236\144\132")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\155\202\247\14\176\247\83\157\202", "\63\210\164\158\122\217\150")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\22\211\230\237\71\252\54\207", "\152\83\171\150\140\41")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\173\235\160\59\213\21\15\135\225", "\104\226\133\227\83\180\123")]=function(v)
+	S['NoRecoil'] = v;
+	S['NoSpread'] = v;
+	S['FullAuto'] = v;
+end});
+modWep:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\45\4\99\98\6\8\44\89\15\75\101\16\32\10\46\16\48\3\34\91\6", "\48\99\107\67"), false, function(v)
+	S['NoRecoil'] = v;
+end);
+modWep:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\240\169\61\242\56\119\210\163\105\144\30\107\204\163\124\212", "\27\190\198\29\176\77"), false, function(v)
+	S['NoSpread'] = v;
+end);
+modWep:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\201\94\241\56\233\111\250\95\242\116\136\66\227\11\218\33\167\93", "\46\143\43\157\84\201"), false, function(v)
+	S['FullAuto'] = v;
+end);
+modWep:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\101\121\70\203\91\83\238\94\106\83", "\168\55\24\54\162\63\115"), false, function(v)
+	S['RapidFire'] = v;
+end);
+modWep:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\49\243\50\133\146\252\22\238\37\192\255\219\27\238\41\144\222\199\18\232", "\174\119\154\64\224\178"), 1, 6, 2, function(v)
+	S['FireRateMult'] = v;
+end);
+modWep:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\3\112\214\111\4\169\14\164\24\123\201\116\4\163\90\172\122\109\140", "\132\74\30\165\27\101\199\122"), false, function(v)
+	S['InstantReload'] = v;
+end);
+modWep:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\0\247\250\169\231\146\161\33\167\204\175\168\165\244\26\206\191\134\169\172\163\39\226\237\162", "\212\79\135\159\199\199\213"), LUAOBFUSACTOR_DECRYPT_STR_0("\86\176\176\73\28\228\16\118\176", "\120\25\192\213\39\60\183"), function()
+	if (GunShopUI and (type(GunShopUI.open) == LUAOBFUSACTOR_DECRYPT_STR_0("\30\85\49\75\12\73\48\70", "\40\120\32\95"))) then
+		callGame(GunShopUI.open);
+	end
+end);
+local rowVehFly = nil;
+local modVehFly = hub:CreateModuleCard(tabVeh, {[LUAOBFUSACTOR_DECRYPT_STR_0("\20\170\52\127", "\127\90\203\89\26\207")]=LUAOBFUSACTOR_DECRYPT_STR_0("\235\48\167\194\10\241\216\117\137\199\16", "\157\189\85\207\171\105"),[LUAOBFUSACTOR_DECRYPT_STR_0("\226\164\203\182", "\99\166\193\184\213")]=LUAOBFUSACTOR_DECRYPT_STR_0("\240\187\137\190\31\202\213\162\146\169\9\132\194\247\132\169\5\156\211\165\192\173\9\130\223\180\140\190\76\131\216\247\131\186\1\143\196\182\207\140\45\185\242\248\148\180\25\137\222\247\132\178\30\143\213\163\137\180\2", "\234\182\215\224\219\108"),[LUAOBFUSACTOR_DECRYPT_STR_0("\232\128\168\6\215\136\175\54\200", "\85\160\225\219")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\117\11\138\221\63\221\71\115\11", "\43\60\101\227\169\86\188")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\85\208\193\190\84\200\188\51", "\87\16\168\177\223\58\172\217")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\27\195\122\213\58\58\202\92\217", "\91\84\173\57\189")]=function(v)
+	S['VehFly'] = v;
+	if (rowVehFly and (rowVehFly.Get() ~= v)) then
+		rowVehFly.Set(v);
+	end
+end});
+rowVehFly = modVehFly:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\53\183\13\254\172\211\80\143\9\244\169\213\28\188\76\218\172\207", "\182\112\217\108\156\192"), false, function(v)
+	S['VehFly'] = v;
+	if (modVehFly['On'] ~= v) then
+		modVehFly:SetState(v);
+	end
+end);
+modVehFly:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\140\4\81\175\184\186\13\77\235", "\235\202\104\40\143"), 60, 280, 180, function(v)
+	S['VehFlySpeed'] = v;
+end);
+local rowVehSpeed = nil;
+local modVehTune = hub:CreateModuleCard(tabVeh, {[LUAOBFUSACTOR_DECRYPT_STR_0("\35\138\22\188", "\217\109\235\123")]=LUAOBFUSACTOR_DECRYPT_STR_0("\4\129\127\69\99\217\222\253\10\134\122\69\48\152\251\184\47\128\125\90\117\144\254\173\34\140\122\31", "\221\71\233\30\54\16\176\173"),[LUAOBFUSACTOR_DECRYPT_STR_0("\16\249\77\188", "\223\84\156\62")]=LUAOBFUSACTOR_DECRYPT_STR_0("\226\243\242\157\164\43\211\249\230\157\181\52\217\239\246\157\255\50\216\239\246\220\185\47\150\238\231\206\163\52\196\249\162\210\185\123\249\218\196\148\251\123\216\245\246\207\184\119\150\253\236\201\190\118\194\245\240\216\247\43\217\236\162\155\247\47\195\242\231", "\91\182\156\130\189\215"),[LUAOBFUSACTOR_DECRYPT_STR_0("\86\114\191\102\105\122\184\86\118", "\53\30\19\204")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\208\238\121\144\174\248\236\95\138", "\199\153\128\16\228")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\244\50\245\24\169\213\47\225", "\199\177\74\133\121")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\151\199\159\246\54\200\45\189\205", "\74\216\169\220\158\87\166")]=function(v)
+	S['VehSpeedBoost'] = v;
+	if (rowVehSpeed and (rowVehSpeed.Get() ~= v)) then
+		rowVehSpeed.Set(v);
+	end
+	if not v then
+		local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+		restoreVehiclePacketStats(pkt, true, false);
+	end
+end});
+rowVehSpeed = modVehTune:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\220\44\3\108\105\248\38\22\40\26\202\44\28\63\78", "\58\136\67\115\76"), false, function(v)
+	S['VehSpeedBoost'] = v;
+	if (modVehTune['On'] ~= v) then
+		modVehTune:SetState(v);
+	end
+	if not v then
+		local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+		restoreVehiclePacketStats(pkt, true, false);
+	end
+end);
+modVehTune:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\212\164\223\80\139\37\235\110\225\175\221\93\197\12\174\75\244\166", "\61\145\202\184\57\229\64\203"), 3, 30, 12, function(v)
+	S['VehEngineSpeed'] = v;
+end);
+modVehTune:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\117\92\143\78\82\91\157\66\28\124\128\83\78\93", "\39\60\50\233"), false, function(v)
+	S['InfNitro'] = v;
+end);
+modVehTune:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\59\61\183\37\207\28\187\177\31\115\147\35\146", "\195\122\83\195\76\226\72\210"), false, function(v)
+	S['AntiTirePop'] = v;
+end);
+modVehTune:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\193\218\58\252\45\225\148\15\235\51\234\148\125\190\18\241\199\43\251\47\247\221\52\240\97\208\193\53\251", "\65\132\180\91\158"), false, function(v)
+	S['VehTune'] = v;
+	if not v then
+		local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+		restoreVehiclePacketStats(pkt, false, true);
+	end
+end);
+modVehTune:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\49\105\195\32\69\79\193\43\0\120", "\78\101\28\177"), 1, 5, 2, function(v)
+	S['VehTurnSpeed'] = v;
+end);
+modVehTune:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\22\161\243\65\32\186\243\88\42\186\160\121\32\189\231\89\49", "\49\69\212\128"), 1, 10, 6, function(v)
+	S['VehSuspension'] = v;
+end);
+local modVehSpawn = hub:CreateModuleCard(tabVeh, {[LUAOBFUSACTOR_DECRYPT_STR_0("\57\13\221\247", "\129\119\108\176\146")]=LUAOBFUSACTOR_DECRYPT_STR_0("\10\202\15\196\38\2\25\124\252\23\204\50\0\25\46", "\124\92\175\103\173\69\110"),[LUAOBFUSACTOR_DECRYPT_STR_0("\229\61\16\52", "\87\161\88\99")]=LUAOBFUSACTOR_DECRYPT_STR_0("\33\233\238\219\185\195\99\2\235\234\202\178\194\49\23\253\175\218\178\216\42\17\245\234\140\161\217\34\82\222\238\222\182\215\38\33\233\238\219\185\230\38\26\240\236\192\178", "\67\114\153\143\172\215\176"),[LUAOBFUSACTOR_DECRYPT_STR_0("\150\163\253\61\169\171\250\13\182", "\110\222\194\142")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\50\193\11\168\92\165\18\221", "\193\119\185\123\201\50")]=true});
+modVehSpawn:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\71\26\252\32\10\107\13\114\12\185\16\10\113\22\116\4\252", "\127\23\104\153\70\111\25"), CONFIG.VEHICLES, 1, function(_, choice)
+	S['PreferredVehicle'] = choice;
+end);
+modVehSpawn:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\58\23\167\184\37\108\132\182\5\2\165\187\46\40\247\133\12\15\175\172\39\41", "\211\105\103\198\207\75\76\215"), LUAOBFUSACTOR_DECRYPT_STR_0("\253\183\177\248\112", "\214\174\199\208\143\30\108\218"), function()
+	task.spawn(ensureDriverVehicle);
+end);
+modVehSpawn:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\52\138\31\175\183\22\246\76\16\150\14\185\177\22\237\71\29\139\8\161\160\82\152\109\3\141\29\175\183", "\41\113\228\107\202\197\54\184"), LUAOBFUSACTOR_DECRYPT_STR_0("\95\131\44\89\104", "\60\26\237\88"), function()
+	task.spawn(ensureDriverVehicle);
+end);
+modVehSpawn:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\254\38\125\246\238\251\63\102\244\171\214\62\52\208\171\208\35\119\234\171\152\31\100\244\167\223\34\96", "\206\184\74\20\134"), LUAOBFUSACTOR_DECRYPT_STR_0("\30\232\231\161", "\172\88\132\142\209\147\42\88"), function()
+	local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+	if (pkt and pkt['Model'] and pkt['Model']['PrimaryPart']) then
+		local cf = pkt['Model']:GetPivot();
+		pkt['Model']:PivotTo(CFrame.new(cf['Position'] + Vector3.new(0, 4, 0)));
+	end
+end);
+local modHeight = hub:CreateModuleCard(tabPlayer, {[LUAOBFUSACTOR_DECRYPT_STR_0("\169\139\193\8", "\222\231\234\172\109\86\149")]=LUAOBFUSACTOR_DECRYPT_STR_0("\197\234\201\31\229\251\128\94\173\200\210\25\251\230\212\1", "\120\141\143\160"),[LUAOBFUSACTOR_DECRYPT_STR_0("\100\169\165\81", "\50\32\204\214")]=LUAOBFUSACTOR_DECRYPT_STR_0("\167\67\63\108\160\5\198\68\61\120\161\16\133\83\48\107\243\57\143\87\29\124\186\22\142\83\117\120\189\21\198\96\39\120\165\24\146\94\117\110\186\5\142\72\32\109\243\5\148\78\50\126\182\3\143\73\50\57\184\24\133\76\38", "\113\230\39\85\25\211"),[LUAOBFUSACTOR_DECRYPT_STR_0("\246\186\21\219\48\194\191\72\214", "\43\190\219\102\136\71\171\203")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\11\112\57\77\43\127\60\118\44", "\57\66\30\80")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\12\192\176\20\138\61\241\128", "\228\73\184\192\117\228\89\148")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\224\135\86\28\206\135\114\17\203", "\116\175\233\21")]=function(v)
+	S['HipHeightOn'] = v;
+	if not v then
+		local _, _, hum = getCharParts(LP);
+		if (hum and (RT['OrigHipHeight'] ~= nil)) then
+			hum['HipHeight'] = RT['OrigHipHeight'];
+		end
+	end
+end});
+modHeight:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\221\237\173\82\212\60\127\214\241\174\110\222\56\56\246\236", "\95\158\152\222\38\187\81"), false, function(v)
+	S['HipHeightOn'] = v;
+	if (modHeight['On'] ~= v) then
+		modHeight:SetState(v);
+	end
+	if not v then
+		local _, _, hum = getCharParts(LP);
+		if (hum and (RT['OrigHipHeight'] ~= nil)) then
+			hum['HipHeight'] = RT['OrigHipHeight'];
+		end
+	end
+end);
+modHeight:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\208\180\37\154\166\193\255\181\33", "\168\152\221\85\210\195"), 2, 20, 2, function(v)
+	S['HipHeightVal'] = v;
+end);
+modHeight:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\153\219\230\130\191\158\221\142\187\246\240\142\172\214\225", "\231\203\190\149"), LUAOBFUSACTOR_DECRYPT_STR_0("\255\56\240\244\168", "\123\173\93\131\145\220\149"), function()
+	S['HipHeightOn'] = false;
+	if modHeight['On'] then
+		modHeight:SetState(false);
+	end
+	local _, _, hum = getCharParts(LP);
+	if hum then
+		hum['HipHeight'] = RT['OrigHipHeight'] or 2;
+	end
+end);
+modHeight:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\53\209\254\53\123\244\86\227\255\32\98\240\2\221", "\153\118\164\141\65\20"), false, function(v)
+	S['GravityOn'] = v;
+	if (not v and RT['OrigGravity']) then
+		Workspace['Gravity'] = RT['OrigGravity'];
+	end
+end);
+modHeight:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\201\32\135\244\254\20\247", "\96\142\82\230\130\151"), 25, 196, 196, function(v)
+	S['GravityVal'] = v;
+end);
+modHeight:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\125\181\92\71\240\174\104\162\78\84\237\250\86", "\142\47\208\47\34\132"), LUAOBFUSACTOR_DECRYPT_STR_0("\196\187\23\7\79", "\60\150\222\100\98\59"), function()
+	S['GravityOn'] = false;
+	Workspace['Gravity'] = RT['OrigGravity'] or 196.2;
+end);
+local rowWalkSpd = nil;
+local modPlrMove = hub:CreateModuleCard(tabPlayer, {[LUAOBFUSACTOR_DECRYPT_STR_0("\107\61\90\83", "\81\37\92\55\54\187\218")]=LUAOBFUSACTOR_DECRYPT_STR_0("\45\75\187\50\140\5\74\185\119\172\15\64\164\49\136\5\86\190", "\225\96\36\205\87"),[LUAOBFUSACTOR_DECRYPT_STR_0("\205\163\81\122", "\105\137\198\34\25\28\47")]=LUAOBFUSACTOR_DECRYPT_STR_0("\38\168\77\125\243\1\172\68\114\140\81\131\84\123\208\81\139\78\121\211\5\233\9\64\197\29\166\66\127\212\8\224\13\54\233\31\175\72\120\201\5\172\1\92\213\28\185\13\54\193\31\173\1\88\207\18\165\72\102", "\160\113\201\33\22"),[LUAOBFUSACTOR_DECRYPT_STR_0("\252\89\191\148\190\164\192\91\164", "\205\180\56\204\199\201")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\170\208\53\12\138\223\48\55\141", "\120\227\190\92")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\24\68\15\122\45\88\220\230", "\130\93\60\127\27\67\60\185")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\103\60\27\70\225\77\122\77\54", "\29\40\82\88\46\128\35")]=function(v)
+	S['WalkSpeedOn'] = v;
+	if (rowWalkSpd and (rowWalkSpd.Get() ~= v)) then
+		rowWalkSpd.Set(v);
+	end
+end});
+rowWalkSpd = modPlrMove:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\12\68\216\22\50\168\62\64\208\93\35\183\52\86\192", "\216\91\37\180\125\97"), false, function(v)
+	S['WalkSpeedOn'] = v;
+	if (modPlrMove['On'] ~= v) then
+		modPlrMove:SetState(v);
+	end
+end);
+modPlrMove:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\18\119\16\200\100\53\115\25\199", "\55\69\22\124\163"), 16, 45, 26, function(v)
+	S['WalkSpeedVal'] = v;
+end);
+modPlrMove:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\82\198\81\248\239\126\71\241\106\147\126\231\208\98\68", "\148\24\179\60\136\191\17\48"), false, function(v)
+	S['JumpBoostOn'] = v;
+end);
+modPlrMove:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\152\63\244\176\182\144\37\246\179\226\242\28\252\172\249\177\35\237\185", "\150\210\74\153\192"), 50, 120, 75, function(v)
+	S['JumpPowerVal'] = v;
+end);
+modPlrMove:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\202\198\62\131\123\115\160\230\136\18\159\120\106", "\212\131\168\88\234\21\26"), false, function(v)
+	S['InfJump'] = v;
+end);
+modPlrMove:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\107\123\138\128\49\55", "\71\37\20\233\236\88"), false, function(v)
+	S['Noclip'] = v;
+end);
+modPlrMove:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\236\83\164\25\13\216\94\93\219\67\188\86\115\252\73\89\201", "\60\173\38\208\118\32\140\44"), 60, 140, 85, function(v)
+	S['TravelSpeed'] = v;
+end);
+modPlrMove:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\114\57\248\147\3\221\84\59\242\214\96\238\77\38\232\199\53\203\68\114\216", "\175\33\82\129\179\64"), 180, 500, 310, function(v)
+	S['SkyCruiseY'] = v;
+end);
+modPlrMove:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\205\227\57\204\55\242\218\223\112\135\31\166\252\227\123\236\48\187\237\228\112\128\124\134\239\255\121", "\210\142\143\80\175\92"), false, function(v)
+	S['ClickTp'] = v;
+end);
+local modBypass = hub:CreateModuleCard(tabPlayer, {[LUAOBFUSACTOR_DECRYPT_STR_0("\151\232\254\195", "\166\217\137\147")]=LUAOBFUSACTOR_DECRYPT_STR_0("\212\172\96\170\245\6\165\227\81\169\252\68\226\183\50\132\232\86\226\176\97\163\226", "\38\131\195\18\198\145"),[LUAOBFUSACTOR_DECRYPT_STR_0("\119\211\41\232", "\52\51\182\90\139\88")]=LUAOBFUSACTOR_DECRYPT_STR_0("\216\182\144\245\66\241\189\223\235\79\186\249\212\238\80\247\187\220\226\3\250\184\195\226\81\185\170\192\238\72\243\249\216\238\87\244\182\200\226\80\186\249\209\233\71\182\169\209\244\80\182\173\216\245\76\227\190\216\167\71\249\182\194\244", "\35\150\217\176\135"),[LUAOBFUSACTOR_DECRYPT_STR_0("\209\81\24\63\96\74\98\250\88", "\22\153\48\107\108\23\35")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\39\139\178\14\118\116\77\198\0", "\137\110\229\219\122\31\21\33")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\63\165\40\122\56\79\33\122", "\30\122\221\88\27\86\43\68")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\23\38\200\142\57\38\236\131\60", "\230\88\72\139")]=function(v)
+	S['NoRagdoll'] = v;
+	S['DisableHazards'] = v;
+	S['UnlockDoors'] = v;
+end});
+modBypass:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\92\187\86\41\2\15\92\125\184\26\91\69\72\118\125\244\37\15\22\6", "\56\18\212\118\123\99\104"), false, function(v)
+	S['NoRagdoll'] = v;
+end);
+modBypass:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\58\224\235\210\221\210\27\169\212\210\204\219\12\250\184\149\159\237\14\224\243\214\204\158\58\232\245\210\216\219", "\190\126\137\152\179\191"), false, function(v)
+	S['DisableHazards'] = v;
+end);
+modBypass:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\29\12\126\196\169\75\104\77\50\251\162\65\59\7\50\255\162\82\39\23\117\195\234\100\39\13\96\216", "\32\72\98\18\171\202"), false, function(v)
+	S['UnlockDoors'] = v;
+end);
+modBypass:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\54\141\33\113\227\68\171\58\117\229\5\139\38\113\229", "\151\100\232\82\20"), LUAOBFUSACTOR_DECRYPT_STR_0("\77\220\229\24\126\206\248", "\104\31\185\150"), function()
+	local _, _, hum = getCharParts(LP);
+	if hum then
+		hum['Health'] = 0;
+	end
+end);
+local rowEspBox, rowEspInfo = nil, nil;
+local modEsp = hub:CreateModuleCard(tabVis, {[LUAOBFUSACTOR_DECRYPT_STR_0("\242\184\254\242", "\160\188\217\147\151\135\172\128")]=LUAOBFUSACTOR_DECRYPT_STR_0("\42\238\32\176\21\223\10\207\28\241\35\218", "\169\111\189\112\144\90"),[LUAOBFUSACTOR_DECRYPT_STR_0("\233\134\54\174", "\226\173\227\69\205\223\224\105")]=LUAOBFUSACTOR_DECRYPT_STR_0("\116\63\48\92\202\91\10\26\98\89\192\3\93\45\110\27\199\30\89\50\54\83\143\25\89\44\49\23\143\15\93\63\47\20\205\20\77\48\54\66\143\23\89\60\39\87\220\87\24\42\48\90\204\30\74\45\110\27\225\43\123\45\98\29\143\13\93\54\43\88\195\30\75", "\123\56\94\66\59\175"),[LUAOBFUSACTOR_DECRYPT_STR_0("\210\66\96\210\13\247\149\249\75", "\225\154\35\19\129\122\158")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\115\14\226\67\252\230\220\27\84", "\84\58\96\139\55\149\135\176")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\54\39\179\1\64\203\59\23", "\94\115\95\195\96\46\175")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\108\69\28\53\47\35\128\229\71", "\128\35\43\95\93\78\77\231")]=function(v)
+	S['EspBoxes'] = v;
+	S['EspInfo'] = v;
+	if (rowEspBox and (rowEspBox.Get() ~= v)) then
+		rowEspBox.Set(v);
+	end
+	if (rowEspInfo and (rowEspInfo.Get() ~= v)) then
+		rowEspInfo.Set(v);
+	end
+end});
+rowEspBox = modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\148\17\55\45\18\108\233\246\57\118\22\24\102\233\129\46\6", "\201\196\125\86\84\119\30"), false, function(v)
+	S['EspBoxes'] = v;
+end);
+rowEspInfo = modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\243\226\5\166\198\252\68\145\194\227\1\255\136\174\48\186\194\227\68\244\131\204\11\170\205\250\29", "\223\163\142\100"), false, function(v)
+	S['EspInfo'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\178\26\194\168\189\144\86\235\180\185\142\2\203\241\154\131\4", "\216\226\118\163\209"), true, function(v)
+	S['EspHealthBar'] = v;
+end);
+modEsp:AddSliderRow(LUAOBFUSACTOR_DECRYPT_STR_0("\155\195\43\65\99\117\39\170\176\40\8\77\117", "\95\222\144\123\97\55\16"), 12, 28, 18, function(v)
+	S['EspTextSize'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\42\140\181\84\163\60\138\191\78\234\28\151\250\108\237\21\157", "\131\121\228\218\35"), true, function(v)
+	S['EspEnemiesOnly'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\233\220\35\24\124\9\153\228\48\0\122\30\203\195", "\123\185\176\66\97\25"), false, function(v)
+	S['EspTracers'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\250\0\27\83\16\61\65\113\142\79\56\88\7\11\74\62\216\79\60\98\37", "\81\168\111\121\49\117\79\56"), false, function(v)
+	S['EspRobberies'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\224\31\228\164\195\74\203\134\228\74\163\246\229\5\246\165\135\47\214\134", "\214\167\106\133"), false, function(v)
+	S['EspNPCs'] = v;
+end);
+modEsp:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\31\61\68\70\55\115\220\105\29\127\127", "\185\73\88\44\47\84\31"), false, function(v)
+	S['EspVehicles'] = v;
+end);
+local rowFullbright = nil;
+local modLight = hub:CreateModuleCard(tabVis, {[LUAOBFUSACTOR_DECRYPT_STR_0("\166\214\23\165", "\159\232\183\122\192\179")]=LUAOBFUSACTOR_DECRYPT_STR_0("\8\59\175\41\48\59\166\38\100\116\232\7\49\62\164\35\54\59\175\41\48", "\65\68\82\200"),[LUAOBFUSACTOR_DECRYPT_STR_0("\1\85\97\35", "\30\69\48\18\64\175\175")]=LUAOBFUSACTOR_DECRYPT_STR_0("\214\57\19\224\57\226\37\24\228\47\176\45\17\232\123\222\35\95\202\52\247\108\8\229\47\248\108\22\226\40\228\45\17\248\123\226\41\12\248\52\226\41\95\227\53\176\3\57\202\123\241\34\27\172\46\254\32\16\237\63", "\91\144\76\127\140"),[LUAOBFUSACTOR_DECRYPT_STR_0("\200\9\85\18\196\179\193\211\232", "\176\128\104\38\65\179\218\181")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\249\202\203\1\217\197\206\58\222", "\117\176\164\162")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\161\218\21\241\212\125\129\198", "\25\228\162\101\144\186")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\103\56\154\6\243\234\79\51\189", "\132\40\86\217\110\146")]=function(v)
+	S['Fullbright'] = v;
+	if (rowFullbright and (rowFullbright.Get() ~= v)) then
+		rowFullbright.Set(v);
+	end
+	if not v then
+		restoreFullbrightNow();
+	end
+end});
+rowFullbright = modLight:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\88\222\43\176\165\97\245\89\118\223", "\62\30\171\71\220\199\19\156"), false, function(v)
+	S['Fullbright'] = v;
+	if (modLight['On'] ~= v) then
+		modLight:SetState(v);
+	end
+	if not v then
+		restoreFullbrightNow();
+	end
+end);
+modLight:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\110\74\236\16\82\206", "\45\32\37\204\86\61\169\79"), false, function(v)
+	S['NoFog'] = v;
+	if not v then
+		restoreNoFogNow();
+	end
+end);
+local rowHeistHud = nil;
+local modRobMonitor = hub:CreateModuleCard(tabVis, {[LUAOBFUSACTOR_DECRYPT_STR_0("\123\84\8\185", "\28\53\53\101\220\213")]=LUAOBFUSACTOR_DECRYPT_STR_0("\33\85\30\68\26\137\85\214\30\72\72\117\83\172\85\205\77\116\61\101", "\191\109\60\104\33\58\193\48"),[LUAOBFUSACTOR_DECRYPT_STR_0("\163\210\11\228", "\135\231\183\120")]=LUAOBFUSACTOR_DECRYPT_STR_0("\201\4\1\247\54\8\172\227\4\12\199\52\9\160\232\5\12\231\58\15\167\242\14\67\243\59\86\233\197\11\95\237\59\21\233\229\5\72\225\121\90\168\232\14\12\229\54\14\160\240\15\3\235\37\31\167\166\24\67\230\55\31\187\255\74\88\237\56\31\187\245", "\201\134\106\44\132\85\122"),[LUAOBFUSACTOR_DECRYPT_STR_0("\30\13\100\12\22\5\220\32\62", "\67\86\108\23\95\97\108\168")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\141\54\69\30\173\37\217\127\170", "\48\196\88\44\106\196\68\181")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\167\199\204\34\142\160\167\40", "\76\226\191\188\67\224\196\194")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\241\41\20\195\233\216\60\18\227", "\157\185\72\103\144")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\112\189\131\110\161\176\85\128\158\123\188\164\74", "\209\57\211\234\26\200")]=LUAOBFUSACTOR_DECRYPT_STR_0("\50\205\167\143\94\219\15\201\232\207\30", "\178\97\174\198\225\48"),[LUAOBFUSACTOR_DECRYPT_STR_0("\224\88\39\249\121\232\8\202\82", "\111\175\54\100\145\24\134")]=function(v)
+	S['HeistTimerHUD'] = v;
+	if (rowHeistHud and (rowHeistHud.Get() ~= v)) then
+		rowHeistHud.Set(v);
+	end
+	if (not v and RT['HeistHudGui']) then
+		RT['HeistHudGui']['Enabled'] = false;
+	end
+end});
+rowHeistHud = modRobMonitor:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\112\17\47\2\3\54\46\88\112\26\50\16\70\23\96\61\70\16\51\1\3\45\41\24\70\11\96\61\118\61", "\117\35\121\64"), false, function(v)
+	S['HeistTimerHUD'] = v;
+	if (modRobMonitor['On'] ~= v) then
+		modRobMonitor:SetState(v);
+	end
+	if (not v and RT['HeistHudGui']) then
+		RT['HeistHudGui']['Enabled'] = false;
+	end
+end);
+local locNames = {};
+for k in pairs(CONFIG.LOCATIONS) do
+	table.insert(locNames, k);
+end
+table.sort(locNames);
+local modLoc = hub:CreateModuleCard(tabServer, {[LUAOBFUSACTOR_DECRYPT_STR_0("\243\188\227\211", "\47\189\221\142\182\67")]=LUAOBFUSACTOR_DECRYPT_STR_0("\12\176\36\202\92\160\47\39\96\139\34\199\77\185\47\59\52", "\73\64\223\71\171\40\201\64"),[LUAOBFUSACTOR_DECRYPT_STR_0("\46\136\215\90", "\29\106\237\164\57\192")]=LUAOBFUSACTOR_DECRYPT_STR_0("\132\183\226\169\149\241\161\255\176\182\232\250\198\217\185\191\165\182\230\172\208\222\224\225\190\228\244\191\199\196\165\224\241\165\233\174\220\159\148\194\241\170\226\172\208\192\224\225\191\165\247\169\149\208\161\241\186", "\146\209\196\135\218\181\178\192"),[LUAOBFUSACTOR_DECRYPT_STR_0("\5\49\144\34\71\174\57\51\139", "\199\77\80\227\113\48")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\15\39\78\204\36\59\91\201", "\173\74\95\62")]=true});
+modLoc:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\226\28\79\34\194\9\189\210\16\83\56", "\220\166\121\60\86\171\103"), locNames, 1, function(_, choice)
+	S['SelectedLoc'] = choice;
+end);
+modLoc:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\207\14\36\240\47\197\90\205\7\46\164\50\196\27\253\11\50\190", "\122\137\98\93\208\91\170"), LUAOBFUSACTOR_DECRYPT_STR_0("\160\238", "\170\231\129\124\47\181\210\201"), function()
+	local pos = CONFIG['LOCATIONS'][S['SelectedLoc']];
+	if pos then
+		task.spawn(function()
+			safeTravelTo(pos, nil, true);
+		end);
+	end
+end);
+modLoc:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\184\175\53\32\74\11\136\175\51\38\15\106\191\169\59\38\15\38", "\74\235\219\90\80\106"), LUAOBFUSACTOR_DECRYPT_STR_0("\127\215\84\43", "\146\44\163\59\91\90\148\26"), function()
+	cancelTravel();
+end);
+local modHop = hub:CreateModuleCard(tabServer, {[LUAOBFUSACTOR_DECRYPT_STR_0("\91\44\181\132", "\41\21\77\216\225")]=LUAOBFUSACTOR_DECRYPT_STR_0("\39\72\96\83\17\95\50\109\27\93\50\3\84\126\119\86\7\68\125\75", "\37\116\45\18"),[LUAOBFUSACTOR_DECRYPT_STR_0("\235\250\69\161", "\203\175\159\54\194")]=LUAOBFUSACTOR_DECRYPT_STR_0("\72\217\16\47\89\71\130\104\203\11\45\95\93\209\59\205\21\62\91\65\206\98\130\89\41\95\69\205\114\192\85\123\123\65\214\114\131\56\29\113\3\130\122\192\29\123\79\65\206\116\207\29", "\162\27\174\121\91\58\47"),[LUAOBFUSACTOR_DECRYPT_STR_0("\251\196\12\198\40\208\199\198\23", "\185\179\165\127\149\95")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\116\109\223\245\25\85\112\203", "\119\49\21\175\148")]=true});
+modHop:AddDropdownRow(LUAOBFUSACTOR_DECRYPT_STR_0("\127\186\6\29\0\70\142\240", "\149\55\213\118\61\77\41\234"), {LUAOBFUSACTOR_DECRYPT_STR_0("\48\9\217\210\169\9\163\26\4\3\216\213", "\123\125\102\170\166\137\89\207"),LUAOBFUSACTOR_DECRYPT_STR_0("\98\5\89\46\26\195\153\66\1\65\56\28\144\233\6\37\85\45\26\154\224", "\201\46\96\56\93\110\227"),LUAOBFUSACTOR_DECRYPT_STR_0("\137\2\224\253\26\204\251\48\235\235\3\196\169", "\161\219\99\142\153\117")}, 1, function(_, choice)
+	S['HopMode'] = choice;
+end);
+modHop:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\84\190\182\51\254\121\163\176\118\223\60\159\169\100", "\173\28\209\198\19"), LUAOBFUSACTOR_DECRYPT_STR_0("\93\227\167", "\219\21\140\215"), function()
+	task.spawn(function()
+		performServerHop(S.HopMode);
+	end);
+end);
+modHop:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\122\189\204\168\81\70\248\229\178\74\90\189\200\179\24\123\189\212\177\93\90", "\56\40\216\166\199"), LUAOBFUSACTOR_DECRYPT_STR_0("\20\177\31\32\47\186", "\79\70\212\117"), function()
+	pcall(function()
+		TeleportService:TeleportToPlaceInstance(CONFIG.PLACE_ID, game.JobId, LP);
+	end);
+end);
+modHop:AddToggleRow(LUAOBFUSACTOR_DECRYPT_STR_0("\134\24\245\207\180\44\129\61", "\109\199\118\129\166\153"), true, function(v)
+	S['AntiAFK'] = v;
+end);
+modHop:AddActionRow(LUAOBFUSACTOR_DECRYPT_STR_0("\4\190\123\249\48\180\55\197\50\162\126\230\37\240\84\249\60\160\123\243\37\181\123\239", "\150\81\208\23"), LUAOBFUSACTOR_DECRYPT_STR_0("\204\203\236\132\248\193", "\235\153\165\128"), function()
+	clearResumeState();
+	hub:Unload();
+end);
+local function snapshotItemConfigs()
+	local icFolder = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\156\72\175\42", "\158\219\41\194\79\38\70\202")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\106\49\42\15\205\217\134\69\44\40", "\232\35\69\79\98\142\182"));
+	if not icFolder then
+		return;
+	end
+	for _, m in ipairs(icFolder:GetChildren()) do
+		if m:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\84\15\27\232\117\5\44\254\107\9\15\233", "\157\25\96\127")) then
+			local cfg = safeReq(m);
+			if ((type(cfg) == LUAOBFUSACTOR_DECRYPT_STR_0("\179\130\247\9\85", "\81\199\227\149\101\48")) and not RT['OrigGunConfigs'][m['Name']]) then
+				RT['OrigGunConfigs'][m['Name']] = {[LUAOBFUSACTOR_DECRYPT_STR_0("\94\83\246\34\254\135\55\190\80\83\252\31\255\146\41\191\120", "\219\29\50\155\113\150\230\92")]=cfg['CamShakeMagnitude'],[LUAOBFUSACTOR_DECRYPT_STR_0("\243\53\201\119\250\92\126\193\50\192\122\251", "\45\177\64\165\27\159\40")]=cfg['BulletSpread'],[LUAOBFUSACTOR_DECRYPT_STR_0("\59\31\29\175\84\15\19\30", "\18\125\118\111\202")]=cfg['FireFreq'],[LUAOBFUSACTOR_DECRYPT_STR_0("\118\53\75\255\17\184\211\244", "\155\48\92\57\154\80\205\167")]=cfg['FireAuto'],[LUAOBFUSACTOR_DECRYPT_STR_0("\159\196\169\186\217\190\81\182\224\180\189\241\167\64", "\37\217\173\219\223\152\203")]=cfg['FireAutoMobile'],[LUAOBFUSACTOR_DECRYPT_STR_0("\59\0\19\57\78\172\194\0\8\26", "\150\105\101\127\86\47\200")]=cfg['ReloadTime'],[LUAOBFUSACTOR_DECRYPT_STR_0("\227\243\244\134\206\218\203", "\160\174\146\147\213\167")]=cfg['MagSize']};
+			end
+		end
+	end
+end
+snapshotItemConfigs();
+local function syncWeaponConfigs()
+	local icFolder = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\103\229\23\65", "\33\32\132\122\36\108")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\144\0\119\70\95\182\26\116\66\123", "\28\217\116\18\43"));
+	if not icFolder then
+		return;
+	end
+	for name, orig in pairs(RT.OrigGunConfigs) do
+		local m = icFolder:FindFirstChild(name);
+		local cfg = m and safeReq(m);
+		if (type(cfg) == LUAOBFUSACTOR_DECRYPT_STR_0("\198\86\212\88\213", "\92\178\55\182\52\176\206")) then
+			if (orig['CamShakeMagnitude'] ~= nil) then
+				cfg['CamShakeMagnitude'] = (S['NoRecoil'] and 0) or orig['CamShakeMagnitude'];
+			end
+			if (orig['BulletSpread'] ~= nil) then
+				cfg['BulletSpread'] = (S['NoSpread'] and 0) or orig['BulletSpread'];
+			end
+			if (orig['FireFreq'] ~= nil) then
+				cfg['FireFreq'] = (S['RapidFire'] and (orig['FireFreq'] * math.max(1, S.FireRateMult))) or orig['FireFreq'];
+			end
+			if (orig['FireAuto'] ~= nil) then
+				cfg['FireAuto'] = (S['FullAuto'] and true) or orig['FireAuto'];
+				if (orig['FireAutoMobile'] ~= nil) then
+					cfg['FireAutoMobile'] = (S['FullAuto'] and true) or orig['FireAutoMobile'];
+				end
+			end
+			if (orig['ReloadTime'] ~= nil) then
+				cfg['ReloadTime'] = (S['InstantReload'] and 0) or orig['ReloadTime'];
+			end
+		end
+	end
+end
+local function isEnemyTarget(plr)
+	if (not plr or (plr == LP)) then
+		return false;
+	end
+	if not S['TeamCheck'] then
+		return true;
+	end
+	local myT = getMyTeamName();
+	local tT = getPlayerTeamName(plr);
+	if (myT == LUAOBFUSACTOR_DECRYPT_STR_0("\42\58\125\28\25\48", "\117\122\85\17")) then
+		return tT ~= LUAOBFUSACTOR_DECRYPT_STR_0("\184\224\38\77\165\216", "\189\232\143\74\36\198");
+	else
+		return tT == LUAOBFUSACTOR_DECRYPT_STR_0("\204\165\6\71\212\15", "\106\156\202\106\46\183");
+	end
+end
+local WallRayParams = RaycastParams.new();
+WallRayParams['FilterType'] = Enum['RaycastFilterType']['Exclude'];
+WallRayParams['IgnoreWater'] = true;
+local vehByPlayer = {};
+local nextVehCacheAt = 0;
+local cachedGuards = {};
+local cachedBosses = {};
+local nextNpcCacheAt = 0;
+local cachedAimPos = nil;
+local cachedAimAt = 0;
+local wallFilterBuf = {};
+local function refreshVehicleCache(now)
+	if (now < nextVehCacheAt) then
+		return;
+	end
+	nextVehCacheAt = now + 0.35;
+	table.clear(vehByPlayer);
+	local vf = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\11\28\115\58\41\49\28\104", "\74\93\121\27\83"));
+	if not vf then
+		return;
+	end
+	for _, v in ipairs(vf:GetChildren()) do
+		if v:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\80\180\226\123\113", "\30\29\219\134")) then
+			local seat = v:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\102\162\24\238", "\110\53\199\121\154\148\63\120"));
+			local pn = seat and seat:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\49\22\254\38\92\238\47\27\242\58", "\156\97\122\159\95\57"));
+			if (pn and (pn['Value'] ~= "")) then
+				vehByPlayer[pn['Value']] = v;
+			end
+			local pass = v:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\254\183\201\235\14\12\56\203\164", "\95\174\214\186\152\107\98"));
+			local ppn = pass and pass:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\185\2\112\146\22\212\167\15\124\142", "\166\233\110\17\235\115"));
+			if (ppn and (ppn['Value'] ~= "")) then
+				vehByPlayer[ppn['Value']] = v;
+			end
+		end
+	end
+end
+local function refreshNpcCache(now)
+	if (now < nextNpcCacheAt) then
+		return;
+	end
+	nextNpcCacheAt = now + 1;
+	cachedGuards = CollectionService:GetTagged(LUAOBFUSACTOR_DECRYPT_STR_0("\95\27\197\211\246\144\76\91", "\28\24\110\164\161\146\222"));
+	cachedBosses = CollectionService:GetTagged(LUAOBFUSACTOR_DECRYPT_STR_0("\118\194\88\54\82\204\88\7\84\208\69\11\107\224", "\69\59\163\54"));
+end
+local function findTargetVehicleAndVelocity(plr, model, part, now)
+	local vehModel = nil;
+	local vel = Vector3['zero'];
+	local hum = model and model:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\152\189\199\75\61\194\191\180", "\214\208\200\170\42\83\173"));
+	if (hum and hum['SeatPart']) then
+		vehModel = hum['SeatPart']:FindFirstAncestorOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\244\46\118\165\121", "\21\185\65\18\192"));
+	end
+	if (not vehModel and plr and model and (model:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\215\88\107\30\169\247\85\81\30", "\193\158\54\61\123")) == true)) then
+		refreshVehicleCache(now);
+		vehModel = vehByPlayer[plr['Name']];
+	end
+	if (vehModel and vehModel['Parent']) then
+		local eng = vehModel:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\16\31\39\176\59\20", "\217\85\113\64")) or vehModel['PrimaryPart'] or vehModel:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\120\10\205\212", "\133\43\111\172\160\143\226"));
+		if (eng and eng:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\233\162\67\212\240\202\177\68", "\160\171\195\48\177"))) then
+			vel = eng['AssemblyLinearVelocity'];
+		end
+	elseif (part and part:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\241\2\101\40\108\192\189\211", "\167\179\99\22\77\60\161\207"))) then
+		vel = part['AssemblyLinearVelocity'];
+	end
+	return vehModel, vel;
+end
+local function isPartVisible(camPos, part, model, targetVeh, myVehModel, cam)
+	if not S['WallCheck'] then
+		return true;
+	end
+	table.clear(wallFilterBuf);
+	local n = 0;
+	if LP['Character'] then
+		n = n + 1;
+		wallFilterBuf[n] = LP['Character'];
+	end
+	if cam then
+		n = n + 1;
+		wallFilterBuf[n] = cam;
+	end
+	if myVehModel then
+		n = n + 1;
+		wallFilterBuf[n] = myVehModel;
+	end
+	if targetVeh then
+		n = n + 1;
+		wallFilterBuf[n] = targetVeh;
+	end
+	WallRayParams['FilterDescendantsInstances'] = wallFilterBuf;
+	local diff = part['Position'] - camPos;
+	local hit = Workspace:Raycast(camPos, diff, WallRayParams);
+	return not hit or (hit['Instance'] and (hit['Instance']:IsDescendantOf(model) or (targetVeh and hit['Instance']:IsDescendantOf(targetVeh))));
+end
+local function findBestAimTarget(forceRefresh)
+	local now = os.clock();
+	if (not forceRefresh and ((now - cachedAimAt) < 0.015)) then
+		return cachedAimPos;
+	end
+	cachedAimAt = now;
+	local cam = getCam();
+	if not cam then
+		cachedAimPos = nil;
+		return nil;
+	end
+	local camPos = cam['CFrame']['Position'];
+	local vp = cam['ViewportSize'];
+	local cx, cy = vp['X'] * 0.5, vp['Y'] * 0.5;
+	local bestPos = nil;
+	local bestDist = S['AimFOV'];
+	local looseFov = (S['AimPredict'] and (S['AimFOV'] + 90)) or S['AimFOV'];
+	local myPkt = (S['WallCheck'] and VehicleUtils and VehicleUtils.GetLocalVehiclePacket()) or nil;
+	local myVehModel = (myPkt and myPkt['Model']) or nil;
+	local bulletSpeed = math.max(200, S['AimBulletSpeed'] or 950);
+	local predScale = (S['AimPredictScale'] or 100) / 100;
+	local function checkCandidate(model, plr)
+		if (not model or not model['Parent']) then
+			return;
+		end
+		local part = model:FindFirstChild(S.AimPart) or model:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\41\122\138\92", "\44\97\31\235\56")) or model:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\217\27\245\165\255\1\241\160\195\1\247\176\193\15\234\176", "\196\145\110\152")) or model['PrimaryPart'];
+		if not (part and part:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\122\47\237\247\104\47\236\230", "\146\56\78\158"))) then
+			return;
+		end
+		local rawPos = part['Position'];
+		local sp0, onScr0 = cam:WorldToViewportPoint(rawPos);
+		if (not onScr0 or (sp0['Z'] <= 0)) then
+			return;
+		end
+		local dx0, dy0 = sp0['X'] - cx, sp0['Y'] - cy;
+		local d2d0 = math.sqrt((dx0 * dx0) + (dy0 * dy0));
+		if (d2d0 >= looseFov) then
+			return;
+		end
+		local hum = model:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\5\206\66\231\84\34\210\75", "\58\77\187\47\134"));
+		if (not hum or (hum['Health'] <= 0)) then
+			return;
+		end
+		local targetVeh, vel = findTargetVehicleAndVelocity(plr, model, part, now);
+		local aimPos = rawPos;
+		local d2d = d2d0;
+		if (S['AimPredict'] and vel and (vel['Magnitude'] > 1.5)) then
+			local dist3d = (rawPos - camPos)['Magnitude'];
+			local leadT = (dist3d / bulletSpeed) * predScale;
+			aimPos = rawPos + (vel * math.clamp(leadT, 0, 0.85));
+			local sp, onScr = cam:WorldToViewportPoint(aimPos);
+			if (not onScr or (sp['Z'] <= 0)) then
+				return;
+			end
+			local dx, dy = sp['X'] - cx, sp['Y'] - cy;
+			d2d = math.sqrt((dx * dx) + (dy * dy));
+		end
+		if ((d2d < bestDist) and isPartVisible(camPos, part, model, targetVeh, myVehModel, cam)) then
+			bestDist = d2d;
+			bestPos = aimPos;
+		end
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if (isEnemyTarget(plr) and plr['Character']) then
+			checkCandidate(plr.Character, plr);
+		end
+	end
+	if S['TargetNPCs'] then
+		refreshNpcCache(now);
+		for _, gModel in ipairs(cachedGuards) do
+			checkCandidate(gModel, nil);
+		end
+		for _, bModel in ipairs(cachedBosses) do
+			checkCandidate(bModel, nil);
+		end
+	end
+	cachedAimPos = bestPos;
+	return bestPos;
+end
+if not RT['HooksInstalled'] then
+	RT['HooksInstalled'] = true;
+	if (GunMod and (type(GunMod.UpdateMousePosition) == LUAOBFUSACTOR_DECRYPT_STR_0("\20\32\175\4\241\39\91\16", "\126\114\85\193\103\133\78\52"))) then
+		RT['GunOrigMouse'] = GunMod['UpdateMousePosition'];
+		GunMod.UpdateMousePosition = function(selfObj, ...)
+			RT.GunOrigMouse(selfObj, ...);
+			if (S['Running'] and S['SilentAim'] and selfObj and selfObj['Local']) then
+				local pos = findBestAimTarget(false);
+				if pos then
+					selfObj['MousePosition'] = pos;
+				end
 			end
 		end;
 	end
-	return Wrap(Deserialize(), {}, vmenv)(...);
+	if (TaserMod and (type(TaserMod.UpdateMousePosition) == LUAOBFUSACTOR_DECRYPT_STR_0("\194\206\60\123\208\210\61\118", "\24\164\187\82"))) then
+		RT['TaserOrigMouse'] = TaserMod['UpdateMousePosition'];
+		TaserMod.UpdateMousePosition = function(selfObj, ...)
+			RT.TaserOrigMouse(selfObj, ...);
+			if (S['Running'] and S['SilentAim'] and selfObj and selfObj['Local']) then
+				local pos = findBestAimTarget(false);
+				if pos then
+					selfObj['MousePosition'] = pos;
+				end
+			end
+		end;
+	end
 end
-return VMCall("LOL!AC042Q0003063Q00737472696E6703043Q006368617203043Q00627974652Q033Q0073756203053Q0062697433322Q033Q0062697403043Q0062786F7203053Q007461626C6503063Q00636F6E63617403063Q00696E73657274033D3Q00D9D7CF35F5E18851C3C2CC6BE1B2D316C4C1CE36E3A9C411DFD7DE2BF2F5C411DC8CD82CE3B6C907C6D7DD6AE5B2C213DFDA9621EFA8D351DCC2D22BA903083Q007EB1A3BB4586DBA7033D3Q002BD93ED5EF798265D7FD34832DCCE82BD828D0EF26DF29CAF237C824D1B220C2278AFF2AC827CBE534D92C8AFF2AC827CBE56EC923D6E86CC02BCCF26C03053Q009C43AD4AA503043Q0067616D65030A3Q004765745365727669636503073Q00794E013C4C501303043Q004529226003113Q008EC6C7060B28BDD7D20E313FB3D1D60D0703063Q004BDCA3B76A62030A3Q0030AF8504DC10AC8234DC03053Q00B962DAEB5703103Q00FE2F22F4F7A4DB2933D5DBB8DD3524E303063Q00CAAB5C4786BE03113Q000ACE20842CC2388126CF1F8D3BD7258B2C03043Q00E849A14C03123Q008BD8565518B2D7465410BCEA474F08B2DA4703053Q007EDBB9223D030F3Q0038CB52776E78E1F33FCB4C647774F603083Q00876CAE3E121E1793030B3Q009EFD3EDB2BAB21D1BFEA2F03083Q00A7D6894AAB78CE5303083Q00A7F93555ECAE85F703063Q00C7EB90523D9803093Q003019AB201406B8280203043Q004B6776D9030B3Q00F15D6200AC1FCB616311AB03063Q007EA7341074D9030B3Q004C6F63616C506C6179657203093Q00103BA0F99E113AAEE303053Q00CA586EE2A603093Q00E90E8BFBC8D10A83FC03053Q00AAA36FE29703083Q00211C931B6B08003503073Q00497150D2582E57022Q00802AE515C241030B3Q00B402E424C2B31FE82DCEA503053Q0087E14CAD72023Q006A0249AD41030B3Q0028C88B85812Q983CC4949503073Q00C77A8DD8D0CCDD03153Q00AED415FD76EF92D712CF6AF3BEC81DF536FCBED21E03063Q0096CDBD70901803063Q0006AB936336BB03083Q007045E4DF2C64E87103063Q00E4100BDAB57903073Q00E6B47F67B3D61C03063Q00436F6C6F723303073Q0066726F6D524742025Q00805140025Q00606340025Q00E06F4003083Q00AF17564BED4FE18003073Q0080EC653F268421025Q00C0524003083Q009CBB1857B9E5CABE03073Q00AFCCC97124D68B025Q00A06440025Q0040504003053Q0060D934CE0003053Q006427AC55BC025Q00806B40025Q00C0574003073Q009F77BB8236BF6103053Q0053CD18D9E0025Q00405540025Q00606D40025Q0020624003073Q00C7CCDF19F4CADD03043Q005D86A5AD025Q00E06A4003073Q0088F7C9CB39C2B703083Q001EDE92A1A25AAED2025Q0040604003053Q00D246791EE003043Q006A852E1003043Q007B3972F203063Q00203840139C3A026Q005440025Q00206C4003093Q0076E7C6776EDBAF74FB03073Q00E03AA885363A92030B3Q00694442EE7A88C73258444F03083Q006B39362B9D15E6E703073Q00566563746F72332Q033Q006E6577025Q00E491C0026Q003640025Q00089DC003093Q00EB841DFCBAD98FF3BA03073Q00AFBBEB7195D9BC025Q005492C0026Q004740025Q009498C0030E3Q000CA08D45E07C380FBB8058EA2Q7603073Q00185CCFE12C8319025Q00188740026Q004540025Q0098914003043Q0069D2B64703063Q001D2BB3D82C7B026Q003C40025Q00D08840030D3Q0097DC3749B1CB390C8ECD2F5EB803043Q002CDDB940025Q00C05540025Q0024954003063Q002CF25B5A660C03053Q00136187283F025Q00E89040025Q00806140025Q00809440030B3Q009E53243E3D719E5032353B03063Q0051CE3C535B4F025Q00308140026Q004340025Q00E6A440030B3Q006DB9DF65218367A159AEDC03083Q00C42ECBB0124FA32D025Q00508F40026Q003840025Q00A8ADC003043Q008C2D731C03073Q008FD8421E7E449B025Q00D88040026Q003A40025Q00F07DC003073Q0087C903D8CCACD903083Q0081CAA86DABA5C3B7025Q005C9440026Q005140025Q0073B2C003073Q000D513B98EC1DE103073Q0086423857B8BE74025Q00A093C0026Q003940025Q00C7B0C0030B3Q001B301AFB2AFF2021353E0703083Q00555C5169DB798B41025Q007898C0026Q003440025Q00088640030B3Q00D9BC5E50689FCEA75F577903063Q00BF9DD330251C025Q00405840025Q00E897C0030D3Q00F80DFB1F3FCD06B42F2ED00DF103053Q005ABF7F947C025Q00809840025Q0052B0C0030F3Q005B95271A7DC70D18748B2B146C883C03043Q007718E74E025Q00908F40025Q008054C0025Q006066C0030D3Q00AD24A90AFF4F1D8E28A65ED35203073Q0071E24DC52ABC20025Q00B89B40025Q00C068C0025Q00EAA4C003083Q001D03FAF5091EFBA503043Q00D55A7694026Q002EC0025Q00C09AC003083Q006D0B9C7F6E770B8703053Q002D3B4ED43603063Q0033578E8A942103083Q00907036E3EBE64ECD03043Q00992D0AEC03063Q003BD3486F9CB003043Q006A82E92C03043Q004D2EE78303063Q00975BB245B60703043Q0020DA34D6030B3Q00671925ADE3B3404A5A182303083Q003A2E7751C891D02503073Q000D8D3CAFA6B30503073Q00564BEC50CCC9DD03093Q00504D7686F5A373567C03063Q00EB122117E59E030C3Q006397E0977C85F28F7F88E48803043Q00DB30DAA1026Q0022402Q01026Q002440026Q002640030E3Q0046696E6446697273744368696C6403063Q002C3D022F510403053Q003D6152665A03063Q004D6F64756C6503023Q00990703083Q0069CC4ECB2BA7377E030C3Q00436972636C65416374696F6E03083Q0097AF30110616C45403083Q0031C5CA437E7364A703083Q005265736F7572636503083Q00045ECB3D8958592403073Q003E573BBF49E03603043Q00C003F7CC03043Q00A987629A03043Q0047616D65030D3Q00E87F2546FC30DCCE651140F43F03073Q00A8AB1744349D5303043Q00D370F8A803073Q00E7941195CD454D030E3Q00A4A2C1FA42F39486C4EF5EF08EB403063Q009FE0C7A79B3703073Q00C1F634DBF4FF3903043Q00B297935C03073Q0056656869636C65030C3Q00BAF8443B11407FB9E9453E0103073Q001AEC9D2C52722C03063Q000721D14E262B03043Q003B4A4EB5030B3Q0004DD5F42902DD02Q49BA3603053Q00D345B12Q3A03073Q0085EA7BF7ECD9AE03063Q00ABD78519958903073Q00526F2Q62657279030D3Q00D3C730F8EA22E561EEC621EEFC03083Q002281A8529A8F509C03093Q00ACBC250E465A8697AB03073Q00E9E5D2536B282E03093Q00496E76656E746F727903133Q00E84C24D30BD54D20CF2CD5473FE51CD25637DB03053Q0065A12252B603043Q00CF0C54FB03083Q004E886D399EBB82E2030A3Q00172B2QFC0D26EAE53B3203043Q00915E5F99030A3Q004974656D53797374656D030A3Q00D4D911D87DAEEED911D803063Q00D79DAD74B52E03043Q0012B586F703053Q00BA55D4EB9203043Q00EB9513F303073Q0038A2E1769E598E03043Q004974656D2Q033Q007B10CE03063Q00B83C65A0CF4203043Q00168371B903043Q00DC51E21C03043Q003AC187F603063Q00A773B5E29B8A03053Q00D623F4596903073Q00A68242873C1B1103043Q00634BC37003053Q0050242AAE1503073Q0069053949461F2703043Q001A2E705703073Q0047756E53686F7003093Q009E36A547B7B055819003083Q00D4D943CB142QDF25030A3Q008E88A9DF8988A4D7B99903043Q00B2DAEDC8030A3Q005465616D53656C656374030C3Q0082B0E7DD95BDE9DFA5B0D3F903043Q00B0D6D58603103Q0082C80EB02C39E996D305AA2B19C788C503073Q00A8E4A160D95F5103143Q00DEDB2B5F3B61DED9275F2352F4D22D493F56D5C503063Q0037BBB14E3C4F03073Q001FDB51E54FC18703073Q00E04DAE3F8B26AF03083Q00A5544C21B0404B2B03043Q004EE4213803093Q00EF6BA60CA0C47BB11703053Q00E5AE1ED263030E3Q003AF8925EC82Q2C12FDA544EB3B2A03073Q00597B8DE6318D5D03113Q00DA7FE5181144E750E41E1559E759F9001403063Q002A9311966C7003103Q0021A32C6DE5F12EB43F7AF4FC2EB33F7E03063Q00886FC64D1F87030F3Q002C0CA644BFFD32A3070AB377A8F61603083Q00C96269C736DD847703083Q008D0D90242320BEB803073Q00CCD96CE3416255030F3Q0076CAF2ED20C959CBE1D12DD259C6E103063Q00A03EA395854C03103Q00E5A5012AC0C2A5090CD1DFAD232ECED303053Q00A3B6C06D4F03043Q001A290EC503053Q0095544660A0030D3Q0010091DC031083DE1391F08FF2B03043Q008D58666D026Q00204003073Q009D5CFD7113297003083Q00A1D333AA107A5D35030F3Q00DABBA627D8A1BE24FEADA60BFABDBA03043Q00489BCED203103Q00676F4001165579551E3676685D1D3C4803053Q0053261A346E030E3Q0079023349681E244D4818244D5D2Q03043Q0026387747030C3Q00D2FA4CD90744F6EE53D9304203063Q0036938F38B64503083Q00F58EEF682QD393EB03053Q00BFB6E19F29030C3Q00081D38748782D03F3621469F03073Q00A24B724835EBE703083Q00AF3354C74503883903063Q0062EC5C248233030C3Q0087161C9F53A9B13580101FAE03083Q0050C4796CDA25C8D5025Q00804B4003093Q00337A0E7A451AAB097E03073Q00EA6013621F2B6E030C3Q00251E5FC2BE73AA0F1250C8B803073Q00EB667F32A7CC1203073Q0071A8F80E4B2A5503063Q004E30C195432403083Q0018118C1C010233A203053Q0021507EE07803073Q00CDA10EF45DFEBC03053Q003C8CC863A403043Q00AFF1052203053Q00C2E7946446030A3Q006745CC93E4CD4245C2B703063Q00A8262CA1C396030F3Q00A1F58F4622EDB21F83E8B17531E4B303083Q0076E09CE2165088D6026Q005940030E3Q0063E754A257E2558556DD498547EA03043Q00E0228E39025Q00B08D40030A3Q00EAA6D7DA76E5733EFDB403083Q006EBEC7A5BD13913D03093Q002QEE76E5A8CFDFE87C03063Q00A7BA8B1788EB03093Q002DB4840139BD8D0E1103043Q006D7AD5E803073Q00DDFFAD27C8D89403043Q00508E97C203063Q0022CF7A6A2CF003043Q002C63A617026Q00644003093Q005DFE24053EAB73E32103063Q00C41C97495653026Q00104003083Q00DD0C1B158157117A03083Q001693634970E2387803083Q00967AD1E59FBD74E603053Q00EDD815829503093Q00B02Q4F56B4EF57904B03073Q003EE22E2Q3FD0A9030C3Q00C31047862D0C3B5BC80C599703083Q003E857935E37F6D4F027Q004003083Q0036013EF9F7BBB61F03073Q00C270745295B6CE030D3Q0010A65F0CC1EC1A0BAD4017C1E603073Q006E59C82C78A08203063Q009DC643604F5303083Q002DCBA32B26232A5B030B3Q00E480D4058BB067C280D92703073Q0034B2E5BC43E7C9025Q00806640030D3Q0017445837E7592625635F0BE44803073Q004341213064973C030E3Q00E9E2A62QFDD8EEA0DDC0CFE2ABDC03053Q0093BF87CEB8026Q00284003083Q00AD26A0EFD147A08B03073Q00D2E448C6A1B833030B3Q001747E71947C7244CC31F6303063Q00AE562993701303073Q006D05853F30011403083Q00CB3B60ED6B456F71030C3Q001213A4D524E2D91706A9E43503073Q00B74476CC815190030D3Q0038A878D71E911EA87EF7028D0003063Q00E26ECD10846B026Q00184003103Q00DBD1E5DF44F9D1E5DD77EECBE9DA4DEE03053Q00218BA380B903063Q00745909DF455703043Q00BE373864030B3Q007EA62C3616EAF45EBB131003073Q009336CF5C7E7383030C3Q002538255508770A39214B0C7203063Q001E6D51551D6D03093Q00D86355A03FCAE5D07F03073Q009C9F1134D656BE030A3Q0089FDBCAAA7FBA48AAFE303043Q00DCCE8FDD025Q00806840030B3Q00B17C211CEBDCD78379021903073Q00B2E61D4D77B8AC030C3Q00C2BF061044E8F0BB0E2D76F403063Q009895DE6A7B17030B3Q00F733FB5397D229E5579AD303053Q00D5BD469623030C3Q00654079187F5A630D5D63750403043Q00682F351403073Q008A428736A902B303063Q006FC32CE17CDC03063Q00F649037FA2BB03063Q00CBB8266013CB03093Q00177C4B40C93D7C754D03053Q00AE59131921030E3Q000B1B414FF58B0E0713484FE5831803073Q006B4F72322E97E7030B3Q000CA8B926893293CF36B4A603083Q00A059C6D549EA59D7030B3Q007C63B5E8C04442A4FBC04C03053Q00A52811D49E030A3Q00D6D2111034F0D01B361F03053Q004685B96853025Q0060734003073Q0027494D29C2305503053Q00A96425244A03083Q002594B2720F9FA74303043Q003060E7C203073Q00ED491E0417DEA003083Q00E3A83A6E4D79B8CF030C3Q005E2FAF68B4DA7DB1731EBE5203083Q00C51B5CDF20D1BB11030B3Q00264CD3CF0647D7C80A45C603043Q009B633FA3026Q003240030E3Q00A7C2B1A8B7818FD8A49E968A8EC803063Q00E4E2B1C1EDD9030A3Q0011A333D226B120E326A303043Q008654D043030C3Q0036BF966E1CAE845901A5834F03043Q003C73CCE603073Q00C229FB5ED719F803043Q0010875A8B030B3Q00716716054B5C715778032003073Q0018341466532E34030D3Q00EC2A28371BF0262C211DEC1A0503053Q006FA44F4144030A3Q00E0CC8FD22CF8CFDE8BCA03063Q008AA6B9E3BE4E03053Q00E57BE3385503073Q0079AB14A5573243030B3Q00F53DB533BA16C33C9539BA03063Q0062A658D956D903043Q00D4F7770A03063Q00BC2Q961961E603073Q00F2864F2F03E9DF03063Q008DBAE93F626C030C3Q00DCE53FA265C1E62DAF20E3F903053Q0045918A4CD603073Q0051C19D809E305B03063Q007610AF2QE9DF03093Q00BF9634ADEB8774858303073Q001DEBE455DB8EEB030B3Q0009C6BBCB7242135D36D1B403083Q00325DB4DABD172E47028Q00030C3Q00EAB62Q5A41D07BCAA54F595703073Q0028BEC43B2C24BC03043Q001541D0B103073Q006D5C25BCD49A1D03073Q002CE0B4D338542Q03063Q003A648FC4A351030E3Q003B5737AC1A5AE60F0A4701B62C5003083Q006E7A2243C35F298503093Q0057BE4E44C26C9C2Q5A03053Q00B615D13B2A030E3Q009845CC1A06ABB974CA1327B7B04403063Q00DED737A57D41030C3Q0003C3CF1D2QC4E57938D0D20903083Q002A4CB1A67A92A18D030F3Q008A980CC95177BF8B17CA4D79B0890D03063Q0016C5EA65AE19030D3Q000226ACDB52A0D8941D26AACC6503083Q00E64D54C5BC16CFB7030D3Q00D606CFFBA4A8E01DFC1DC1F49803083Q00559974A69CECC190030B3Q008BF244B4C312A5F644A7FD03063Q0060C4802DD38403073Q0047726176697479030C3Q001A9F7258FEA6B3D02184755803083Q00B855ED1B3FB2CFD4030A3Q002A4B0058004D075A1B4A03043Q003F683969030A3Q004272696768746E652Q7303093Q00288BAB4700B3AD490E03043Q00246BE7C403093Q00436C6F636B54696D65030D3Q007AB9AD855CB9918F5CB1AD904E03043Q00E73DD5C2030D3Q00476C6F62616C536861646F777303073Q0028A03F7A0CA32903043Q001369CD5D03073Q00416D6269656E74030E3Q00861DCA8530A61AFF8C3DA00DD09503053Q005FC968BEE1030E3Q004F7574642Q6F72416D6269656E7403063Q0089C4C6EBA1CF03043Q00AECFABA103063Q00466F67456E6403083Q00CBF10AC0ECD6FFEA03063Q00B78D9E6D939803083Q00466F67537461727403113Q000A1CEA002E1BEF0B241DC71C3C05EF092803043Q006C4C6986030C3Q00C5CA97EEC9CAD5A1EDC7EEC103053Q00AE8BA5D18103103Q0091BCE02QC3116948B1B6F4F2D202647D03083Q0018C3D382A1A66310030E3Q00740CEB2E56045F30FD2D4713671703063Q00762663894C33030B3Q00D5230C011D08E82Q22070003063Q00409D46657269030E3Q0070A4A6FA15528CB5E20749A6A0F003053Q007020C8C783030F3Q001B5F4EB4C7892B205C5EB7C2B9263F03073Q00424C303CD8A3CB030C3Q009B856DFA49CB10BB947EF64B03073Q0044DAE619933FAE030E3Q0085255C47A584244058B7A126564803053Q00D6CD4A332C030C3Q00DD59ECD365F34BCFF362E94903053Q00179A2C829C030E3Q0025A7BEAB243C03AFAA83390602A303063Q007371C6CDCE5603043Q007479706503073Q0044726177696E6703053Q009056FC568103043Q003AE4379E03083Q00A19AD53C38AC21B503073Q0055D4E9B04E5CCD03083Q004C4D86E15E5187EC03043Q00822A38E803063Q00C9BC36E04C3A03063Q005F8AD544832003073Q001C21B24A74262D03053Q00164A48C12303063Q000A70E854297D03043Q00384C198403093Q006AC9A225C450C4B83503053Q00AF3EA1CB46026Q00F83F03083Q0012C8CE203C38D8D003053Q00555CBDA373026Q00504003053Q000AA33C373B03043Q005849CC5003063Q00434F4C4F525303043Q004379616E030C3Q001A9111483ACA2F9115482AC303063Q00BA4EE3702649029A5Q99E93F03083Q00496E7374616E636503063Q00DA58F151566803063Q001A9C379D353303043Q004E616D6503123Q00AFD113D4B649A6D91FD5BA4289D91DFC8B6003063Q0030ECB876B9D803063Q00506172656E7403093Q0043726561746548756203083Q00C2BC5A35E135E8B803063Q005485DD3750AF03093Q0097E62DAAC54EB8E62F03063Q003CDD8744C6A703093Q00C9BCF58671D1E1AFEC03063Q00B98EDD98E32203093Q004855425F5449544C4503073Q006EC045E94A3CF903073Q009738A5379A23532Q033Q00F10D5503043Q008EC0236503093Q00E27A2EA4EB898713CF03083Q0076B61549C387ECCC03043Q00456E756D03073Q004B6579436F6465030C3Q005269676874436F6E74726F6C03073Q002F29136E0500F803073Q009D685C7A20646D030C3Q0080AFCAC7333EA5BEA181DAC303083Q00CBC3C6AFAA5D47ED030D3Q000A422DD65E03F8074528DC451403073Q009C4E2B5EB53171030A3Q0079BAD18453664B2BED9D03073Q00191288A4C36B2303093Q004372656174655461622Q033Q00CB22B903083Q00D8884DC92F12DCA103013Q005003063Q001FE329D80DCE03073Q00E24D8C4BBA68BC03013Q005203063Q009AC1DD3D4EAD03053Q002FD9AEB05F03013Q004303073Q008ED87E0BB1587D03083Q0046D8BD1662D2341803013Q005603063Q00EAD3A29ED6C803053Q00B3BABFC3E703013Q004D03073Q00CF360BF1F8330B03043Q0084995F7803013Q004503063Q0082B71C3BF2C803073Q00C0D1D26E4D97BA03013Q005303103Q004372656174654D6F64756C654361726403043Q00223CB42103053Q00216C5DD94403123Q00F844B1EDFA58B2A4C85FE1EB9B6AB4BFDA5803043Q00CDBB2BC103043Q00DA7716DC03043Q00BF9E126503403Q00ECCD94A3AECBD7C7BFA0C9C7CBF7A7C4CD83B4BAC3C594F8BBC4D082A5EFC0D292BEBF898389B2AED7C19EF7AACFC684A3EF2Q8386A5BDC0D093F7AED0D186A403053Q00CFA5A3E7D703093Q00EEF8EA653379D2FAF103063Q0010A62Q99364403083Q00F7ABD0473A25FCD603073Q0099B2D3A026544103093Q00AA0A4918960A4E3E9103043Q004BE26B3A030D3Q0071D0186E18C3C16BCA106E04D103073Q00AD38BE711A71A203053Q00F9DB2C01EE03053Q0097ABBE4D65030C3Q00412Q64546F2Q676C65526F7703183Q00EC21EBBDF9731F850EEABBFD6E1F8507F7A5FC3D43953CB103073Q006BA54F98C9981D03143Q00765BFCC4145A465BE1DB14575640ECC84179515D03063Q001F372E88AB3403133Q00F03DC8FB911CDDE7D468D3FA9109CEE6D43BC803043Q0094B148BC03183Q0088B356C1A4AF17F2B4A452C0B2F676C6B4B7179BF7E05A9A03043Q00B3C6D637031A3Q00DE09736447CAB03A777E4CD0FC0932534FD6F318323E1786FD4503063Q00B3906C121625031B3Q00F2A2088C8FE8A61A9BCDDFE3389BC6CBAA1588C3D5E353DD9ACBEA03053Q00AFA6C37BE9030C3Q00412Q64416374696F6E526F7703133Q00CAD34840E0AFEA5C47F4ECD75B4FE3AFEC525E03053Q00908FA23D2903053Q00C5C208596203073Q005380B37D3012E7030F3Q005DEE084C68BF29446BFA0F0556F00A03043Q0025189F7D03053Q00FFB7604BCA03043Q0022BAC61503153Q00FE38BB6973ED8D3BBD3D40EAC126B17830D1C82EBF03063Q0085AD4FD21D1003063Q00BD73E1228E7903043Q004BED1C8D03043Q006EE5EBC803043Q00AD20848603173Q006C141DE1BA288D085B2BFDA73CC4401A04AF873FD94B1703073Q00AD2E7B688FCE5103043Q009018318903073Q0061D47D42EA25E303413Q00BEF1B7361599A3B7360A83F5B3751D98EABB3C108BEFA5795E88ECA33B0A83E6A5795E8BEDB2751683E4BE39178DEBA2265E99E6BA301D9EE6B2750A8BF1B1300A03053Q007EEA83D65503093Q00ACD45A69588DC14A5203053Q002FE4B5293A03083Q0083E4C93A0D341AA203073Q007FC69CB95B635003093Q00DD1BDFC3B30A2DCBE603083Q00BE957AAC90C76B59030D3Q001B0BF8EAF73309C2EAFF2610E203053Q009E5265919E030B3Q0043FD03184A79F005580A3E03053Q0024109E6276030E3Q00412Q6444726F70646F776E526F77030F3Q00E304CAF651E626E98022C2E95FED3303083Q0085A076A39B38884703043Q00D8AD7FF703073Q00D596C21192D67F026Q00F03F03153Q00B45CF3957929898CA54BFC8A753480C0C675FC946803083Q00ACE63995E71C5AE103073Q0030AF80C02DC80A03063Q00BB62CAE6B24803193Q0009E8A3384628E6AC240A12E4A8354935E4A0707E20F3A3355E03053Q002A4181C450031D3Q00274058D903472CEB032Q58C9034731EB035E58DE572410E70F4353DB1B03083Q008E622A3DBA77676203053Q001DB5070B2C03043Q006858DF6203043Q00AA7BCF0803043Q006DE41AA203153Q006CEAFF7AE5F447A5BB38D3F251F7F838D4E951E9EE03063Q00863E859D188003043Q0023A009DA03073Q00B667C57AB94FD103413Q00DA89F2630146E7C7C4370847FF83AD370F58F689A1641447E182A17B095EF6C7EC780E41E788F33B4058E188EC671408E795E870074DE1C7A7371041F08CF4671303063Q002893E781176003093Q005DF99F76ACA5C876F003073Q00BC1598EC25DBCC03083Q0065F1270D4EED320803043Q006C20895703093Q0082E913953BF85F4CB903083Q0039CA8860C64F992B030D3Q00822DA3B384A6F49837ABB398B403073Q0098CB43CAC7EDC7030B3Q00C940A101117C77E1B40DEE03083Q00869A23C06F7F1519031B3Q009629493D21DBAC662C4A68FBB6351D0B2EC6F8161B052DC2AC354003063Q00B2D846696A4003193Q001E3E6EF989F6DB8C332E79E289F1C68F2F3B7FF289F6D5933703083Q00E05F4B1A96A9B5B4031D3Q002ACFCC27049C7F08D1C82747A7731F9AF62D45BE74129AE82748A5750E03073Q00166BBAB84824CC031E3Q00C6A830414EC5AF214F05E8A8300E2DF2BB224B0AA78D36471DE8B3215C1D03053Q006E87DD442E031A3Q00D72405ECC9B629A31809EADCB122A30403E98E8329EC3B1CFFDD03073Q005B83566C8BAED303073Q00CF39B1105AFE3903053Q003D9B4BD87703043Q002AAABF3903073Q00BD64CBD25C386903163Q001F43F43B205FBD6E6F61F2242652F8680E5DF83A3B4203043Q00484F319D03043Q00ACB522BF03043Q00DCE8D051033E3Q00C5ACEC2Q2354E1F0ADE6313C5FEDB5B2EC26291AB1FAB2EC33291AB1E7B1FD392153B5ECFEF2313E54A8FBB9A9702D54A5B5BBF331285FE1F4ADF6393F4E03073Q00C195DE85504C3A03093Q00EE2Q5CE1D1545BD1CE03043Q00B2A63D2F03083Q00DE52F87BC43AFE4E03063Q005E9B2A881AAA03093Q00AC3E3586903E32A09703043Q00D5E45F46030D3Q0003B5CB907E2BB7F190763EAED103053Q00174ADBA2E403053Q001AEA43AE2903053Q005B598626CF03123Q0065FBDC3953F53447EFD83353E0354DFDC73803073Q0047248EA85673B003163Q00EFAE7EB600BB1679CDAE6AB60EB742509F807EBA11AA03083Q0029BFC112DF63DE36030C3Q00412Q64536C69646572526F77031A3Q008829D76A8BA723D53EEA8F2FD43EABA525C26AE2B832D22EB9E203053Q00CACB46A74A026Q003E40025Q00406F4003183Q000917DD37746C20CC23632300DF3B7822069C037E2008DF3603053Q00114C61BC53031A3Q00A628C97715954AA78067FD3E23974AAD8622997F23975EA7966E03083Q00C3E547B95750E32B026Q005E4003173Q00D3EB0944ECE8BC145FAFD0EE0943E0EEF91210DBE5FD0D03053Q008F809C603003083Q0088C3F90118B6D4E203053Q0077D8B1907203043Q0084ED068E03043Q00EBCA8C6B030A3Q003F7D38ADE733B7E4057903083Q00A56C1454C889479703043Q005EB1388B03043Q00E81AD44B03453Q00054C76E1E5324A66FBB7105C7CA8B1777D73FBF2250961E0F8235A32FFFE234132FEF23F4071E4F2775D73FAF0325D32AEB7214C7EE7F43E5D6BA8E7254C76E1F423407DE603053Q00975729128803093Q0073AED9E3E952BBC9D803053Q009E3BCFAAB003093Q0066503A5D854E521C4703053Q00EC2F3E532903083Q00DFB1303AA486FFAD03063Q00E29AC9405BCA03093Q00EE473E104BB2C64C1903063Q00DCA1297D782A03113Q00997FA10CB074E03DB57DA500A8318107B103043Q006EDC11C0030B3Q004078261DEE23B1857B773103083Q00C71419547A8B579103043Q006F0CDCAA03063Q008A2769BDCE7B030A3Q002A179928E1CDC0ED0C0803083Q009F7F67E94D9399AF03103Q002FE5E9AB4EC40EF4D6A54FDF37F1F6BE03063Q00AB679084CA20031A3Q00262AE1051323EC4C566FDA1C152AED4C203DEC08192CFD051F2103043Q006C704F8903143Q000FD0712CA402FD3C30CC341BAE00E5307F8A316103083Q00555FA21448CD6189026Q00694003183Q00C3FC38DB08EC8DD0E82BCE09B8E3C7DE399C4BB8EFF8EE3903073Q00AD979D4ABC6D98030A3Q00100D39D09C77DDF6272Q03083Q0093446858BDBC34B5031A3Q002D8987DC5AAB83D51983CB982C8D83D919848E9D3B9F8AC21FC103043Q00B07AE8EB030F3Q00B37D3558AEA65A0C0FCD89673943EB03053Q008EE0155A2F030F3Q0052FB1116968A817DC13416EC9B9D3D03073Q00E514B44736C4EB026Q004440025Q00407F4003043Q00077FCCE603073Q00E0491EA18395CA030D3Q00D2E4FC55E3E4B171F8E8F35FE503043Q003091859103043Q007E49A6ED03063Q004C3A2CD58EB1033A3Q00F8291D226CC364112C75CE36136D74C427196D77C5301D6D7DC5211F247DD8641D2338CD2B1D3938C436522476D82D162838DD211A247BC7210103053Q0018AB44724D03093Q00C71C436190D710AEE703083Q00CD8F7D3032E7BE6403093Q00E8A91D11E8E2D38DCF03083Q00C2A1C774658183BF03083Q00C93CD8A9F9A6E92003063Q00C28C44A8C89703093Q006DF5F62DF44CFCD02103053Q0095229BB54503143Q0026F3D4F80FF895D902F0D0E802BDF4F30EFFDAEE03043Q009A639DB503113Q00AC06E1A2E3994FCDA3F88419EDB4E5820103053Q008CED6F8CC003083Q002E16711C462B503A03043Q007866791D03063Q008DEFAE3AB5F003043Q005BCC83D903113Q00EDFE58D1A1DCBEFDF25ADBA7D5F0CBEC4603073Q009EAE9F35B4D3BD026Q002E4003043Q007CFCE0D803063Q00D5329D8DBD1703183Q00D73281AD51ABF0208DA73283EB28C48D7DA0F7208DA560B703063Q00C49E46E4C01203043Q006E5A024D03053Q00B92A3F712E034D3Q00F8D4373C5BC4DC353A13D1CE61100FD1D0023615D2D426790DD5D1343C0894CA282D1394DB34351794C82F3514D5D9612B1EC7C92E2B1E94952A3C02D6D42F3D5BC0D2263E17D1CE613817D89403053Q007BB4BD415903093Q00EA8DE3D79ECB98F3EC03053Q00E9A2EC908403093Q009BCAF70EB0F7539DCA03073Q003FD2A49E7AD99603083Q0016D3E6ED47FC36CF03063Q009853AB968C2903093Q00ADEBA03BD5150F87E103073Q0068E285E353B47B03153Q002D04636206082C590F4B6510200A2E103003225B0603043Q0030636B4303103Q00F0A93DF23877D2A369901E6BCCA37CD403063Q001BBEC61DB04D03123Q00C95EF138E96FFA5FF2748842E30BDA21A75D03063Q002E8F2B9D54C9030A3Q00657946CB5B53EE5E6A5303073Q00A8371836A23F7303143Q0031F3328592FC16EE25C0FFDB1BEE2990DEC712E803063Q00AE779A40E0B203133Q000370D66F04A90EA4187BC97404A35AAC7A6D8C03083Q00844A1EA51B65C77A03194Q00F7FAA9E792A121A7CCAFA8A5F41ACEBF86A9ACA327E2EDA203073Q00D44F879F2QC7D503093Q00562QB0491CE41076B003073Q007819C0D5273CB703043Q0014AA347F03063Q007F5ACB591ACF030B3Q00EB30A7C20AF1D87589C71003063Q009DBD55CFAB6903043Q00E2A4CBB603053Q0063A6C1B8D5033B3Q00F0BB89BE1FCAD5A292A90984C2F784A9059CD3A5C0AD0982DFB48CBE4C83D8F783BA018FC4B6CF8C2DB9F2F894B41989DEF784B21E8FD5A389B40203063Q00EAB6D7E0DB6C03093Q00E880A806D788AF36C803043Q0055A0E1DB03093Q00750B8ADD3FDD47730B03073Q002B3C65E3A956BC03083Q0055D0C1BE54C8BC3303083Q005710A8B1DF3AACD903093Q001BC37AD52Q3ACA5CD903053Q005B54AD39BD03123Q0035B70DFEACD3508F09F4A9D51CBC4CDAACCF03063Q00B670D96C9CC003093Q008C0451AFB8BA0D4DEB03053Q00EBCA68288F026Q004E40025Q0080714003043Q00238A16BC03043Q00D96DEB7B031C3Q0004817F4563D9DEFD0A867A453098FBB82F807D5A7590FEAD228C7A1F03083Q00DD47E91E3610B0AD03043Q0010F94DBC03043Q00DF549C3E03453Q00E2F3F29DA42BD3F9E69DB534D9EFF69DFF32D8EFF6DCB92F96EEE7CEA334C4F9A2D2B97BF9DAC494FB7BD8F5F6CFB87796FDECC9BE76C2F5F0D8F72BD9ECA29BF72FC3F2E703063Q005BB69C82BDD703093Q005672BF66697AB8567603043Q00351E13CC03093Q00D0EE7990AEF8EC5F8A03053Q00C7998010E403083Q00F432F518A9D52FE103053Q00C7B14A857903093Q0097C79FF636C82DBDCD03073Q004AD8A9DC9E57A6030F3Q00DC2C036C69F82616281ACA2C1C3F4E03053Q003A8843734C03123Q00D4A4DF508B25EB6EE1AFDD5DC50CAE4BF4A603083Q003D91CAB839E540CB026Q000840030E3Q00755C8F4E525B9D421C7C80534E5D03043Q00273C32E9030D3Q003B3DB725CF1CBBB11F7393239203083Q00C37A53C34CE248D2031D3Q00C1DA3AFC2DE1940FEB33EA947DBE12F1C72BFB2FF7DD34F061D0C135FB03053Q004184B45B9E030A3Q003169C320454FC12B007803043Q004E651CB1026Q00144003113Q0016A1F34120BAF3582ABAA07920BDE7593103043Q003145D48003043Q00390DDDF703053Q0081776CB092030F3Q000ACA0FC42602197CFC17CC3200192E03073Q007C5CAF67AD456E03043Q00E53D103403043Q0057A15863032F3Q0021E9EEDBB9C36302EBEACAB2C23117FDAFDAB2D82A11F5EA8CA1D92252DEEEDEB6D72621E9EEDBB9E6261AF0ECC0B203073Q004372998FACD7B003093Q0096A3FD3DA9ABFA0DB603043Q006EDEC28E03083Q0032C10BA85CA512DD03063Q00C177B97BC93203113Q00471AFC200A6B0D720CB9100A71167404FC03073Q007F176899466F1903083Q0056454849434C455303163Q003A17A7B8256C84B60502A5BB2E28F7850C0FAFAC272903083Q00D36967C6CF4B4CD703053Q00FDB7B1F87003083Q00D6AEC7D08F1E6CDA031D3Q00348A1FAFB716F64C10960EB9B116ED471D8B08A1A052986D038D1DAFB703083Q002971E46BCAC536B803053Q005F832C596803043Q003C1AED58031C3Q00FE267DF6EEFB3F66F4ABD63E34D0ABD02377EAAB981F64F4A7DF226003053Q00CEB84A148603043Q001EE8E7A103083Q00AC58848ED1932A5803043Q00A98BC10803073Q00DEE7EAAC6D569503103Q00C5EAC91FE5FB805EADC8D219FBE6D40103043Q00788D8FA003043Q0064A9A55103043Q003220CCD6033F3Q00A7433F6CA005C6443D78A1108553306BF3398F571D7CBA168E537578BD15C6602778A518925E756EBA058E48206DF305944E327EB6038F493239B818854C2603063Q0071E6275519D303093Q00F6BA15DB30C2BF48D603083Q002BBEDB668847ABCB03093Q000B70394D2B7F3C762C03043Q0039421E5003083Q000CC0B0148A3DF18003083Q00E449B8C075E4599403093Q00E087561CCE877211CB03043Q0074AFE91503103Q00DDEDAD52D43C7FD6F1AE6EDE2Q38F6EC03073Q005F9E98DE26BB5103093Q00D0B4259AA6C1FFB52103063Q00A898DD55D2C3030F3Q0099DBE682BF9EDD8EBBF6F08EACD6E103043Q00E7CBBE9503053Q00FF38F0F4A803073Q007BAD5D8391DC95030E3Q0035D1FE357BF456E3FF2062F002DD03063Q009976A48D411403073Q00C92087F4FE14F703063Q00608E52E68297030D3Q007DB55C47F0AE68A24E54EDFA5603063Q008E2FD02F228403053Q00C4BB17074F03063Q003C96DE64623B03043Q006B3D5A5303073Q0051255C3736BBDA03123Q002D4BBB328C054AB977AC0F40A431880556BE03053Q00E16024CD5703043Q00CDA3517A03073Q006989C622191C2F033B3Q0026A84D7DF301AC44728C5183547BD0518B4E79D305E90940C51DA6427FD408E00D36E91FAF4878C905AC015CD51CB90D36C11FAD0158CF12A5486603053Q00A071C9211603093Q00FC59BF94BEA4C05BA403063Q00CDB438CCC7C903093Q00AAD0350C8ADF30378D03043Q0078E3BE5C03083Q0018440F7A2D58DCE603083Q00825D3C7F1B433CB903093Q00673C1B46E14D7A4D3603073Q001D2852582E8023030F3Q000C44D81632A83E40D05D23B73456C003063Q00D85B25B47D6103093Q00127710C864357319C703053Q003745167CA3026Q003040025Q00804640030F3Q0052C651F8EF7E47F16A937EE7D0624403083Q009418B33C88BF113003133Q00983FF4B0B69025F6B3E2F21CFCACF9B123EDB903053Q0096D24A99C0026Q004940030D3Q00CAC63E837B73A0E688129F786A03073Q00D483A858EA151A03063Q006B7B8A80313703063Q00472514E9EC5803113Q00EC53A4190DD85E5DDB43BC5673FC4959C903083Q003CAD26D076208C2C03153Q007239F89303DD543BF2D660EE4D26E8C735CB4472D803063Q00AF215281B340031B3Q00CDE339CC37F2DADF70871FA6FCE37BEC30BBEDE470807C86EFFF7903063Q00D28E8F50AF5C03043Q0097E8FEC303043Q00A6D9899303173Q00D4AC60AAF506A5E351A9FC44E2B73284E856E2B061A3E203063Q002683C312C69103043Q0077D329E803063Q003433B65A8B5803403Q00D8B690F542F1BDDFEB4FBAF9D4EE50F7BBDCE203FAB8C3E251B9AAC0EE48F3F9D8EE57F4B6C8E250BAF9D1E947B6A9D1F450B6ADD8F54CE3BED8A747F9B6C2F403053Q002396D9B08703093Q00D151183F604A62FA5803073Q001699306B6C172303093Q00278BB20E76744DC60003083Q00896EE5DB7A1F152103083Q003FA5287A384F217A03083Q001E7ADD581B562B4403093Q001726C88E3926EC833C03043Q00E658488B03143Q005CBB5629020F5C7DB81A5B4548767DF4250F160603073Q003812D4767B6368031E3Q003AE0EBD2DDD21BA9D4D2CCDB0CFAB8959FED0EE0F3D6CC9E3AE8F5D2D8DB03063Q00BE7E8998B3BF031C3Q001D0C7EC4A94B684D32FBA2413B0732FFA252271775C3EA64270D60D803063Q0020486212ABCA030F3Q00368D2171E344AB3A75E5058B2671E503053Q009764E8521403073Q004DDCE5187ECEF803043Q00681FB99603043Q00F2B8FEF203083Q00A0BCD9939787AC80030C3Q002AEE20B015DF0ACF1CF123DA03063Q00A96FBD70905A03043Q00E98636AE03083Q00E2ADE345CDDFE06903493Q00743F305CCA5B0A1A6259C0035D2D6E1BC71E593236538F19592C31178F0F5D3F2F14CD144D3036428F17593C2757DC57182A305ACC1E4A2D6E1BE12B7B2D621D8F0D5D362B58C31E4B03063Q007B385E423BAF03093Q00D24260D20DF795F94B03073Q00E19A2313817A9E03093Q00730EE243FCE6DC1B5403083Q00543A608B379587B003083Q003627B30140CB3B1703073Q005E735FC3602EAF03093Q006C451C352F2380E54703083Q0080232B5F5D4E4DE703113Q009411372D126CE9F63976161866E9812E0603073Q00C9C47D5654771E031B3Q00F3E205A6C6FC4491C2E301FF88AE30BAC2E344F483CC0BAACDFA1D03043Q00DFA38E6403113Q00B21AC2A8BD9056EBB4B98E02CBF19A830403053Q00D8E276A3D1030D3Q009BC32B41637527AAB028084D7503073Q005FDE907B61371003113Q002A8CB554A33C8ABF4EEA1C97FA6CED159D03053Q008379E4DA23030E3Q00E9DC23187C0999E430007A1ECBC303063Q007BB9B042611903153Q00FA001B53103D41718E4F3858070B4A3ED84F3C622503083Q0051A86F7931754F3803143Q00E01FE4A4C34ACB86E44AA3F6E505F6A5872FD68603043Q00D6A76A85030B3Q001F3D44463773DC691D2Q7F03073Q00B949582C2F541F03043Q00A6D617A503063Q009FE8B77AC0B303153Q00083BAF29303BA6266474E807313EA423363BAF293003043Q00414452C803043Q000155612303073Q001E453012402QAF033C3Q00D63913E039E22518E42FB02D11E87BDE235FCA34F76C08E52FF86C16E228E42D11F87BE2290CF834E2295FE335B00339CA7BF1221BAC2EFE2010ED3F03053Q005B904C7F8C03093Q00C8095512C4B3C1D3E803083Q00B080682641B3DAB503093Q00F9CACB01D9C5CE3ADE03043Q0075B0A4A203083Q00A1DA15F1D47D81C603063Q0019E4A26590BA03093Q0067389A06F3EA4F33BD03063Q00842856D96E92030A3Q0058DE2BB0A561F55976DF03083Q003E1EAB47DCC7139C03063Q006E4AEC1052CE03083Q002D2025CC563DA94F03043Q007B5408B903063Q001C2Q3565DCD503143Q0021551E441A8955D61E2Q487553AC55CD4D743D6503083Q00BF6D3C68213AC13003043Q00A3D20BE403043Q0087E7B77803473Q00C90401F73608ACE3040CC73409A0E8050CE73A0FA7F20E43F33B56E9C50B5FED3B15E9E50548E1795AA8E80E0CE5360EA0F00F03EB251FA7A61843E6371FBBFF4A58ED381FBBF503073Q00C9866A2C84557A03093Q001E0D640C1605DC203E03083Q0043566C175F616CA803093Q008D36451EAD25D97FAA03083Q0030C4582C6AC444B503083Q00A7C7CC228EA0A72803083Q004CE2BFBC43E0C4C203093Q00F12914C3E9D83C12E303053Q009DB9486790030D3Q0070BD836EA1B055809E7BBCA44A03063Q00D139D3EA1AC8030B3Q0032CDA78F5EDB0FC9E8CF1E03063Q00B261AEC6E13003093Q00E05827F979E808CA5203073Q006FAF3664911886031E3Q0070112F0203362E58701A32104617603D46103301032D2918460B603D763D03043Q007523794003053Q00706169727303093Q004C4F434154494F4E5303043Q00736F727403043Q00F3BCE3D303063Q002FBDDD8EB64303113Q000CB024CA5CA02F27608B22C74DB92F3B3403083Q004940DF47AB28C94003043Q002E88D75A03063Q001D6AEDA439C003393Q0084B7E2A995F1A1FFB0B6E8FAC6D9B9BFA5B6E6ACD0DEE0E1BEE4F4BFC7C4A5E0F1A5E9AEDC9F94C2F1AAE2ACD0C0E0E1BFA5F7A995D0A1F1BA03083Q0092D1C487DAB5B2C003093Q000531902247AE39338B03063Q00C74D50E3713003083Q000F274ECC243B5BC903043Q00AD4A5F3E030B3Q00E21C4F22C209BDD210533803073Q00DCA6793C56AB6703123Q00CF0E24F02FC55ACD072EA432C41BFD0B32BE03073Q007A89625DD05BAA03023Q00A0EE03083Q00AAE7817C2FB5D2C903123Q00B8AF35204A0B88AF33260F6ABFA93B260F2603063Q004AEBDB5A506A03043Q007FD7542B03083Q00922CA33B5B5A941A03043Q005B2CB58403053Q0029154DD8E103143Q0027486053115F326D1B5D3203547E775607447D4B03043Q0025742D1203043Q00EBFA45A103053Q00CBAF9F36C203343Q0048D9102F59478268CB0B2D5F5DD13BCD153E5B41CE628259295F45CD72C0552Q7B41D67283381D7103827AC01D7B4F41CE74CF1D03073Q00A21BAE795B3A2F03093Q00FBC40CC628D0C7C61703063Q00B9B3A57F955F03083Q00746DDFF5195570CB03053Q00773115AF9403083Q007FBA061D00468EF003083Q009537D5763D4D29EA030C3Q003009D9D2A909A31A0403D8D503083Q007B7D66AAA68959CF03153Q006205592E1AC399420141381C90E90625552D1A9AE003073Q00C92E60385D6EE3030D3Q008902E0FD1ACCFB302QEB03C4A903063Q00A1DB638E9975030E3Q0054BEB633FE79A3B076DF3C9FA96403053Q00AD1CD1C6132Q033Q005DE3A703043Q00DB158CD703153Q007ABDCCA85146F8E5B24A5ABDC8B3187BBDD4B15D5A03053Q003828D8A6C703063Q0014B11F202FBA03043Q004F46D47503083Q008618F5CFB42C813D03063Q006DC77681A69903183Q0004BE7BF930B437C532A27EE625F054F93CA07BF325B57BEF03043Q009651D01703063Q00CCCBEC84F8C103043Q00EB99A580030D3Q0052617963617374506172616D73030A3Q0046696C7465725479706503113Q005261796361737446696C7465725479706503073Q004578636C756465030B3Q0049676E6F72655761746572030E3Q00482Q6F6B73496E7374612Q6C656403133Q005570646174654D6F757365506F736974696F6E03083Q00C2CE3C7BD0D23D7603043Q0018A4BB52030C3Q0047756E4F7269674D6F75736503083Q00F7CF52A9E5F8D55203053Q002Q91BA3CCA030E3Q0054617365724F7269674D6F75736503043Q007461736B03053Q00737061776E03093Q00547261636B436F2Q6E030E3Q00506C6179657252656D6F76696E6703073Q00436F2Q6E656374030B3Q004A756D7052657175657374030A3Q00496E707574426567616E030F3Q00546F756368546170496E576F726C6403073Q005374652Q706564030D3Q0052656E6465725374652Q70656403053Q0049646C656403083Q004F6E556E6C6F61640085102Q0012903Q00013Q00209F5Q0002001290000100013Q00209F000100010003001290000200013Q00209F000200020004001290000300053Q0006740003000A0001000100044B3Q000A0001001290000300063Q00065B0003000F00013Q00044B3Q000F000100209F000400030007000674000400100001000100044B3Q0010000100022Q00045Q001290000500083Q00209F000500050009001290000600083Q00209F00060006000A00065900070001000100062Q00873Q00064Q00878Q00873Q00044Q00873Q00014Q00873Q00024Q00873Q00054Q009B000800073Q0012550009000B3Q001255000A000C4Q00210008000A00022Q009B000900073Q001255000A000D3Q001255000B000E4Q00210009000B0002000659000A0002000100032Q00873Q00074Q00873Q00084Q00873Q00094Q009B000B000A4Q0029000B00010002000674000B002C0001000100044B3Q002C00012Q008D3Q00013Q001290000C000F3Q002004000C000C00102Q009B000E00073Q001255000F00113Q001255001000124Q0014000E00104Q0028000C3Q0002001290000D000F3Q002004000D000D00102Q009B000F00073Q001255001000133Q001255001100144Q0014000F00114Q0028000D3Q0002001290000E000F3Q002004000E000E00102Q009B001000073Q001255001100153Q001255001200164Q0014001000124Q0028000E3Q0002001290000F000F3Q002004000F000F00102Q009B001100073Q001255001200173Q001255001300184Q0014001100134Q0028000F3Q00020012900010000F3Q0020040010001000102Q009B001200073Q001255001300193Q0012550014001A4Q0014001200144Q002800103Q00020012900011000F3Q0020040011001100102Q009B001300073Q0012550014001B3Q0012550015001C4Q0014001300154Q002800113Q00020012900012000F3Q0020040012001200102Q009B001400073Q0012550015001D3Q0012550016001E4Q0014001400164Q002800123Q00020012900013000F3Q0020040013001300102Q009B001500073Q0012550016001F3Q001255001700204Q0014001500174Q002800133Q00020012900014000F3Q0020040014001400102Q009B001600073Q001255001700213Q001255001800224Q0014001600184Q002800143Q00020012900015000F3Q0020040015001500102Q009B001700073Q001255001800233Q001255001900244Q0014001700194Q002800153Q00020012900016000F3Q0020040016001600102Q009B001800073Q001255001900253Q001255001A00264Q00140018001A4Q002800163Q000200209F0017000C00270006740017007D0001000100044B3Q007D00012Q008D3Q00013Q00065900180003000100012Q00873Q00073Q00065900190004000100012Q00873Q00183Q000659001A0005000100012Q00873Q00073Q000659001B0006000100022Q00873Q00074Q00873Q00173Q000659001C0007000100012Q00873Q00153Q000659001D0008000100022Q00873Q000B4Q00873Q000F4Q002F001E3Q00082Q009B001F00073Q001255002000283Q001255002100294Q0021001F002100022Q009B002000073Q0012550021002A3Q0012550022002B4Q00210020002200022Q008A001E001F00202Q009B001F00073Q0012550020002C3Q0012550021002D4Q0021001F00210002002010001E001F002E2Q009B001F00073Q0012550020002F3Q001255002100304Q0021001F00210002002010001E001F00312Q009B001F00073Q001255002000323Q001255002100334Q0021001F002100022Q009B002000073Q001255002100343Q001255002200354Q00210020002200022Q008A001E001F00202Q009B001F00073Q001255002000363Q001255002100374Q0021001F002100022Q002F00203Q00092Q009B002100073Q001255002200383Q001255002300394Q00210021002300020012900022003A3Q00209F00220022003B0012550023003C3Q0012550024003D3Q0012550025003E4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022003F3Q001255002300404Q00210021002300020012900022003A3Q00209F00220022003B0012550023003E3Q001255002400413Q001255002500414Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200423Q001255002300434Q00210021002300020012900022003A3Q00209F00220022003B0012550023003E3Q001255002400443Q001255002500454Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200463Q001255002300474Q00210021002300020012900022003A3Q00209F00220022003B001255002300483Q001255002400493Q0012550025003E4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022004A3Q0012550023004B4Q00210021002300020012900022003A3Q00209F00220022003B0012550023004C3Q0012550024004D3Q0012550025004E4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022004F3Q001255002300504Q00210021002300020012900022003A3Q00209F00220022003B0012550023003E3Q001255002400513Q0012550025003C4Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200523Q001255002300534Q00210021002300020012900022003A3Q00209F00220022003B001255002300543Q001255002400513Q0012550025003E4Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200553Q001255002300564Q00210021002300020012900022003A3Q00209F00220022003B0012550023003E3Q0012550024003E3Q0012550025003E4Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200573Q001255002300584Q00210021002300020012900022003A3Q00209F00220022003B001255002300593Q0012550024005A3Q0012550025003E4Q00210022002500022Q008A0020002100222Q008A001E001F00202Q009B001F00073Q0012550020005B3Q0012550021005C4Q0021001F002100022Q002F00203Q00112Q009B002100073Q0012550022005D3Q0012550023005E4Q00210021002300020012900022005F3Q00209F002200220060001255002300613Q001255002400623Q001255002500634Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200643Q001255002300654Q00210021002300020012900022005F3Q00209F002200220060001255002300663Q001255002400673Q001255002500684Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200693Q0012550023006A4Q00210021002300020012900022005F3Q00209F0022002200600012550023006B3Q0012550024006C3Q0012550025006D4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022006E3Q0012550023006F4Q00210021002300020012900022005F3Q00209F002200220060001255002300703Q001255002400623Q001255002500714Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200723Q001255002300734Q00210021002300020012900022005F3Q00209F002200220060001255002300743Q001255002400623Q001255002500754Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200763Q001255002300774Q00210021002300020012900022005F3Q00209F002200220060001255002300783Q001255002400793Q0012550025007A4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022007B3Q0012550023007C4Q00210021002300020012900022005F3Q00209F0022002200600012550023007D3Q0012550024007E3Q0012550025007F4Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200803Q001255002300814Q00210021002300020012900022005F3Q00209F002200220060001255002300823Q001255002400833Q001255002500844Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200853Q001255002300864Q00210021002300020012900022005F3Q00209F002200220060001255002300873Q001255002400883Q001255002500894Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022008A3Q0012550023008B4Q00210021002300020012900022005F3Q00209F0022002200600012550023008C3Q0012550024008D3Q0012550025008E4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022008F3Q001255002300904Q00210021002300020012900022005F3Q00209F002200220060001255002300913Q001255002400923Q001255002500934Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200943Q001255002300954Q00210021002300020012900022005F3Q00209F002200220060001255002300963Q001255002400973Q001255002500984Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200993Q0012550023009A4Q00210021002300020012900022005F3Q00209F0022002200600012550023009B3Q001255002400973Q0012550025009C4Q00210022002500022Q008A0020002100222Q009B002100073Q0012550022009D3Q0012550023009E4Q00210021002300020012900022005F3Q00209F0022002200600012550023009F3Q001255002400923Q001255002500A04Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200A13Q001255002300A24Q00210021002300020012900022005F3Q00209F002200220060001255002300A33Q001255002400A43Q001255002500A54Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200A63Q001255002300A74Q00210021002300020012900022005F3Q00209F002200220060001255002300A83Q001255002400A93Q001255002500AA4Q00210022002500022Q008A0020002100222Q009B002100073Q001255002200AB3Q001255002300AC4Q00210021002300020012900022005F3Q00209F002200220060001255002300AD3Q0012550024007E3Q001255002500AE4Q00210022002500022Q008A0020002100222Q008A001E001F00202Q009B001F00073Q001255002000AF3Q001255002100B04Q0021001F002100022Q002F002000064Q009B002100073Q001255002200B13Q001255002300B24Q00210021002300022Q009B002200073Q001255002300B33Q001255002400B44Q00210022002400022Q009B002300073Q001255002400B53Q001255002500B64Q00210023002500022Q009B002400073Q001255002500B73Q001255002600B84Q00210024002600022Q009B002500073Q001255002600B93Q001255002700BA4Q00210025002700022Q009B002600073Q001255002700BB3Q001255002800BC4Q00210026002800022Q009B002700073Q001255002800BD3Q001255002900BE4Q0014002700294Q000500203Q00012Q008A001E001F00202Q009B001F00073Q001255002000BF3Q001255002100C04Q0021001F002100022Q002F00203Q000300305C002000C100C200305C002000C300C200305C002000C400C22Q008A001E001F0020000659001F0009000100022Q00873Q00074Q00873Q001A4Q009B0020001F3Q0020040021000D00C52Q009B002300073Q001255002400C63Q001255002500C74Q0014002300254Q002800213Q000200065B0021001102013Q00044B3Q0011020100209F0021000D00C80020040021002100C52Q009B002300073Q001255002400C93Q001255002500CA4Q0014002300254Q002800213Q00022Q001B00200002000200065B0020001702013Q00044B3Q0017020100209F0021002000CB000674002100180201000100044B3Q001802012Q0054002100214Q009B0022001F3Q0020040023000D00C52Q009B002500073Q001255002600CC3Q001255002700CD4Q0014002500274Q002800233Q000200065B0023002802013Q00044B3Q0028020100209F0023000D00CE0020040023002300C52Q009B002500073Q001255002600CF3Q001255002700D04Q0014002500274Q002800233Q00022Q001B0022000200022Q009B0023001F3Q0020040024000D00C52Q009B002600073Q001255002700D13Q001255002800D24Q0014002600284Q002800243Q000200065B0024003902013Q00044B3Q0039020100209F0024000D00D30020040024002400C52Q009B002600073Q001255002700D43Q001255002800D54Q0014002600284Q002800243Q00022Q001B0023000200022Q009B0024001F3Q0020040025000D00C52Q009B002700073Q001255002800D63Q001255002900D74Q0014002700294Q002800253Q000200065B0025004A02013Q00044B3Q004A020100209F0025000D00D30020040025002500C52Q009B002700073Q001255002800D83Q001255002900D94Q0014002700294Q002800253Q00022Q001B0024000200022Q009B0025001F3Q0020040026000D00C52Q009B002800073Q001255002900DA3Q001255002A00DB4Q00140028002A4Q002800263Q000200065B0026005B02013Q00044B3Q005B020100209F0026000D00DC0020040026002600C52Q009B002800073Q001255002900DD3Q001255002A00DE4Q00140028002A4Q002800263Q00022Q001B0025000200022Q009B0026001F3Q0020040027000D00C52Q009B002900073Q001255002A00DF3Q001255002B00E04Q00140029002B4Q002800273Q000200065B0027006C02013Q00044B3Q006C020100209F0027000D00C80020040027002700C52Q009B002900073Q001255002A00E13Q001255002B00E24Q00140029002B4Q002800273Q00022Q001B0026000200022Q009B0027001F3Q0020040028000D00C52Q009B002A00073Q001255002B00E33Q001255002C00E44Q0014002A002C4Q002800283Q000200065B0028007D02013Q00044B3Q007D020100209F0028000D00E50020040028002800C52Q009B002A00073Q001255002B00E63Q001255002C00E74Q0014002A002C4Q002800283Q00022Q001B0027000200022Q009B0028001F3Q0020040029000D00C52Q009B002B00073Q001255002C00E83Q001255002D00E94Q0014002B002D4Q002800293Q000200065B0029008E02013Q00044B3Q008E020100209F0029000D00EA0020040029002900C52Q009B002B00073Q001255002C00EB3Q001255002D00EC4Q0014002B002D4Q002800293Q00022Q001B0028000200022Q009B0029001F3Q002004002A000D00C52Q009B002C00073Q001255002D00ED3Q001255002E00EE4Q0014002C002E4Q0028002A3Q000200065B002A00A902013Q00044B3Q00A9020100209F002A000D00D3002004002A002A00C52Q009B002C00073Q001255002D00EF3Q001255002E00F04Q0014002C002E4Q0028002A3Q000200065B002A00A902013Q00044B3Q00A9020100209F002A000D00D300209F002A002A00F1002004002A002A00C52Q009B002C00073Q001255002D00F23Q001255002E00F34Q0014002C002E4Q0028002A3Q00022Q001B0029000200022Q009B002A001F3Q002004002B000D00C52Q009B002D00073Q001255002E00F43Q001255002F00F54Q0014002D002F4Q0028002B3Q000200065B002B00C402013Q00044B3Q00C4020100209F002B000D00D3002004002B002B00C52Q009B002D00073Q001255002E00F63Q001255002F00F74Q0014002D002F4Q0028002B3Q000200065B002B00C402013Q00044B3Q00C4020100209F002B000D00D300209F002B002B00F8002004002B002B00C52Q009B002D00073Q001255002E00F93Q001255002F00FA4Q0014002D002F4Q0028002B3Q00022Q001B002A000200022Q009B002B001F3Q002004002C000D00C52Q009B002E00073Q001255002F00FB3Q001255003000FC4Q0014002E00304Q0028002C3Q000200065B002C00DF02013Q00044B3Q00DF020100209F002C000D00D3002004002C002C00C52Q009B002E00073Q001255002F00FD3Q001255003000FE4Q0014002E00304Q0028002C3Q000200065B002C00DF02013Q00044B3Q00DF020100209F002C000D00D300209F002C002C00F8002004002C002C00C52Q009B002E00073Q001255002F00FF3Q00125500302Q00013Q0014002E00304Q0028002C3Q00022Q001B002B000200022Q009B002C001F3Q002004002D000D00C52Q009B002F00073Q0012550030002Q012Q00125500310002013Q0014002F00314Q0028002D3Q000200065B002D00FB02013Q00044B3Q00FB020100209F002D000D00D3002004002D002D00C52Q009B002F00073Q00125500300003012Q00125500310004013Q0014002F00314Q0028002D3Q000200065B002D00FB02013Q00044B3Q00FB020100209F002D000D00D3001255002E0005013Q0022002D002D002E002004002D002D00C52Q009B002F00073Q00125500300006012Q00125500310007013Q0014002F00314Q0028002D3Q00022Q001B002C000200022Q009B002D001F3Q002004002E000D00C52Q009B003000073Q00125500310008012Q00125500320009013Q0014003000324Q0028002E3Q000200065B002E000D03013Q00044B3Q000D0301001255002E000A013Q0022002E000D002E002004002E002E00C52Q009B003000073Q0012550031000B012Q0012550032000C013Q0014003000324Q0028002E3Q00022Q001B002D00020002000659002E000A000100022Q00873Q002D4Q00873Q00073Q000659002F000B000100012Q00873Q00074Q009B0030002E4Q00290030000100022Q009B0031002F4Q009B003200073Q0012550033000D012Q0012550034000E013Q0014003200344Q002800313Q00022Q009B0032002F4Q009B003300073Q0012550034000F012Q00125500350010013Q0014003300354Q002800323Q00022Q002F00333Q00222Q009B003400073Q00125500350011012Q00125500360012013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350013012Q00125500360014013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350015012Q00125500360016013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350017012Q00125500360018013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350019012Q0012550036001A013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q0012550035001B012Q0012550036001C013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035001D012Q0012550036001E013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035001F012Q00125500360020013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350021012Q00125500360022013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350023012Q00125500360024013Q00210034003600022Q009B003500073Q00125500360025012Q00125500370026013Q00210035003700022Q008A0033003400352Q009B003400073Q00125500350027012Q00125500360028013Q002100340036000200125500350029013Q008A0033003400352Q009B003400073Q0012550035002A012Q0012550036002B013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q0012550035002C012Q0012550036002D013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035002E012Q0012550036002F013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350030012Q00125500360031013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350032012Q00125500360033013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350034012Q00125500360035013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350036012Q00125500360037013Q0021003400360002001255003500594Q008A0033003400352Q009B003400073Q00125500350038012Q00125500360039013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035003A012Q0012550036003B013Q00210034003600020012550035003C013Q008A0033003400352Q009B003400073Q0012550035003D012Q0012550036003E013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035003F012Q00125500360040013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350041012Q00125500360042013Q00210034003600022Q009B003500073Q00125500360043012Q00125500370044013Q00210035003700022Q008A0033003400352Q009B003400073Q00125500350045012Q00125500360046013Q00210034003600022Q009B003500073Q00125500360047012Q00125500370048013Q00210035003700022Q008A0033003400352Q009B003400073Q00125500350049012Q0012550036004A013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q0012550035004B012Q0012550036004C013Q00210034003600020012550035004D013Q008A0033003400352Q009B003400073Q0012550035004E012Q0012550036004F013Q002100340036000200125500350050013Q008A0033003400352Q009B003400073Q00125500350051012Q00125500360052013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350053012Q00125500360054013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350055012Q00125500360056013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350057012Q00125500360058013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q00125500350059012Q0012550036005A013Q00210034003600020012550035005B013Q008A0033003400352Q009B003400073Q0012550035005C012Q0012550036005D013Q00210034003600020012550035005E013Q008A0033003400352Q009B003400073Q0012550035005F012Q00125500360060013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350061012Q00125500360062013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350063012Q00125500360064013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350065012Q00125500360066013Q002100340036000200125500350067013Q008A0033003400352Q009B003400073Q00125500350068012Q00125500360069013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035006A012Q0012550036006B013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035006C012Q0012550036006D013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035006E012Q0012550036006F013Q002100340036000200125500350070013Q008A0033003400352Q009B003400073Q00125500350071012Q00125500360072013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350073012Q00125500360074013Q002100340036000200125500350075013Q008A0033003400352Q009B003400073Q00125500350076012Q00125500360077013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350078012Q00125500360079013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035007A012Q0012550036007B013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035007C012Q0012550036007D013Q002100340036000200125500350067013Q008A0033003400352Q009B003400073Q0012550035007E012Q0012550036007F013Q002100340036000200125500350080013Q008A0033003400352Q009B003400073Q00125500350081012Q00125500360082013Q00210034003600022Q009B003500073Q00125500360083012Q00125500370084013Q00210035003700022Q008A0033003400352Q009B003400073Q00125500350085012Q00125500360086013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350087012Q00125500360088013Q002100340036000200125500350067013Q008A0033003400352Q009B003400073Q00125500350089012Q0012550036008A013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035008B012Q0012550036008C013Q00210034003600020012550035008D013Q008A0033003400352Q009B003400073Q0012550035008E012Q0012550036008F013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350090012Q00125500360091013Q0021003400360002001255003500884Q008A0033003400352Q009B003400073Q00125500350092012Q00125500360093013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350094012Q00125500360095013Q0021003400360002001255003500414Q008A0033003400352Q009B003400073Q00125500350096012Q00125500360097013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q00125500350098012Q00125500360099013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035009A012Q0012550036009B013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035009C012Q0012550036009D013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q0012550035009E012Q0012550036009F013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500A0012Q001255003600A1013Q00210034003600020012550035004C4Q008A0033003400352Q009B003400073Q001255003500A2012Q001255003600A3013Q0021003400360002001255003500A4013Q008A0033003400352Q009B003400073Q001255003500A5012Q001255003600A6013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500A7012Q001255003600A8013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500A9012Q001255003600AA013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500AB012Q001255003600AC013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q001255003500AD012Q001255003600AE013Q0021003400360002001255003500AF013Q008A0033003400352Q009B003400073Q001255003500B0012Q001255003600B1013Q00210034003600022Q007E003500014Q008A0033003400352Q009B003400073Q001255003500B2012Q001255003600B3013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500B4012Q001255003600B5013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500B6012Q001255003600B7013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500B8012Q001255003600B9013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500BA012Q001255003600BB013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500BC012Q001255003600BD013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500BE012Q001255003600BF013Q00210034003600022Q007E00356Q008A0033003400352Q009B003400073Q001255003500C0012Q001255003600C1013Q00210034003600022Q009B003500073Q001255003600C2012Q001255003700C3013Q00210035003700022Q008A0033003400352Q009B003400073Q001255003500C4012Q001255003600C5013Q00210034003600022Q009B003500073Q001255003600C6012Q001255003700C7013Q00210035003700022Q008A0033003400352Q009B003400073Q001255003500C8012Q001255003600C9013Q00210034003600022Q007E003500014Q008A0033003400352Q002F00343Q00142Q009B003500073Q001255003600CA012Q001255003700CB013Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q001255003600CC012Q001255003700CD013Q0021003500370002001255003600CE013Q008A0034003500362Q009B003500073Q001255003600CF012Q001255003700D0013Q00210035003700022Q009B003600073Q001255003700D1012Q001255003800D2013Q00210036003800022Q008A0034003500362Q009B003500073Q001255003600D3012Q001255003700D4013Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q001255003600D5012Q001255003700D6013Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q001255003600D7012Q001255003700D8013Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q001255003600D9012Q001255003700DA013Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q001255003600DB012Q001255003700DC013Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q001255003600DD012Q001255003700DE013Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q001255003600DF012Q001255003700E0013Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q001255003600E1012Q001255003700E2013Q00210035003700022Q0054003600364Q008A0034003500362Q009B003500073Q001255003600E3012Q001255003700E4013Q0021003500370002001255003600E5013Q00220036001500362Q008A0034003500362Q009B003500073Q001255003600E6012Q001255003700E7013Q00210035003700022Q002F00363Q00072Q009B003700073Q001255003800E8012Q001255003900E9013Q0021003700390002001255003800EA013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800EB012Q001255003900EC013Q0021003700390002001255003800ED013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800EE012Q001255003900EF013Q0021003700390002001255003800F0013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800F1012Q001255003900F2013Q0021003700390002001255003800F3013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800F4012Q001255003900F5013Q0021003700390002001255003800F6013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800F7012Q001255003900F8013Q0021003700390002001255003800F9013Q00220038001400382Q008A0036003700382Q009B003700073Q001255003800FA012Q001255003900FB013Q0021003700390002001255003800FC013Q00220038001400382Q008A0036003700382Q008A0034003500362Q009B003500073Q001255003600FD012Q001255003700FE013Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q001255003600FF012Q00125500372Q00023Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q00125500360001022Q0012550037002Q023Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q00125500360003022Q00125500370004023Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q00125500360005022Q00125500370006023Q00210035003700022Q0054003600364Q008A0034003500362Q009B003500073Q00125500360007022Q00125500370008023Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q00125500360009022Q0012550037000A023Q00210035003700022Q002F00366Q008A0034003500362Q009B003500073Q0012550036000B022Q0012550037000C023Q00210035003700022Q0054003600364Q008A0034003500362Q009B003500073Q0012550036000D022Q0012550037000E023Q00210035003700022Q007E00366Q008A0034003500362Q009B003500073Q0012550036000F022Q00125500370010023Q00210035003700022Q0054003600364Q008A0034003500362Q009B003500073Q00125500360011022Q00125500370012023Q00210035003700022Q0054003600364Q008A00340035003600129000350013022Q00129000360014023Q001B0035000200022Q009B003600073Q00125500370015022Q00125500380016023Q0021003600380002000661003500EC0501003600044B3Q00EC050100129000350013022Q00129000360014023Q001B0035000200022Q009B003600073Q00125500370017022Q00125500380018023Q0021003600380002000680003500F60501003600044B3Q00F6050100129000350013022Q00129000360014022Q00209F0036003600602Q001B0035000200022Q009B003600073Q00125500370019022Q0012550038001A023Q0021003600380002000661003500F70501003600044B3Q00F705012Q009E00356Q007E003500013Q0006590036000C000100012Q00873Q00353Q00022Q0037000D4Q009B003800364Q009B003900073Q001255003A001B022Q001255003B001C023Q00210039003B00022Q002F003A3Q00062Q009B003B00073Q001255003C001D022Q001255003D001E023Q0021003B003D00022Q007E003C6Q008A003A003B003C2Q009B003B00073Q001255003C001F022Q001255003D0020023Q0021003B003D00022Q007E003C6Q008A003A003B003C2Q009B003B00073Q001255003C0021022Q001255003D0022023Q0021003B003D0002001255003C0023023Q008A003A003B003C2Q009B003B00073Q001255003C0024022Q001255003D0025023Q0021003B003D0002001255003C0026023Q008A003A003B003C2Q009B003B00073Q001255003C0027022Q001255003D0028023Q0021003B003D0002001255003C0029023Q0022003C001E003C001255003D002A023Q0022003C003C003D2Q008A003A003B003C2Q009B003B00073Q001255003C002B022Q001255003D002C023Q0021003B003D0002001255003C002D023Q008A003A003B003C2Q00210038003A00020012900039002E022Q00209F0039003900602Q009B003A00073Q001255003B002F022Q001255003C0030023Q0014003A003C4Q002800393Q0002001255003A0031023Q009B003B00073Q001255003C0032022Q001255003D0033023Q0021003B003D00022Q008A0039003A003B001255003A0034023Q009B003B001B4Q0029003B000100022Q008A0039003A003B2Q009B003A00184Q002D003A00010001001255003A0035023Q0022003A000B003A2Q002F003B3Q00062Q009B003C00073Q001255003D0036022Q001255003E0037023Q0021003C003E00022Q009B003D00073Q001255003E0038022Q001255003F0039023Q0021003D003F00022Q008A003B003C003D2Q009B003C00073Q001255003D003A022Q001255003E003B023Q0021003C003E0002001255003D003C023Q0022003D001E003D2Q008A003B003C003D2Q009B003C00073Q001255003D003D022Q001255003E003E023Q0021003C003E00022Q009B003D00073Q001255003E003F022Q001255003F0040023Q0021003D003F00022Q008A003B003C003D2Q009B003C00073Q001255003D0041022Q001255003E0042023Q0021003C003E0002001290003D0043022Q001255003E0044023Q0022003D003D003E001255003E0045023Q0022003D003D003E2Q008A003B003C003D2Q009B003C00073Q001255003D0046022Q001255003E0047023Q0021003C003E00022Q009B003D00073Q001255003E0048022Q001255003F0049023Q0021003D003F00022Q008A003B003C003D2Q009B003C00073Q001255003D004A022Q001255003E004B023Q0021003C003E00022Q009B003D00073Q001255003E004C022Q001255003F004D023Q0021003D003F00022Q008A003B003C003D2Q001B003A00020002000674003A00780601000100044B3Q007806012Q008D3Q00013Q001255003D004E023Q00A0003B003A003D2Q009B003D00073Q001255003E004F022Q001255003F0050023Q0021003D003F0002001255003E0051023Q0021003B003E0002001255003E004E023Q00A0003C003A003E2Q009B003E00073Q001255003F0052022Q00125500400053023Q0021003E00400002001255003F0054023Q0021003C003F0002001255003F004E023Q00A0003D003A003F2Q009B003F00073Q00125500400055022Q00125500410056023Q0021003F0041000200125500400057023Q0021003D004000020012550040004E023Q00A0003E003A00402Q009B004000073Q00125500410058022Q00125500420059023Q00210040004200020012550041005A023Q0021003E004100020012550041004E023Q00A0003F003A00412Q009B004100073Q0012550042005B022Q0012550043005C023Q00210041004300020012550042005D023Q0021003F004200020012550042004E023Q00A00040003A00422Q009B004200073Q0012550043005E022Q0012550044005F023Q002100420044000200125500430060023Q00210040004300020012550043004E023Q00A00041003A00432Q009B004300073Q00125500440061022Q00125500450062023Q002100430045000200125500440063023Q00210041004400020006590042000E000100022Q00873Q00174Q00873Q00073Q0006590043000F000100012Q00873Q00073Q00065900440010000100022Q00873Q00174Q00873Q00073Q00065900450011000100022Q00873Q00074Q00873Q00233Q00065900460012000100042Q00873Q00344Q00873Q000D4Q00873Q00074Q00873Q00133Q00065900470013000100022Q00873Q00174Q00873Q00073Q00065900480014000100042Q00873Q00284Q00873Q00294Q00873Q001A4Q00873Q00173Q00065900490015000100042Q00873Q00224Q00873Q00304Q00873Q00074Q00873Q002D3Q000659004A0016000100042Q00873Q00074Q00873Q00334Q00873Q001E4Q00873Q00133Q000659004B0017000100022Q00873Q00074Q00873Q001E3Q000659004C0018000100082Q00873Q00344Q00873Q004A4Q00873Q00334Q00873Q00074Q00873Q001E4Q00873Q00134Q00873Q00124Q00873Q00173Q000659004D0019000100042Q00873Q00254Q00873Q00244Q00873Q00444Q00873Q00174Q0054004E004E3Q000659004F001A000100072Q00873Q00444Q00873Q00174Q00873Q00074Q00873Q00104Q00873Q00114Q00873Q00334Q00873Q004E3Q0006590050001B0001000C2Q00873Q00254Q00873Q004D4Q00873Q000D4Q00873Q00074Q00873Q00334Q00873Q00444Q00873Q00174Q00873Q00154Q00873Q00214Q00873Q00344Q00873Q004F4Q00873Q001A3Q000659004E001C000100052Q00873Q00444Q00873Q00174Q00873Q00074Q00873Q000E4Q00873Q00333Q0006590051001D000100022Q00873Q00344Q00873Q00073Q0006590052001E0001000D2Q00873Q00344Q00873Q00334Q00873Q00454Q00873Q00444Q00873Q00174Q00873Q00254Q00873Q00074Q00873Q004F4Q00873Q00504Q00873Q00154Q00873Q00264Q00873Q001A4Q00873Q004D3Q0006590053001F000100012Q00873Q00213Q00065900540020000100032Q00873Q00154Q00873Q00074Q00873Q00453Q00065900550021000100072Q00873Q00484Q00873Q00074Q00873Q00544Q00873Q00324Q00873Q001A4Q00873Q00214Q00873Q00453Q000659005600220001000F2Q00873Q00454Q00873Q00254Q00873Q004D4Q00873Q00334Q00873Q00074Q00873Q00554Q00873Q00444Q00873Q00174Q00873Q004E4Q00873Q002B4Q00873Q00484Q00873Q00294Q00873Q001A4Q00873Q00534Q00873Q00313Q00065900570023000100082Q00873Q00464Q00873Q00444Q00873Q00174Q00873Q000C4Q00873Q00434Q00873Q00074Q00873Q00454Q00873Q00343Q00065900580024000100022Q00873Q000D4Q00873Q00073Q00065900590025000100022Q00873Q00214Q00873Q00073Q001255005C0064023Q00A0005A003A005C2Q009B005C003B4Q002F005D3Q00062Q009B005E00073Q001255005F0065022Q00125500600066023Q0021005E006000022Q009B005F00073Q00125500600067022Q00125500610068023Q0021005F006100022Q008A005D005E005F2Q009B005E00073Q001255005F0069022Q0012550060006A023Q0021005E006000022Q009B005F00073Q0012550060006B022Q0012550061006C023Q0021005F006100022Q008A005D005E005F2Q009B005E00073Q001255005F006D022Q0012550060006E023Q0021005E006000022Q007E005F6Q008A005D005E005F2Q009B005E00073Q001255005F006F022Q00125500600070023Q0021005E006000022Q007E005F00014Q008A005D005E005F2Q009B005E00073Q001255005F0071022Q00125500600072023Q0021005E006000022Q007E005F00014Q008A005D005E005F2Q009B005E00073Q001255005F0073022Q00125500600074023Q0021005E006000022Q009B005F00073Q00125500600075022Q00125500610076023Q0021005F006100022Q008A005D005E005F2Q0021005A005D0002001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E0078022Q001255005F0079023Q0021005D005F00022Q007E005E00013Q000659005F0026000100012Q00873Q00334Q0047005B005F0001001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E007A022Q001255005F007B023Q0021005D005F00022Q007E005E00013Q000659005F0027000100012Q00873Q00334Q0047005B005F0001001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E007C022Q001255005F007D023Q0021005D005F00022Q007E005E00013Q000659005F0028000100012Q00873Q00334Q0047005B005F0001001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E007E022Q001255005F007F023Q0021005D005F00022Q007E005E5Q000659005F0029000100012Q00873Q00334Q0047005B005F0001001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E0080022Q001255005F0081023Q0021005D005F00022Q007E005E5Q000659005F002A000100012Q00873Q00334Q0047005B005F0001001255005D0077023Q00A0005B005A005D2Q009B005D00073Q001255005E0082022Q001255005F0083023Q0021005D005F00022Q007E005E5Q000659005F002B000100012Q00873Q00334Q0047005B005F0001001255005D0084023Q00A0005B005A005D2Q009B005D00073Q001255005E0085022Q001255005F0086023Q0021005D005F00022Q009B005E00073Q001255005F0087022Q00125500600088023Q0021005E00600002000659005F002C000100022Q00873Q00484Q00873Q00074Q0047005B005F0001001255005D0084023Q00A0005B005A005D2Q009B005D00073Q001255005E0089022Q001255005F008A023Q0021005D005F00022Q009B005E00073Q001255005F008B022Q0012550060008C023Q0021005E00600002000659005F002D000100022Q00873Q00484Q00873Q00074Q0047005B005F0001001255005D0084023Q00A0005B005A005D2Q009B005D00073Q001255005E008D022Q001255005F008E023Q0021005D005F00022Q009B005E00073Q001255005F008F022Q00125500600090023Q0021005E00600002000659005F002E000100022Q00873Q00494Q00873Q00074Q0047005B005F0001001255005D0064023Q00A0005B003A005D2Q009B005D003B4Q002F005E3Q00062Q009B005F00073Q00125500600091022Q00125500610092023Q0021005F006100022Q009B006000073Q00125500610093022Q00125500620094023Q00210060006200022Q008A005E005F00602Q009B005F00073Q00125500600095022Q00125500610096023Q0021005F006100022Q009B006000073Q00125500610097022Q00125500620098023Q00210060006200022Q008A005E005F00602Q009B005F00073Q00125500600099022Q0012550061009A023Q0021005F006100022Q007E00606Q008A005E005F00602Q009B005F00073Q0012550060009B022Q0012550061009C023Q0021005F006100022Q007E006000014Q008A005E005F00602Q009B005F00073Q0012550060009D022Q0012550061009E023Q0021005F006100022Q007E006000014Q008A005E005F00602Q009B005F00073Q0012550060009F022Q001255006100A0023Q0021005F006100022Q009B006000073Q001255006100A1022Q001255006200A2023Q00210060006200022Q008A005E005F00602Q0021005B005E0002001255005E00A3023Q00A0005C005B005E2Q009B005E00073Q001255005F00A4022Q001255006000A5023Q0021005E006000022Q002F005F6Q009B006000073Q001255006100A6022Q001255006200A7023Q0014006000624Q0005005F3Q0001001255006000A8022Q0006590061002F000100022Q00873Q00334Q00873Q00074Q0021005C00610002000659005D0030000100082Q00873Q00464Q00873Q000C4Q00873Q00174Q00873Q00434Q00873Q00074Q00873Q00344Q00873Q005C4Q00873Q00333Q00125500600084023Q00A0005E005B00602Q009B006000073Q001255006100A9022Q001255006200AA023Q00210060006200022Q009B006100073Q001255006200AB022Q001255006300AC023Q00210061006300022Q009B0062005D4Q0047005E0062000100125500600077023Q00A0005E005B00602Q009B006000073Q001255006100AD022Q001255006200AE023Q00210060006200022Q007E00615Q00065900620031000100012Q00873Q00334Q0047005E0062000100125500600084023Q00A0005E005B00602Q009B006000073Q001255006100AF022Q001255006200B0023Q00210060006200022Q009B006100073Q001255006200B1022Q001255006300B2023Q002100610063000200065900620032000100032Q00873Q00574Q00873Q00074Q00873Q00554Q0047005E0062000100125500600064023Q00A0005E003A00602Q009B0060003C4Q002F00613Q00062Q009B006200073Q001255006300B3022Q001255006400B4023Q00210062006400022Q009B006300073Q001255006400B5022Q001255006500B6023Q00210063006500022Q008A0061006200632Q009B006200073Q001255006300B7022Q001255006400B8023Q00210062006400022Q009B006300073Q001255006400B9022Q001255006500BA023Q00210063006500022Q008A0061006200632Q009B006200073Q001255006300BB022Q001255006400BC023Q00210062006400022Q007E00636Q008A0061006200632Q009B006200073Q001255006300BD022Q001255006400BE023Q00210062006400022Q007E006300014Q008A0061006200632Q009B006200073Q001255006300BF022Q001255006400C0023Q00210062006400022Q007E006300014Q008A0061006200632Q009B006200073Q001255006300C1022Q001255006400C2023Q00210062006400022Q009B006300073Q001255006400C3022Q001255006500C4023Q00210063006500022Q008A0061006200632Q0021005E0061000200125500610077023Q00A0005F005E00612Q009B006100073Q001255006200C5022Q001255006300C6023Q00210061006300022Q007E006200013Q00065900630033000100012Q00873Q00334Q0047005F0063000100125500610077023Q00A0005F005E00612Q009B006100073Q001255006200C7022Q001255006300C8023Q00210061006300022Q007E00625Q00065900630034000100012Q00873Q00334Q0047005F0063000100125500610077023Q00A0005F005E00612Q009B006100073Q001255006200C9022Q001255006300CA023Q00210061006300022Q007E00625Q00065900630035000100012Q00873Q00334Q0047005F0063000100125500610077023Q00A0005F005E00612Q009B006100073Q001255006200CB022Q001255006300CC023Q00210061006300022Q007E00625Q00065900630036000100012Q00873Q00334Q0047005F0063000100125500610084023Q00A0005F005E00612Q009B006100073Q001255006200CD022Q001255006300CE023Q00210061006300022Q009B006200073Q001255006300CF022Q001255006400D0023Q002100620064000200065900630037000100032Q00873Q00444Q00873Q00174Q00873Q00594Q0047005F0063000100125500610064023Q00A0005F003A00612Q009B0061003C4Q002F00623Q00062Q009B006300073Q001255006400D1022Q001255006500D2023Q00210063006500022Q009B006400073Q001255006500D3022Q001255006600D4023Q00210064006600022Q008A0062006300642Q009B006300073Q001255006400D5022Q001255006500D6023Q00210063006500022Q009B006400073Q001255006500D7022Q001255006600D8023Q00210064006600022Q008A0062006300642Q009B006300073Q001255006400D9022Q001255006500DA023Q00210063006500022Q007E00646Q008A0062006300642Q009B006300073Q001255006400DB022Q001255006500DC023Q00210063006500022Q007E006400014Q008A0062006300642Q009B006300073Q001255006400DD022Q001255006500DE023Q00210063006500022Q007E006400014Q008A0062006300642Q009B006300073Q001255006400DF022Q001255006500E0023Q00210063006500022Q009B006400073Q001255006500E1022Q001255006600E2023Q00210064006600022Q008A0062006300642Q0021005F0062000200125500620077023Q00A00060005F00622Q009B006200073Q001255006300E3022Q001255006400E4023Q00210062006400022Q007E00635Q00065900640038000100012Q00873Q00334Q004700600064000100125500620077023Q00A00060005F00622Q009B006200073Q001255006300E5022Q001255006400E6023Q00210062006400022Q007E006300013Q00065900640039000100012Q00873Q00334Q0047006000640001001255006200E7023Q00A00060005F00622Q009B006200073Q001255006300E8022Q001255006400E9023Q0021006200640002001255006300EA022Q001255006400EB022Q001255006500593Q0006590066003A000100012Q00873Q00334Q004700600066000100125500620077023Q00A00060005F00622Q009B006200073Q001255006300EC022Q001255006400ED023Q00210062006400022Q007E00635Q0006590064003B000100012Q00873Q00334Q0047006000640001001255006200E7023Q00A00060005F00622Q009B006200073Q001255006300EE022Q001255006400EF023Q0021006200640002001255006300973Q001255006400F0022Q0012550065003C012Q0006590066003C000100012Q00873Q00334Q004700600066000100125500620084023Q00A00060005F00622Q009B006200073Q001255006300F1022Q001255006400F2023Q00210062006400022Q009B006300073Q001255006400F3022Q001255006500F4023Q00210063006500020006590064003D000100022Q00873Q00494Q00873Q00074Q00470060006400010006590060003E000100012Q00873Q00343Q0006590061003F000100022Q00873Q00344Q00873Q00143Q00065900620040000100022Q00873Q00344Q00873Q00144Q0054006300633Q00125500660064023Q00A00064003A00662Q009B0066003D4Q002F00673Q00062Q009B006800073Q001255006900F5022Q001255006A00F6023Q00210068006A00022Q009B006900073Q001255006A00F7022Q001255006B00F8023Q00210069006B00022Q008A0067006800692Q009B006800073Q001255006900F9022Q001255006A00FA023Q00210068006A00022Q009B006900073Q001255006A00FB022Q001255006B00FC023Q00210069006B00022Q008A0067006800692Q009B006800073Q001255006900FD022Q001255006A00FE023Q00210068006A00022Q007E006900014Q008A0067006800692Q009B006800073Q001255006900FF022Q001255006A2Q00033Q00210068006A00022Q007E00696Q008A0067006800692Q009B006800073Q00125500690001032Q001255006A0002033Q00210068006A00022Q007E006900014Q008A0067006800692Q009B006800073Q0012550069002Q032Q001255006A0004033Q00210068006A000200065900690041000100022Q00873Q00334Q00873Q00634Q008A0067006800692Q002100640067000200125500670077023Q00A00065006400672Q009B006700073Q00125500680005032Q00125500690006033Q00210067006900022Q007E00685Q00065900690042000100022Q00873Q00334Q00873Q00644Q00210065006900022Q009B006300653Q001255006700A3023Q00A00065006400672Q009B006700073Q00125500680007032Q00125500690008033Q00210067006900022Q002F006800024Q009B006900073Q001255006A0009032Q001255006B000A033Q00210069006B00022Q009B006A00073Q001255006B000B032Q001255006C000C033Q0021006A006C00022Q009B006B00073Q001255006C000D032Q001255006D000E033Q0014006B006D4Q000500683Q0001001255006900A8022Q000659006A0043000100012Q00873Q00334Q00470065006A000100125500670077023Q00A00065006400672Q009B006700073Q0012550068000F032Q00125500690010033Q00210067006900022Q007E006800013Q00065900690044000100012Q00873Q00334Q0047006500690001001255006700E7023Q00A00065006400672Q009B006700073Q00125500680011032Q00125500690012033Q0021006700690002001255006800CE012Q00125500690013032Q001255006A004D012Q000659006B0045000100012Q00873Q00334Q00470065006B000100125500670077023Q00A00065006400672Q009B006700073Q00125500680014032Q00125500690015033Q00210067006900022Q007E006800013Q00065900690046000100012Q00873Q00334Q004700650069000100125500670077023Q00A00065006400672Q009B006700073Q00125500680016032Q00125500690017033Q00210067006900022Q007E006800013Q00065900690047000100012Q00873Q00334Q004700650069000100125500670077023Q00A00065006400672Q009B006700073Q00125500680018032Q00125500690019033Q00210067006900022Q007E00685Q00065900690048000100012Q00873Q00334Q004700650069000100125500670077023Q00A00065006400672Q009B006700073Q0012550068001A032Q0012550069001B033Q00210067006900022Q007E006800013Q00065900690049000100012Q00873Q00334Q0047006500690001001255006700E7023Q00A00065006400672Q009B006700073Q0012550068001C032Q0012550069001D033Q00210067006900020012550068001E032Q0012550069001F032Q001255006A005B012Q000659006B004A000100012Q00873Q00334Q00470065006B00012Q0054006500653Q00125500680064023Q00A00066003A00682Q009B0068003D4Q002F00693Q00062Q009B006A00073Q001255006B0020032Q001255006C0021033Q0021006A006C00022Q009B006B00073Q001255006C0022032Q001255006D0023033Q0021006B006D00022Q008A0069006A006B2Q009B006A00073Q001255006B0024032Q001255006C0025033Q0021006A006C00022Q009B006B00073Q001255006C0026032Q001255006D0027033Q0021006B006D00022Q008A0069006A006B2Q009B006A00073Q001255006B0028032Q001255006C0029033Q0021006A006C00022Q007E006B00014Q008A0069006A006B2Q009B006A00073Q001255006B002A032Q001255006C002B033Q0021006A006C00022Q007E006B6Q008A0069006A006B2Q009B006A00073Q001255006B002C032Q001255006C002D033Q0021006A006C00022Q007E006B6Q008A0069006A006B2Q009B006A00073Q001255006B002E032Q001255006C002F033Q0021006A006C0002000659006B004B000100022Q00873Q00334Q00873Q00654Q008A0069006A006B2Q002100660069000200125500690077023Q00A00067006600692Q009B006900073Q001255006A0030032Q001255006B0031033Q00210069006B00022Q007E006A5Q000659006B004C000100022Q00873Q00334Q00873Q00664Q00210067006B00022Q009B006500673Q001255006900A3023Q00A00067006600692Q009B006900073Q001255006A0032032Q001255006B0033033Q00210069006B00022Q002F006A00014Q009B006B00073Q001255006C0034032Q001255006D0035033Q0021006B006D00022Q009B006C00073Q001255006D0036032Q001255006E0037033Q0014006C006E4Q0005006A3Q0001001255006B00A8022Q000659006C004D000100012Q00873Q00334Q00470067006C0001001255006900E7023Q00A00067006600692Q009B006900073Q001255006A0038032Q001255006B0039033Q00210069006B0002001255006A00A8022Q001255006B003A032Q001255006C005E012Q000659006D004E000100012Q00873Q00334Q00470067006D000100125500690064023Q00A00067003A00692Q009B0069003D4Q002F006A3Q00062Q009B006B00073Q001255006C003B032Q001255006D003C033Q0021006B006D00022Q009B006C00073Q001255006D003D032Q001255006E003E033Q0021006C006E00022Q008A006A006B006C2Q009B006B00073Q001255006C003F032Q001255006D0040033Q0021006B006D00022Q009B006C00073Q001255006D0041032Q001255006E0042033Q0021006C006E00022Q008A006A006B006C2Q009B006B00073Q001255006C0043032Q001255006D0044033Q0021006B006D00022Q007E006C00014Q008A006A006B006C2Q009B006B00073Q001255006C0045032Q001255006D0046033Q0021006B006D00022Q007E006C6Q008A006A006B006C2Q009B006B00073Q001255006C0047032Q001255006D0048033Q0021006B006D00022Q007E006C00014Q008A006A006B006C2Q009B006B00073Q001255006C0049032Q001255006D004A033Q0021006B006D0002000659006C004F000100012Q00873Q00334Q008A006A006B006C2Q00210067006A0002001255006A0077023Q00A000680067006A2Q009B006A00073Q001255006B004B032Q001255006C004C033Q0021006A006C00022Q007E006B5Q000659006C0050000100012Q00873Q00334Q00470068006C0001001255006A0077023Q00A000680067006A2Q009B006A00073Q001255006B004D032Q001255006C004E033Q0021006A006C00022Q007E006B5Q000659006C0051000100012Q00873Q00334Q00470068006C0001001255006A0077023Q00A000680067006A2Q009B006A00073Q001255006B004F032Q001255006C0050033Q0021006A006C00022Q007E006B5Q000659006C0052000100012Q00873Q00334Q00470068006C0001001255006A0077023Q00A000680067006A2Q009B006A00073Q001255006B0051032Q001255006C0052033Q0021006A006C00022Q007E006B5Q000659006C0053000100012Q00873Q00334Q00470068006C0001001255006A00E7023Q00A000680067006A2Q009B006A00073Q001255006B0053032Q001255006C0054033Q0021006A006C0002001255006B00A8022Q001255006C0080012Q001255006D0067012Q000659006E0054000100012Q00873Q00334Q00470068006E0001001255006A0077023Q00A000680067006A2Q009B006A00073Q001255006B0055032Q001255006C0056033Q0021006A006C00022Q007E006B5Q000659006C0055000100012Q00873Q00334Q00470068006C0001001255006A0084023Q00A000680067006A2Q009B006A00073Q001255006B0057032Q001255006C0058033Q0021006A006C00022Q009B006B00073Q001255006C0059032Q001255006D005A033Q0021006B006D0002000659006C0056000100032Q00873Q002C4Q00873Q00074Q00873Q001A4Q00470068006C00012Q0054006800683Q001255006B0064023Q00A00069003A006B2Q009B006B003E4Q002F006C3Q00062Q009B006D00073Q001255006E005B032Q001255006F005C033Q0021006D006F00022Q009B006E00073Q001255006F005D032Q0012550070005E033Q0021006E007000022Q008A006C006D006E2Q009B006D00073Q001255006E005F032Q001255006F0060033Q0021006D006F00022Q009B006E00073Q001255006F0061032Q00125500700062033Q0021006E007000022Q008A006C006D006E2Q009B006D00073Q001255006E0063032Q001255006F0064033Q0021006D006F00022Q007E006E00014Q008A006C006D006E2Q009B006D00073Q001255006E0065032Q001255006F0066033Q0021006D006F00022Q007E006E6Q008A006C006D006E2Q009B006D00073Q001255006E0067032Q001255006F0068033Q0021006D006F00022Q007E006E00014Q008A006C006D006E2Q009B006D00073Q001255006E0069032Q001255006F006A033Q0021006D006F0002000659006E0057000100022Q00873Q00334Q00873Q00684Q008A006C006D006E2Q00210069006C0002001255006C0077023Q00A0006A0069006C2Q009B006C00073Q001255006D006B032Q001255006E006C033Q0021006C006E00022Q007E006D5Q000659006E0058000100022Q00873Q00334Q00873Q00694Q0021006A006E00022Q009B0068006A3Q001255006C00E7023Q00A0006A0069006C2Q009B006C00073Q001255006D006D032Q001255006E006E033Q0021006C006E0002001255006D006F032Q001255006E0070032Q001255006F0070012Q00065900700059000100012Q00873Q00334Q0047006A007000012Q0054006A006A3Q001255006D0064023Q00A0006B003A006D2Q009B006D003E4Q002F006E3Q00062Q009B006F00073Q00125500700071032Q00125500710072033Q0021006F007100022Q009B007000073Q00125500710073032Q00125500720074033Q00210070007200022Q008A006E006F00702Q009B006F00073Q00125500700075032Q00125500710076033Q0021006F007100022Q009B007000073Q00125500710077032Q00125500720078033Q00210070007200022Q008A006E006F00702Q009B006F00073Q00125500700079032Q0012550071007A033Q0021006F007100022Q007E007000014Q008A006E006F00702Q009B006F00073Q0012550070007B032Q0012550071007C033Q0021006F007100022Q007E00706Q008A006E006F00702Q009B006F00073Q0012550070007D032Q0012550071007E033Q0021006F007100022Q007E007000014Q008A006E006F00702Q009B006F00073Q0012550070007F032Q00125500710080033Q0021006F007100020006590070005A000100042Q00873Q00334Q00873Q006A4Q00873Q00254Q00873Q00604Q008A006E006F00702Q0021006B006E0002001255006E0077023Q00A0006C006B006E2Q009B006E00073Q001255006F0081032Q00125500700082033Q0021006E007000022Q007E006F5Q0006590070005B000100042Q00873Q00334Q00873Q006B4Q00873Q00254Q00873Q00604Q0021006C007000022Q009B006A006C3Q001255006E00E7023Q00A0006C006B006E2Q009B006E00073Q001255006F0083032Q00125500700084033Q0021006E00700002001255006F0085032Q001255007000EA022Q00125500710075012Q0006590072005C000100012Q00873Q00334Q0047006C00720001001255006E0077023Q00A0006C006B006E2Q009B006E00073Q001255006F0086032Q00125500700087033Q0021006E007000022Q007E006F5Q0006590070005D000100012Q00873Q00334Q0047006C00700001001255006E0077023Q00A0006C006B006E2Q009B006E00073Q001255006F0088032Q00125500700089033Q0021006E007000022Q007E006F5Q0006590070005E000100012Q00873Q00334Q0047006C00700001001255006E0077023Q00A0006C006B006E2Q009B006E00073Q001255006F008A032Q0012550070008B033Q0021006E007000022Q007E006F5Q0006590070005F000100032Q00873Q00334Q00873Q00254Q00873Q00604Q0047006C00700001001255006E00E7023Q00A0006C006B006E2Q009B006E00073Q001255006F008C032Q0012550070008D033Q0021006E00700002001255006F00A8022Q0012550070008E032Q00125500710067012Q00065900720060000100012Q00873Q00334Q0047006C00720001001255006E00E7023Q00A0006C006B006E2Q009B006E00073Q001255006F008F032Q00125500700090033Q0021006E00700002001255006F00A8022Q001255007000C33Q00125500710080012Q00065900720061000100012Q00873Q00334Q0047006C00720001001255006E0064023Q00A0006C003A006E2Q009B006E003E4Q002F006F3Q00042Q009B007000073Q00125500710091032Q00125500720092033Q00210070007200022Q009B007100073Q00125500720093032Q00125500730094033Q00210071007300022Q008A006F007000712Q009B007000073Q00125500710095032Q00125500720096033Q00210070007200022Q009B007100073Q00125500720097032Q00125500730098033Q00210071007300022Q008A006F007000712Q009B007000073Q00125500710099032Q0012550072009A033Q00210070007200022Q007E00716Q008A006F007000712Q009B007000073Q0012550071009B032Q0012550072009C033Q00210070007200022Q007E007100014Q008A006F007000712Q0021006C006F0002001255006F00A3023Q00A0006D006C006F2Q009B006F00073Q0012550070009D032Q0012550071009E033Q0021006F007100020012550070009F033Q00220070001E0070001255007100A8022Q00065900720062000100012Q00873Q00334Q0047006D00720001001255006F0084023Q00A0006D006C006F2Q009B006F00073Q001255007000A0032Q001255007100A1033Q0021006F007100022Q009B007000073Q001255007100A2032Q001255007200A3033Q002100700072000200065900710063000100012Q00873Q00504Q0047006D00710001001255006F0084023Q00A0006D006C006F2Q009B006F00073Q001255007000A4032Q001255007100A5033Q0021006F007100022Q009B007000073Q001255007100A6032Q001255007200A7033Q002100700072000200065900710064000100012Q00873Q00504Q0047006D00710001001255006F0084023Q00A0006D006C006F2Q009B006F00073Q001255007000A8032Q001255007100A9033Q0021006F007100022Q009B007000073Q001255007100AA032Q001255007200AB033Q002100700072000200065900710065000100012Q00873Q00254Q0047006D00710001001255006F0064023Q00A0006D003A006F2Q009B006F003F4Q002F00703Q00062Q009B007100073Q001255007200AC032Q001255007300AD033Q00210071007300022Q009B007200073Q001255007300AE032Q001255007400AF033Q00210072007400022Q008A0070007100722Q009B007100073Q001255007200B0032Q001255007300B1033Q00210071007300022Q009B007200073Q001255007300B2032Q001255007400B3033Q00210072007400022Q008A0070007100722Q009B007100073Q001255007200B4032Q001255007300B5033Q00210071007300022Q007E007200014Q008A0070007100722Q009B007100073Q001255007200B6032Q001255007300B7033Q00210071007300022Q007E00726Q008A0070007100722Q009B007100073Q001255007200B8032Q001255007300B9033Q00210071007300022Q007E007200014Q008A0070007100722Q009B007100073Q001255007200BA032Q001255007300BB033Q002100710073000200065900720066000100042Q00873Q00334Q00873Q00444Q00873Q00174Q00873Q00344Q008A0070007100722Q0021006D0070000200125500700077023Q00A0006E006D00702Q009B007000073Q001255007100BC032Q001255007200BD033Q00210070007200022Q007E00715Q00065900720067000100052Q00873Q00334Q00873Q006D4Q00873Q00444Q00873Q00174Q00873Q00344Q0047006E00720001001255007000E7023Q00A0006E006D00702Q009B007000073Q001255007100BE032Q001255007200BF033Q002100700072000200125500710067012Q001255007200973Q00125500730067012Q00065900740068000100012Q00873Q00334Q0047006E0074000100125500700084023Q00A0006E006D00702Q009B007000073Q001255007100C0032Q001255007200C1033Q00210070007200022Q009B007100073Q001255007200C2032Q001255007300C3033Q002100710073000200065900720069000100052Q00873Q00334Q00873Q006D4Q00873Q00444Q00873Q00174Q00873Q00344Q0047006E0072000100125500700077023Q00A0006E006D00702Q009B007000073Q001255007100C4032Q001255007200C5033Q00210070007200022Q007E00715Q0006590072006A000100032Q00873Q00334Q00873Q00344Q00873Q00154Q0047006E00720001001255007000E7023Q00A0006E006D00702Q009B007000073Q001255007100C6032Q001255007200C7033Q0021007000720002001255007100923Q0012550072008D012Q0012550073008D012Q0006590074006B000100012Q00873Q00334Q0047006E0074000100125500700084023Q00A0006E006D00702Q009B007000073Q001255007100C8032Q001255007200C9033Q00210070007200022Q009B007100073Q001255007200CA032Q001255007300CB033Q00210071007300020006590072006C000100032Q00873Q00334Q00873Q00154Q00873Q00344Q0047006E007200012Q0054006E006E3Q00125500710064023Q00A0006F003A00712Q009B0071003F4Q002F00723Q00062Q009B007300073Q001255007400CC032Q001255007500CD033Q00210073007500022Q009B007400073Q001255007500CE032Q001255007600CF033Q00210074007600022Q008A0072007300742Q009B007300073Q001255007400D0032Q001255007500D1033Q00210073007500022Q009B007400073Q001255007500D2032Q001255007600D3033Q00210074007600022Q008A0072007300742Q009B007300073Q001255007400D4032Q001255007500D5033Q00210073007500022Q007E007400014Q008A0072007300742Q009B007300073Q001255007400D6032Q001255007500D7033Q00210073007500022Q007E00746Q008A0072007300742Q009B007300073Q001255007400D8032Q001255007500D9033Q00210073007500022Q007E007400014Q008A0072007300742Q009B007300073Q001255007400DA032Q001255007500DB033Q00210073007500020006590074006D000100022Q00873Q00334Q00873Q006E4Q008A0072007300742Q0021006F0072000200125500720077023Q00A00070006F00722Q009B007200073Q001255007300DC032Q001255007400DD033Q00210072007400022Q007E00735Q0006590074006E000100022Q00873Q00334Q00873Q006F4Q00210070007400022Q009B006E00703Q001255007200E7023Q00A00070006F00722Q009B007200073Q001255007300DE032Q001255007400DF033Q0021007200740002001255007300E0032Q001255007400E1032Q001255007500883Q0006590076006F000100012Q00873Q00334Q004700700076000100125500720077023Q00A00070006F00722Q009B007200073Q001255007300E2032Q001255007400E3033Q00210072007400022Q007E00735Q00065900740070000100012Q00873Q00334Q0047007000740001001255007200E7023Q00A00070006F00722Q009B007200073Q001255007300E4032Q001255007400E5033Q0021007200740002001255007300E6032Q001255007400F0022Q001255007500413Q00065900760071000100012Q00873Q00334Q004700700076000100125500720077023Q00A00070006F00722Q009B007200073Q001255007300E7032Q001255007400E8033Q00210072007400022Q007E00735Q00065900740072000100012Q00873Q00334Q004700700074000100125500720077023Q00A00070006F00722Q009B007200073Q001255007300E9032Q001255007400EA033Q00210072007400022Q007E00735Q00065900740073000100012Q00873Q00334Q0047007000740001001255007200E7023Q00A00070006F00722Q009B007200073Q001255007300EB032Q001255007400EC033Q00210072007400020012550073006F032Q001255007400793Q0012550075004C3Q00065900760074000100012Q00873Q00334Q0047007000760001001255007200E7023Q00A00070006F00722Q009B007200073Q001255007300ED032Q001255007400EE033Q002100720074000200125500730070012Q0012550074001F032Q001255007500A4012Q00065900760075000100012Q00873Q00334Q004700700076000100125500720077023Q00A00070006F00722Q009B007200073Q001255007300EF032Q001255007400F0033Q00210072007400022Q007E00735Q00065900740076000100012Q00873Q00334Q004700700074000100125500720064023Q00A00070003A00722Q009B0072003F4Q002F00733Q00062Q009B007400073Q001255007500F1032Q001255007600F2033Q00210074007600022Q009B007500073Q001255007600F3032Q001255007700F4033Q00210075007700022Q008A0073007400752Q009B007400073Q001255007500F5032Q001255007600F6033Q00210074007600022Q009B007500073Q001255007600F7032Q001255007700F8033Q00210075007700022Q008A0073007400752Q009B007400073Q001255007500F9032Q001255007600FA033Q00210074007600022Q007E007500014Q008A0073007400752Q009B007400073Q001255007500FB032Q001255007600FC033Q00210074007600022Q007E00756Q008A0073007400752Q009B007400073Q001255007500FD032Q001255007600FE033Q00210074007600022Q007E007500014Q008A0073007400752Q009B007400073Q001255007500FF032Q00125500762Q00043Q002100740076000200065900750077000100012Q00873Q00334Q008A0073007400752Q002100700073000200125500730077023Q00A00071007000732Q009B007300073Q00125500740001042Q00125500750002043Q00210073007500022Q007E00745Q00065900750078000100012Q00873Q00334Q004700710075000100125500730077023Q00A00071007000732Q009B007300073Q00125500740003042Q0012550075002Q043Q00210073007500022Q007E00745Q00065900750079000100012Q00873Q00334Q004700710075000100125500730077023Q00A00071007000732Q009B007300073Q00125500740005042Q00125500750006043Q00210073007500022Q007E00745Q0006590075007A000100012Q00873Q00334Q004700710075000100125500730084023Q00A00071007000732Q009B007300073Q00125500740007042Q00125500750008043Q00210073007500022Q009B007400073Q00125500750009042Q0012550076000A043Q00210074007600020006590075007B000100022Q00873Q00444Q00873Q00174Q00470071007500012Q0054007100723Q00125500750064023Q00A00073003A00752Q009B007500404Q002F00763Q00062Q009B007700073Q0012550078000B042Q0012550079000C043Q00210077007900022Q009B007800073Q0012550079000D042Q001255007A000E043Q00210078007A00022Q008A0076007700782Q009B007700073Q0012550078000F042Q00125500790010043Q00210077007900022Q009B007800073Q00125500790011042Q001255007A0012043Q00210078007A00022Q008A0076007700782Q009B007700073Q00125500780013042Q00125500790014043Q00210077007900022Q007E007800014Q008A0076007700782Q009B007700073Q00125500780015042Q00125500790016043Q00210077007900022Q007E00786Q008A0076007700782Q009B007700073Q00125500780017042Q00125500790018043Q00210077007900022Q007E007800014Q008A0076007700782Q009B007700073Q00125500780019042Q0012550079001A043Q00210077007900020006590078007C000100032Q00873Q00334Q00873Q00714Q00873Q00724Q008A0076007700782Q002100730076000200125500760077023Q00A00074007300762Q009B007600073Q0012550077001B042Q0012550078001C043Q00210076007800022Q007E00775Q0006590078007D000100012Q00873Q00334Q00210074007800022Q009B007100743Q00125500760077023Q00A00074007300762Q009B007600073Q0012550077001D042Q0012550078001E043Q00210076007800022Q007E00775Q0006590078007E000100012Q00873Q00334Q00210074007800022Q009B007200743Q00125500760077023Q00A00074007300762Q009B007600073Q0012550077001F042Q00125500780020043Q00210076007800022Q007E007700013Q0006590078007F000100012Q00873Q00334Q0047007400780001001255007600E7023Q00A00074007300762Q009B007600073Q00125500770021042Q00125500780022043Q002100760078000200125500770075012Q001255007800703Q001255007900AF012Q000659007A0080000100012Q00873Q00334Q00470074007A000100125500760077023Q00A00074007300762Q009B007600073Q00125500770023042Q00125500780024043Q00210076007800022Q007E007700013Q00065900780081000100012Q00873Q00334Q004700740078000100125500760077023Q00A00074007300762Q009B007600073Q00125500770025042Q00125500780026043Q00210076007800022Q007E00775Q00065900780082000100012Q00873Q00334Q004700740078000100125500760077023Q00A00074007300762Q009B007600073Q00125500770027042Q00125500780028043Q00210076007800022Q007E00775Q00065900780083000100012Q00873Q00334Q004700740078000100125500760077023Q00A00074007300762Q009B007600073Q00125500770029042Q0012550078002A043Q00210076007800022Q007E00775Q00065900780084000100012Q00873Q00334Q004700740078000100125500760077023Q00A00074007300762Q009B007600073Q0012550077002B042Q0012550078002C043Q00210076007800022Q007E00775Q00065900780085000100012Q00873Q00334Q00470074007800012Q0054007400743Q00125500770064023Q00A00075003A00772Q009B007700404Q002F00783Q00062Q009B007900073Q001255007A002D042Q001255007B002E043Q00210079007B00022Q009B007A00073Q001255007B002F042Q001255007C0030043Q0021007A007C00022Q008A00780079007A2Q009B007900073Q001255007A0031042Q001255007B0032043Q00210079007B00022Q009B007A00073Q001255007B0033042Q001255007C0034043Q0021007A007C00022Q008A00780079007A2Q009B007900073Q001255007A0035042Q001255007B0036043Q00210079007B00022Q007E007A00014Q008A00780079007A2Q009B007900073Q001255007A0037042Q001255007B0038043Q00210079007B00022Q007E007A6Q008A00780079007A2Q009B007900073Q001255007A0039042Q001255007B003A043Q00210079007B00022Q007E007A00014Q008A00780079007A2Q009B007900073Q001255007A003B042Q001255007B003C043Q00210079007B0002000659007A0086000100032Q00873Q00334Q00873Q00744Q00873Q00614Q008A00780079007A2Q002100750078000200125500780077023Q00A00076007500782Q009B007800073Q0012550079003D042Q001255007A003E043Q00210078007A00022Q007E00795Q000659007A0087000100032Q00873Q00334Q00873Q00754Q00873Q00614Q00210076007A00022Q009B007400763Q00125500780077023Q00A00076007500782Q009B007800073Q0012550079003F042Q001255007A0040043Q00210078007A00022Q007E00795Q000659007A0088000100022Q00873Q00334Q00873Q00624Q00470076007A00012Q0054007600763Q00125500790064023Q00A00077003A00792Q009B007900404Q002F007A3Q00082Q009B007B00073Q001255007C0041042Q001255007D0042043Q0021007B007D00022Q009B007C00073Q001255007D0043042Q001255007E0044043Q0021007C007E00022Q008A007A007B007C2Q009B007B00073Q001255007C0045042Q001255007D0046043Q0021007B007D00022Q009B007C00073Q001255007D0047042Q001255007E0048043Q0021007C007E00022Q008A007A007B007C2Q009B007B00073Q001255007C0049042Q001255007D004A043Q0021007B007D00022Q007E007C00014Q008A007A007B007C2Q009B007B00073Q001255007C004B042Q001255007D004C043Q0021007B007D00022Q007E007C6Q008A007A007B007C2Q009B007B00073Q001255007C004D042Q001255007D004E043Q0021007B007D00022Q007E007C00014Q008A007A007B007C2Q009B007B00073Q001255007C004F042Q001255007D0050043Q0021007B007D00022Q007E007C00014Q008A007A007B007C2Q009B007B00073Q001255007C0051042Q001255007D0052043Q0021007B007D00022Q009B007C00073Q001255007D0053042Q001255007E0054043Q0021007C007E00022Q008A007A007B007C2Q009B007B00073Q001255007C0055042Q001255007D0056043Q0021007B007D0002000659007C0089000100032Q00873Q00334Q00873Q00764Q00873Q00344Q008A007A007B007C2Q00210077007A0002001255007A0077023Q00A000780077007A2Q009B007A00073Q001255007B0057042Q001255007C0058043Q0021007A007C00022Q007E007B5Q000659007C008A000100032Q00873Q00334Q00873Q00774Q00873Q00344Q00210078007C00022Q009B007600784Q002F00785Q00129000790059042Q001255007A005A043Q0022007A001E007A2Q004E00790002007B00044B3Q007B0E01001290007D00083Q00209F007D007D000A2Q009B007E00784Q009B007F007C4Q0047007D007F000100067C007900760E01000100044B3Q00760E01001290007900083Q001255007A005B043Q002200790079007A2Q009B007A00784Q006E007900020001001255007B0064023Q00A00079003A007B2Q009B007B00414Q002F007C3Q00042Q009B007D00073Q001255007E005C042Q001255007F005D043Q0021007D007F00022Q009B007E00073Q001255007F005E042Q0012550080005F043Q0021007E008000022Q008A007C007D007E2Q009B007D00073Q001255007E0060042Q001255007F0061043Q0021007D007F00022Q009B007E00073Q001255007F0062042Q00125500800063043Q0021007E008000022Q008A007C007D007E2Q009B007D00073Q001255007E0064042Q001255007F0065043Q0021007D007F00022Q007E007E6Q008A007C007D007E2Q009B007D00073Q001255007E0066042Q001255007F0067043Q0021007D007F00022Q007E007E00014Q008A007C007D007E2Q00210079007C0002001255007C00A3023Q00A0007A0079007C2Q009B007C00073Q001255007D0068042Q001255007E0069043Q0021007C007E00022Q009B007D00783Q001255007E00A8022Q000659007F008B000100012Q00873Q00334Q0047007A007F0001001255007C0084023Q00A0007A0079007C2Q009B007C00073Q001255007D006A042Q001255007E006B043Q0021007C007E00022Q009B007D00073Q001255007E006C042Q001255007F006D043Q0021007D007F0002000659007E008C000100032Q00873Q001E4Q00873Q00334Q00873Q00524Q0047007A007E0001001255007C0084023Q00A0007A0079007C2Q009B007C00073Q001255007D006E042Q001255007E006F043Q0021007C007E00022Q009B007D00073Q001255007E0070042Q001255007F0071043Q0021007D007F0002000659007E008D000100012Q00873Q00514Q0047007A007E0001001255007C0064023Q00A0007A003A007C2Q009B007C00414Q002F007D3Q00042Q009B007E00073Q001255007F0072042Q00125500800073043Q0021007E008000022Q009B007F00073Q00125500800074042Q00125500810075043Q0021007F008100022Q008A007D007E007F2Q009B007E00073Q001255007F0076042Q00125500800077043Q0021007E008000022Q009B007F00073Q00125500800078042Q00125500810079043Q0021007F008100022Q008A007D007E007F2Q009B007E00073Q001255007F007A042Q0012550080007B043Q0021007E008000022Q007E007F6Q008A007D007E007F2Q009B007E00073Q001255007F007C042Q0012550080007D043Q0021007E008000022Q007E007F00014Q008A007D007E007F2Q0021007A007D0002001255007D00A3023Q00A0007B007A007D2Q009B007D00073Q001255007E007E042Q001255007F007F043Q0021007D007F00022Q002F007E00024Q009B007F00073Q00125500800080042Q00125500810081043Q0021007F008100022Q009B008000073Q00125500810082042Q00125500820083043Q00210080008200022Q009B008100073Q00125500820084042Q00125500830085043Q0014008100834Q0005007E3Q0001001255007F00A8022Q0006590080008E000100012Q00873Q00334Q0047007B00800001001255007D0084023Q00A0007B007A007D2Q009B007D00073Q001255007E0086042Q001255007F0087043Q0021007D007F00022Q009B007E00073Q001255007F0088042Q00125500800089043Q0021007E00800002000659007F008F000100022Q00873Q004C4Q00873Q00334Q0047007B007F0001001255007D0084023Q00A0007B007A007D2Q009B007D00073Q001255007E008A042Q001255007F008B043Q0021007D007F00022Q009B007E00073Q001255007F008C042Q0012550080008D043Q0021007E00800002000659007F0090000100032Q00873Q00124Q00873Q001E4Q00873Q00174Q0047007B007F0001001255007D0077023Q00A0007B007A007D2Q009B007D00073Q001255007E008E042Q001255007F008F043Q0021007D007F00022Q007E007E00013Q000659007F0091000100012Q00873Q00334Q0047007B007F0001001255007D0084023Q00A0007B007A007D2Q009B007D00073Q001255007E0090042Q001255007F0091043Q0021007D007F00022Q009B007E00073Q001255007F0092042Q00125500800093043Q0021007E00800002000659007F0092000100022Q00873Q004B4Q00873Q003A4Q0047007B007F0001000659007B0093000100042Q00873Q000D4Q00873Q00074Q00873Q001F4Q00873Q00344Q009B007C007B4Q002D007C00010001000659007C0094000100052Q00873Q000D4Q00873Q00074Q00873Q00344Q00873Q001F4Q00873Q00333Q000659007D0095000100052Q00873Q00174Q00873Q00334Q00873Q00424Q00873Q00434Q00873Q00073Q001290007E0094042Q00209F007E007E00602Q0029007E00010002001255007F0095042Q00129000800043022Q00125500810096043Q002200800080008100125500810097043Q00220080008000812Q008A007E007F0080001255007F0098043Q007E008000014Q008A007E007F0080000659007F0096000100022Q00873Q00074Q00873Q00153Q00065900800097000100062Q00873Q00334Q00873Q00174Q00873Q001C4Q00873Q00254Q00873Q007E4Q00873Q00153Q00065900810098000100082Q00873Q001C4Q00873Q00334Q00873Q00074Q00873Q007F4Q00873Q00804Q00873Q000C4Q00873Q007D4Q00873Q00103Q00125500820099043Q0022008200340082000674008200A20F01000100044B3Q00A20F0100125500820099043Q007E008300014Q008A00340082008300065B002A008C0F013Q00044B3Q008C0F0100129000820013022Q0012550083009A043Q00220083002A00832Q001B0082000200022Q009B008300073Q0012550084009B042Q0012550085009C043Q00210083008500020006800082008C0F01008300044B3Q008C0F010012550082009D042Q0012550083009A043Q00220083002A00832Q008A0034008200830012550082009A042Q00065900830099000100032Q00873Q00344Q00873Q00334Q00873Q00814Q008A002A0082008300065B002B00A20F013Q00044B3Q00A20F0100129000820013022Q0012550083009A043Q00220083002B00832Q001B0082000200022Q009B008300073Q0012550084009E042Q0012550085009F043Q0021008300850002000680008200A20F01008300044B3Q00A20F01001255008200A0042Q0012550083009A043Q00220083002B00832Q008A0034008200830012550082009A042Q0006590083009A000100032Q00873Q00344Q00873Q00334Q00873Q00814Q008A002B00820083001290008200A1042Q001255008300A2043Q00220082008200830006590083009B000100212Q00873Q00184Q00873Q00444Q00873Q00174Q00873Q00424Q00873Q00074Q00873Q00574Q00873Q00334Q00873Q00554Q00873Q002B4Q00873Q00484Q00873Q00294Q00873Q001A4Q00873Q00194Q00873Q005A4Q00873Q00564Q00873Q00344Q00873Q005F4Q00873Q00524Q00873Q000C4Q00873Q00434Q00873Q00454Q00873Q004E4Q00873Q00154Q00873Q00594Q00873Q00214Q00873Q007C4Q00873Q00104Q00873Q005B4Q00873Q00584Q00873Q00274Q00873Q005E4Q00873Q00774Q00873Q003A4Q006E0082000200010006590082009C000100022Q00873Q00344Q00873Q00373Q0006590083009D000100062Q00873Q00354Q00873Q00344Q00873Q00364Q00873Q00074Q00873Q00334Q00873Q001E3Q0006590084009E000100012Q00873Q00343Q0006590085009F000100042Q00873Q00344Q00873Q00074Q00873Q00334Q00873Q00393Q000659008600A0000100012Q00873Q00073Q000659008700A1000100022Q00873Q00344Q00873Q00073Q000659008800A2000100082Q00873Q00154Q00873Q000D4Q00873Q00074Q00873Q00864Q00873Q00274Q00873Q00344Q00873Q00334Q00873Q00873Q001255008B00A3043Q00A00089003A008B001255008B00A4043Q0022008B000C008B001255008D00A5043Q00A0008B008B008D2Q009B008D00824Q0014008B008D4Q002700893Q0001001255008B00A3043Q00A00089003A008B001255008B00A6043Q0022008B000F008B001255008D00A5043Q00A0008B008B008D000659008D00A3000100032Q00873Q00334Q00873Q00444Q00873Q00174Q0014008B008D4Q002700893Q0001000659008900A4000100062Q00873Q001C4Q00873Q00444Q00873Q00174Q00873Q007E4Q00873Q00154Q00873Q00523Q001255008C00A3043Q00A0008A003A008C001255008C00A7043Q0022008C000F008C001255008E00A5043Q00A0008C008C008E000659008E00A5000100032Q00873Q00334Q00873Q000F4Q00873Q00894Q0014008C008E4Q0027008A3Q0001001255008C00A3043Q00A0008A003A008C001255008C00A8043Q0022008C000F008C001255008E00A5043Q00A0008C008C008E000659008E00A6000100032Q00873Q00334Q00873Q001D4Q00873Q00894Q0014008C008E4Q0027008A3Q00012Q0054008A008A4Q002F008B5Q001255008E00A3043Q00A0008C003A008E001255008E00A9043Q0022008E000E008E001255009000A5043Q00A0008E008E0090000659009000A7000100042Q00873Q00334Q00873Q00174Q00873Q00074Q00873Q008B4Q0014008E00904Q0027008C3Q0001001255008C00CE012Q001255008F00A3043Q00A0008D003A008F001255008F00AA043Q0022008F000E008F001255009100A5043Q00A0008F008F0091000659009100A8000100222Q00873Q00334Q00873Q003A4Q00873Q001C4Q00873Q00444Q00873Q00174Q00873Q00384Q00873Q00074Q00873Q001D4Q00873Q000F4Q00873Q00814Q00873Q00154Q00873Q00344Q00873Q007E4Q00873Q00254Q00873Q00604Q00873Q008A4Q00873Q00144Q00873Q00614Q00873Q00624Q00873Q00464Q00873Q000C4Q00873Q007D4Q00873Q00454Q00873Q00834Q00873Q00434Q00873Q001E4Q00873Q00824Q00873Q008C4Q00873Q00584Q00873Q00884Q00873Q00274Q00873Q00854Q00873Q00104Q00873Q00844Q0014008F00914Q0027008D3Q0001001255008F00A3043Q00A0008D003A008F001255008F00AB043Q0022008F0017008F001255009100A5043Q00A0008F008F0091000659009100A9000100022Q00873Q00334Q00873Q00164Q0014008F00914Q0027008D3Q0001001290008D00A1042Q001255008E00A2043Q0022008D008D008E000659008E00AA000100052Q00873Q00074Q00873Q001E4Q00873Q00134Q00873Q00334Q00873Q005D4Q006E008D00020001001255008F00AC043Q00A0008D003A008F000659008F00AB000100152Q00873Q00334Q00873Q00514Q00873Q008A4Q00873Q00374Q00873Q00384Q00873Q00344Q00873Q00824Q00873Q00844Q00873Q00394Q00873Q00254Q00873Q00604Q00873Q00154Q00873Q00444Q00873Q00174Q00873Q002A4Q00873Q002B4Q00873Q000D4Q00873Q00074Q00873Q001F4Q00873Q008B4Q00873Q00144Q0047008D008F00012Q008D3Q00013Q00AC3Q00043Q00026Q00F041028Q00026Q00F03F027Q004002183Q00208800023Q00010020880001000100012Q009B3Q00023Q001255000200023Q001255000300033Q000E150002000900013Q00044B3Q00090001000E7B000200160001000100044B3Q0016000100208800043Q00040020880005000100040006610004000E0001000500044B3Q000E00012Q00830002000200032Q007500063Q00040020490006000600042Q007500070001000500204900070007000400206F0003000300042Q009B000100074Q009B3Q00063Q00044B3Q000500012Q0044000200024Q008D3Q00017Q00023Q00026Q00F03F026Q00704002264Q002F00025Q001255000300014Q003800045Q001255000500013Q0004030003002100012Q000C00076Q009B000800024Q000C000900014Q000C000A00024Q000C000B00034Q000C000C00044Q009B000D6Q009B000E00063Q002060000F000600012Q0014000C000F4Q0028000B3Q00022Q000C000C00034Q000C000D00044Q009B000E00014Q0038000F00014Q0043000F0006000F001099000F0001000F2Q0038001000014Q00430010000600100010990010000100100020600010001000012Q0014000D00104Q00A1000C6Q0028000A3Q0002002088000A000A00022Q00010009000A4Q002700073Q00010004190003000500012Q000C000300054Q009B000400024Q00A3000300044Q006500036Q008D3Q00017Q00173Q0003043Q007479706503073Q0067657467656E7603083Q0032A24715A82F493A03073Q002654D72976DC4603023Q005F47030C3Q005F4369656D6E79487562554903053Q004417201EFB03053Q009E3076427203093Q0043726561746548756203083Q00AD311E3567ACF4A503073Q009BCB44705613C503063Q0069706169727303053Q007063612Q6C03063Q00EF43B54FF25003043Q00269C37C7026Q005940030A3Q006C6F6164737472696E6703083Q00AE68722B077DF54D03083Q0023C81D1C4873149A03053Q000DBE2QD38803073Q005479DFB1BFED4C03083Q00BD43C7A32E593FCF03083Q00A1DB36A9C05A305000673Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q000D0001000100044B3Q000D00010012903Q00024Q00293Q000100020006743Q000E0001000100044B3Q000E00010012903Q00053Q001290000100013Q00209F00023Q00062Q001B0001000200022Q000C00025Q001255000300073Q001255000400084Q0021000200040002000680000100230001000200044B3Q00230001001290000100013Q00209F00023Q000600209F0002000200092Q001B0001000200022Q000C00025Q0012550003000A3Q0012550004000B4Q0021000200040002000680000100230001000200044B3Q0023000100209F00013Q00062Q0044000100023Q0012900001000C4Q002F000200024Q000C000300014Q000C000400024Q00180002000200012Q004E00010002000300044B3Q006200010012900006000D3Q00065900073Q000100022Q00873Q00054Q00738Q004E00060002000700065B0006006100013Q00044B3Q00610001001290000800014Q009B000900074Q001B0008000200022Q000C00095Q001255000A000E3Q001255000B000F4Q00210009000B0002000680000800610001000900044B3Q006100012Q0038000800073Q000E7B001000610001000800044B3Q00610001001290000800114Q009B000900074Q001B000800020002001290000900014Q009B000A00084Q001B0009000200022Q000C000A5Q001255000B00123Q001255000C00134Q0021000A000C0002000680000900610001000A00044B3Q006100010012900009000D4Q009B000A00084Q004E00090002000A00065B0009006100013Q00044B3Q00610001001290000B00014Q009B000C000A4Q001B000B000200022Q000C000C5Q001255000D00143Q001255000E00154Q0021000C000E0002000680000B00610001000C00044B3Q00610001001290000B00013Q00209F000C000A00092Q001B000B000200022Q000C000C5Q001255000D00163Q001255000E00174Q0021000C000E0002000680000B00610001000C00044B3Q006100012Q0044000A00024Q008200045Q00067C0001002A0001000200044B3Q002A00012Q0054000100014Q0044000100024Q008D3Q00013Q00013Q00043Q0003043Q0067616D6503073Q00482Q7470476574030B3Q0045D224F90F6DECB64AC83703083Q009826BD569C201885000B3Q0012903Q00013Q0020045Q00022Q000C00026Q000C000300013Q001255000400033Q001255000500044Q00210003000500022Q000B0002000200032Q00A33Q00024Q00658Q008D3Q00017Q00063Q0003043Q007479706503113Q0073652Q7468726561646964656E7469747903083Q00CE3B2E83A010F3C603073Q009CA84E40E0D47903053Q007063612Q6C026Q002040000E3Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q000D0001000100044B3Q000D00010012903Q00053Q001290000100023Q001255000200064Q00473Q000200012Q008D3Q00017Q00023Q00030B3Q005374617475734C6162656C03053Q007063612Q6C020E3Q00065B3Q000500013Q00044B3Q0005000100209F00023Q0001000674000200060001000100044B3Q000600012Q008D3Q00014Q000C00026Q002D000200010001001290000200023Q00065900033Q000100022Q00878Q00873Q00014Q006E0002000200012Q008D3Q00013Q00013Q00033Q00030B3Q005374617475734C6162656C03043Q005465787403083Q00746F737472696E67000B4Q000C7Q00209F5Q000100065B3Q000A00013Q00044B3Q000A00012Q000C7Q00209F5Q0001001290000100034Q000C000200014Q001B0001000200020010773Q000200012Q008D3Q00017Q000F3Q0003043Q007479706503113Q0067652Q7468726561646964656E7469747903083Q0001FBABCD13E7AAC003043Q00AE678EC5026Q00204003113Q0073652Q7468726561646964656E7469747903083Q00503D513B3157F75803073Q009836483F58453E03053Q007063612Q6C027Q004003083Q00D2D1E05FC0CDE15203043Q003CB4A48E026Q00F03F03053Q007461626C6503063Q00756E7061636B013A3Q001290000200013Q001290000300024Q001B0002000200022Q000C00035Q001255000400033Q001255000500044Q00210003000500020006800002000D0001000300044B3Q000D0001001290000200024Q00290002000100020006740002000E0001000100044B3Q000E0001001255000200053Q001290000300013Q001290000400064Q001B0003000200022Q000C00045Q001255000500073Q001255000600084Q00210004000600020006800003001B0001000400044B3Q001B0001001290000300093Q001290000400063Q0012550005000A4Q00470003000500012Q002F00035Q001290000400094Q009B00056Q004A00066Q00A100046Q000500033Q0001001290000400013Q001290000500064Q001B0004000200022Q000C00055Q0012550006000B3Q0012550007000C4Q00210005000700020006800004002E0001000500044B3Q002E0001001290000400093Q001290000500064Q009B000600024Q004700040006000100209F00040003000D00065B0004003700013Q00044B3Q003700010012900004000E3Q00209F00040004000F2Q009B000500033Q0012550006000A4Q00A3000400064Q006500046Q0054000400044Q0044000400024Q008D3Q00017Q00083Q0003043Q007479706503063Q0067657468756903083Q005E4B0B2A33E41D5603073Q0072383E6549478D03053Q007063612Q6C03153Q0046696E6446697273744368696C644F66436C612Q7303093Q00E2EA30ABA3EC2CC7EF03073Q006BB28651D2C69E00233Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q00110001000100044B3Q001100010012903Q00053Q001290000100024Q004E3Q0002000100065B3Q001100013Q00044B3Q0011000100065B0001001100013Q00044B3Q001100012Q0044000100023Q0012903Q00053Q00065900013Q000100012Q00738Q004E3Q0002000100065B3Q001A00013Q00044B3Q001A000100065B0001001A00013Q00044B3Q001A00012Q0044000100024Q000C000200013Q0020040002000200062Q000C00045Q001255000500073Q001255000600084Q0014000400064Q005700026Q006500026Q008D3Q00013Q00013Q00043Q0003043Q0067616D65030A3Q004765745365727669636503073Q009BE6C9C19FFCD203043Q00A4D889BB00093Q0012903Q00013Q0020045Q00022Q000C00025Q001255000300033Q001255000400044Q0014000200044Q00578Q00658Q008D3Q00017Q00013Q00030D3Q0043752Q72656E7443616D65726100044Q000C7Q00209F5Q00012Q00443Q00024Q008D3Q00017Q00033Q0003083Q0049734D6F62696C65030C3Q00546F756368456E61626C6564030F3Q004B6579626F617264456E61626C656400124Q000C7Q00065B3Q000900013Q00044B3Q000900012Q000C7Q00209F5Q000100065B3Q000900013Q00044B3Q000900012Q007E3Q00014Q00443Q00024Q000C3Q00013Q00209F5Q000200065B3Q001000013Q00044B3Q001000012Q000C3Q00013Q00209F5Q00032Q00A58Q00443Q00024Q008D3Q00017Q00043Q002Q033Q00497341030C3Q00C97E785CD74AD3E7637559CF03073Q008084111C29BB2F03073Q007265717569726501123Q00065B3Q000A00013Q00044B3Q000A000100200400013Q00012Q000C00035Q001255000400023Q001255000500034Q0014000300054Q002800013Q00020006740001000C0001000100044B3Q000C00012Q0054000100014Q0044000100024Q000C000100013Q001290000200044Q009B00036Q00A3000100034Q006500016Q008D3Q00017Q00153Q0003043Q007479706503053Q00646562756703053Q00E0ACB4D8AD03073Q003994CDD6B4C836030B3Q00676574757076616C75657303083Q0014E83B37621BF23B03053Q0016729D555403043Q0053686F7703083Q00C2DE1DC749FFA7CA03073Q00C8A4AB73A43D9603053Q007063612Q6C03053Q00AAF501498603053Q00E3DE94632503053Q00706169727303053Q00275350FAFC03053Q0099532Q329603063Q00726177676574030A3Q007B7F611940AE5F4B736103073Q002D3D16137C13CB03083Q00C70703F61679B6CF03073Q00D9A1726D95621000534Q000C7Q00065B3Q005000013Q00044B3Q005000010012903Q00013Q001290000100024Q001B3Q000200022Q000C000100013Q001255000200033Q001255000300044Q00210001000300020006803Q00500001000100044B3Q005000010012903Q00013Q001290000100023Q00209F0001000100052Q001B3Q000200022Q000C000100013Q001255000200063Q001255000300074Q00210001000300020006803Q00500001000100044B3Q005000010012903Q00014Q000C00015Q00209F0001000100082Q001B3Q000200022Q000C000100013Q001255000200093Q0012550003000A4Q00210001000300020006803Q00500001000100044B3Q005000010012903Q000B3Q001290000100023Q00209F0001000100052Q000C00025Q00209F0002000200082Q006D3Q0002000100065B3Q005000013Q00044B3Q00500001001290000200014Q009B000300014Q001B0002000200022Q000C000300013Q0012550004000C3Q0012550005000D4Q0021000300050002000680000200500001000300044B3Q005000010012900002000E4Q009B000300014Q004E00020002000400044B3Q004E0001001290000700014Q009B000800064Q001B0007000200022Q000C000800013Q0012550009000F3Q001255000A00104Q00210008000A00020006800007004E0001000800044B3Q004E0001001290000700013Q001290000800114Q009B000900064Q000C000A00013Q001255000B00123Q001255000C00134Q0014000A000C4Q00A100086Q002800073Q00022Q000C000800013Q001255000900143Q001255000A00154Q00210008000A00020006800007004E0001000800044B3Q004E00012Q0044000600023Q00067C000200350001000200044B3Q003500012Q00548Q00443Q00024Q008D3Q00017Q000D3Q0003043Q007479706503053Q00676574676303083Q001435367FA87D1D2E03063Q00147240581CDC03053Q007063612Q6C03053Q002500D0B8FD03073Q00DD5161B2D498B003063Q0069706169727303083Q00CBF213F80EC4E81303053Q007AAD877D9B03053Q00646562756703043Q00696E666F03013Q006E01363Q001290000100013Q001290000200024Q001B0001000200022Q000C00025Q001255000300033Q001255000400044Q00210002000400020006610001000B0001000200044B3Q000B00012Q0054000100014Q0044000100023Q001290000100053Q001290000200024Q007E00036Q006D00010003000200065B0001001A00013Q00044B3Q001A0001001290000300014Q009B000400024Q001B0003000200022Q000C00045Q001255000500063Q001255000600074Q00210004000600020006610003001C0001000400044B3Q001C00012Q0054000300034Q0044000300023Q001290000300084Q009B000400024Q004E00030002000500044B3Q00310001001290000800014Q009B000900074Q001B0008000200022Q000C00095Q001255000A00093Q001255000B000A4Q00210009000B0002000680000800310001000900044B3Q003100010012900008000B3Q00209F00080008000C2Q009B000900073Q001255000A000D4Q00210008000A00020006800008003100013Q00044B3Q003100012Q0044000700023Q00067C000300200001000200044B3Q002000012Q0054000300034Q0044000300024Q008D3Q00017Q00043Q0003053Q007063612Q6C03073Q0044726177696E672Q033Q006E657703053Q00706169727302214Q000C00025Q000674000200050001000100044B3Q000500012Q0054000200024Q0044000200023Q001290000200013Q001290000300023Q00209F0003000300032Q009B00046Q006D00020004000300065B0002000E00013Q00044B3Q000E0001000674000300100001000100044B3Q001000012Q0054000400044Q0044000400023Q00065B0001001F00013Q00044B3Q001F0001001290000400044Q009B000500014Q004E00040002000600044B3Q001D0001001290000900013Q000659000A3Q000100032Q00873Q00034Q00873Q00074Q00873Q00084Q006E0009000200012Q008200075Q00067C000400160001000200044B3Q001600012Q0044000300024Q008D3Q00013Q00018Q00054Q000C8Q000C000100014Q000C000200024Q008A3Q000100022Q008D3Q00017Q00013Q0003053Q007063612Q6C010C3Q0006743Q00030001000100044B3Q000300012Q008D3Q00013Q001290000100013Q00065900023Q000100012Q00878Q006E000100020001001290000100013Q00065900020001000100012Q00878Q006E0001000200012Q008D3Q00013Q00023Q00023Q0003073Q0056697369626C65012Q00034Q000C7Q00305C3Q000100022Q008D3Q00017Q00013Q0003063Q0052656D6F766500044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q000A3Q0003043Q005465616D03043Q004E616D65034Q00030E3Q0046696E6446697273744368696C6403093Q00D40623E4C9C5EC162703063Q00A4806342899F03053Q0056616C756503083Q00746F737472696E6703043Q002E86E7BB03043Q00DE60E989002B4Q000C7Q00209F5Q000100065B3Q001200013Q00044B3Q001200012Q000C7Q00209F5Q000100209F5Q000200065B3Q001200013Q00044B3Q001200012Q000C7Q00209F5Q000100209F5Q000200267D3Q00120001000300044B3Q001200012Q000C7Q00209F5Q000100209F5Q00022Q00443Q00024Q000C7Q0020045Q00042Q000C000200013Q001255000300053Q001255000400064Q0014000200044Q00285Q000200065B3Q002500013Q00044B3Q0025000100209F00013Q000700065B0001002500013Q00044B3Q0025000100209F00013Q000700267D000100250001000300044B3Q00250001001290000100083Q00209F00023Q00072Q00A3000100024Q006500016Q000C000100013Q001255000200093Q0012550003000A4Q00A3000100034Q006500016Q008D3Q00017Q000C3Q0003043Q0097BCA91A03073Q0090D9D3C77FE89303043Q005465616D03043Q004E616D65034Q00030E3Q0046696E6446697273744368696C6403093Q00CC2A3F25E3440E51FD03083Q0024984F5E48B5256203053Q0056616C756503083Q00746F737472696E6703043Q00F9D7493A03043Q005FB7B827012D3Q0006743Q00070001000100044B3Q000700012Q000C00015Q001255000200013Q001255000300024Q00A3000100034Q006500015Q00209F00013Q000300065B0001001500013Q00044B3Q0015000100209F00013Q000300209F00010001000400065B0001001500013Q00044B3Q0015000100209F00013Q000300209F00010001000400267D000100150001000500044B3Q0015000100209F00013Q000300209F0001000100042Q0044000100023Q00200400013Q00062Q000C00035Q001255000400073Q001255000500084Q0014000300054Q002800013Q000200065B0001002700013Q00044B3Q0027000100209F00020001000900065B0002002700013Q00044B3Q0027000100209F00020001000900267D000200270001000500044B3Q002700010012900002000A3Q00209F0003000100092Q00A3000200034Q006500026Q000C00025Q0012550003000B3Q0012550004000C4Q00A3000200044Q006500026Q008D3Q00017Q00083Q0003093Q00436861726163746572030E3Q0046696E6446697273744368696C6403103Q009D2AEA275A8F0BB10DE82940B003A72B03073Q0062D55F874634E0030B3Q005072696D6172795061727403153Q0046696E6446697273744368696C644F66436C612Q7303083Q00D6B6C4765AF1AACD03053Q00349EC3A917011C3Q0006743Q00030001000100044B3Q000300012Q000C7Q00209F00013Q0001000674000100080001000100044B3Q000800012Q0054000200044Q004F000200023Q0020040002000100022Q000C000400013Q001255000500033Q001255000600044Q0014000400064Q002800023Q0002000674000200110001000100044B3Q0011000100209F0002000100050020040003000100062Q000C000500013Q001255000600073Q001255000700084Q0014000500074Q002800033Q00022Q009B000400014Q009B000500024Q009B000600034Q004F000400024Q008D3Q00017Q000E3Q0003093Q00436861726163746572030E3Q0046696E6446697273744368696C6403103Q0052A93F75883A728F48B33D60B634699F03083Q00EB1ADC5214E6551B030B3Q005072696D6172795061727403083Q00506F736974696F6E03043Q007479706503183Q00676574506F736974696F6E46726F6D43686172616374657203083Q008EB4E7C16081AEE703053Q0014E8C189A203053Q007063612Q6C03063Q00747970656F6603073Q0014DAC6B2E89E4403083Q001142BFA5C687EC77013D3Q00060E0001000300013Q00044B3Q0003000100209F00013Q0001000674000100070001000100044B3Q000700012Q0054000200024Q0044000200023Q0020040002000100022Q000C00045Q001255000500033Q001255000600044Q0014000400064Q002800023Q0002000674000200100001000100044B3Q0010000100209F00020001000500065B0002001400013Q00044B3Q0014000100209F0003000200062Q0044000300024Q000C000300013Q00065B0003003200013Q00044B3Q00320001001290000300074Q000C000400013Q00209F0004000400082Q001B0003000200022Q000C00045Q001255000500093Q0012550006000A4Q0021000400060002000680000300320001000400044B3Q003200010012900003000B4Q000C000400013Q00209F0004000400082Q009B000500014Q006D00030005000400065B0003003200013Q00044B3Q003200010012900005000C4Q009B000600044Q001B0005000200022Q000C00065Q0012550007000D3Q0012550008000E4Q0021000600080002000680000500320001000600044B3Q003200012Q0044000400023Q0012900003000B3Q00065900043Q000100012Q00873Q00014Q004E00030002000400065B0003003A00013Q00044B3Q003A000100063A0005003B0001000400044B3Q003B00012Q0054000500054Q0044000500024Q008D3Q00013Q00013Q00023Q0003083Q004765745069766F7403083Q00506F736974696F6E00064Q000C7Q0020045Q00012Q001B3Q0002000200209F5Q00022Q00443Q00024Q008D3Q00017Q00183Q0003053Q007461626C6503053Q00636C65617203093Q00426F756E74794D6170030E3Q0046696E6446697273744368696C64030A3Q002DA0BB1DEBF1C8D01BAE03083Q00B16FCFCE739F888C2Q033Q00497341030B3Q00369D021DDA48690485051103073Q003F65E97074B42F03053Q0056616C7565034Q0003053Q007063612Q6C03043Q007479706503053Q00D73AEF1EFD03063Q0056A35B8D729803063Q0069706169727303053Q00470A767F3F03053Q005A336B141303043Q004E616D6503063Q009EE497E6338A03053Q005DED90E58F03083Q00746F6E756D62657203063Q00426F756E7479029Q00523Q0012903Q00013Q00209F5Q00022Q000C00015Q00209F0001000100032Q006E3Q000200012Q000C3Q00013Q0020045Q00042Q000C000200023Q001255000300053Q001255000400064Q0014000200044Q00285Q000200065B3Q001900013Q00044B3Q0019000100200400013Q00072Q000C000300023Q001255000400083Q001255000500094Q0014000300054Q002800013Q000200065B0001001900013Q00044B3Q0019000100209F00013Q000A0026970001001C0001000B00044B3Q001C00012Q000C00015Q00209F0001000100032Q0044000100023Q0012900001000C3Q00065900023Q000100022Q00733Q00034Q00878Q004E00010002000200065B0001004E00013Q00044B3Q004E00010012900003000D4Q009B000400024Q001B0003000200022Q000C000400023Q0012550005000E3Q0012550006000F4Q00210004000600020006800003004E0001000400044B3Q004E0001001290000300104Q009B000400024Q004E00030002000500044B3Q004C00010012900008000D4Q009B000900074Q001B0008000200022Q000C000900023Q001255000A00113Q001255000B00124Q00210009000B00020006800008004C0001000900044B3Q004C00010012900008000D3Q00209F0009000700132Q001B0008000200022Q000C000900023Q001255000A00143Q001255000B00154Q00210009000B00020006800008004C0001000900044B3Q004C00012Q000C00085Q00209F00080008000300209F000900070013001290000A00163Q00209F000B000700172Q001B000A00020002000674000A004B0001000100044B3Q004B0001001255000A00184Q008A00080009000A00067C000300300001000200044B3Q003000012Q000C00035Q00209F0003000300032Q0044000300024Q008D3Q00013Q00013Q00023Q00030A3Q004A534F4E4465636F646503053Q0056616C756500074Q000C7Q0020045Q00012Q000C000200013Q00209F0002000200022Q00A33Q00024Q00658Q008D3Q00017Q001E3Q00030E3Q0046696E6446697273744368696C6403093Q0025FAF1000E5432E3F903063Q0026759690796B030F3Q001FB4EC3828A9F71722B5EB230AAEE703043Q005A4DDB8E028Q0003053Q00C01620344903073Q001A866441592C6703073Q0056697369626C65034Q0003063Q00697061697273030E3Q0047657444657363656E64616E74732Q033Q0049734103093Q00C5E6283788F0E1352F03053Q00C49183504303043Q005465787403043Q0066696E6403023Q005BF403063Q00887ED066687803013Q002003063Q00676D61746368030A3Q003DCE8678EA56716C33C303083Q003118EAAE23CF325D03043Q006773756203013Q002C03053Q007461626C6503063Q00696E7365727403083Q00746F6E756D626572026Q00F03F027Q004000674Q000C7Q0020045Q00012Q000C000200013Q001255000300023Q001255000400034Q0014000200044Q00285Q000200060E0001000F00013Q00044B3Q000F000100200400013Q00012Q000C000300013Q001255000400043Q001255000500054Q0014000300054Q002800013Q0002000674000100150001000100044B3Q001500012Q007E00025Q001255000300063Q001255000400064Q004F000200023Q0020040002000100012Q000C000400013Q001255000500073Q001255000600084Q0014000400064Q002800023Q000200065B0002002000013Q00044B3Q0020000100209F000300020009000674000300240001000100044B3Q002400012Q007E00035Q001255000400063Q001255000500064Q004F000300023Q0012550003000A3Q0012900004000B3Q00200400050002000C2Q0001000500064Q003B00043Q000600044B3Q0042000100200400090008000D2Q000C000B00013Q001255000C000E3Q001255000D000F4Q0014000B000D4Q002800093Q000200065B0009004200013Q00044B3Q0042000100209F00090008000900065B0009004200013Q00044B3Q0042000100209F0009000800100020040009000900112Q000C000B00013Q001255000C00123Q001255000D00134Q0014000B000D4Q002800093Q000200065B0009004200013Q00044B3Q004200012Q009B000900033Q001255000A00143Q00209F000B000800102Q000B00030009000B00067C0004002A0001000200044B3Q002A00012Q002F00045Q0020040005000300152Q000C000700013Q001255000800163Q001255000900174Q0014000700094Q003B00053Q000700044B3Q005A0001002004000900080018001255000B00193Q001255000C000A4Q00210009000C0002001290000A001A3Q00209F000A000A001B2Q009B000B00043Q001290000C001C4Q009B000D00094Q001B000C00020002000674000C00590001000100044B3Q00590001001255000C00064Q0047000A000C000100067C0005004C0001000100044B3Q004C00012Q007E000500013Q00209F00060004001D000674000600610001000100044B3Q00610001001255000600063Q00209F00070004001E000674000700650001000100044B3Q00650001001255000700064Q004F000500024Q008D3Q00017Q00093Q0003103Q004765744C6F63616C457175692Q706564030B3Q002Q5F436C612Q734E616D6503143Q00676574496E76656E746F72794974656D73466F7203063Q0069706169727303073Q004765744E616D6503043Q007461736B03043Q0077616974029A5Q99B93F00013F4Q000C00015Q000674000100050001000100044B3Q000500012Q007E00016Q0044000100024Q000C000100013Q00065B0001000B00013Q00044B3Q000B00012Q000C000100013Q00209F0001000100012Q002900010001000200065B0001001200013Q00044B3Q0012000100209F0002000100020006800002001200013Q00044B3Q001200012Q007E000200014Q0044000200024Q000C000200024Q000C00035Q00209F0003000300032Q000C000400034Q00210002000400020006740002001A0001000100044B3Q001A00012Q002F00025Q001290000300044Q009B000400024Q004E00030002000500044B3Q003A00010020040008000700052Q001B0008000200020006800008003900013Q00044B3Q003900012Q000C000800023Q00065900093Q000100022Q00738Q00873Q00074Q006E000800020001001290000800063Q00209F000800080007001255000900084Q006E0008000200012Q000C000800013Q00065B0008003100013Q00044B3Q003100012Q000C000800013Q00209F0008000800012Q002900080001000200267D000800360001000900044B3Q0036000100209F0009000800020006610009003700013Q00044B3Q003700012Q009E00096Q007E000900014Q0044000900024Q008200065Q00067C0003001E0001000200044B3Q001E00012Q007E00036Q0044000300024Q008D3Q00013Q00013Q00023Q00030A3Q00756E6571756970412Q6C03123Q00412Q74656D7074536574457175692Q70656400084Q000C7Q00209F5Q00012Q002D3Q000100012Q000C3Q00013Q0020045Q00022Q007E000200014Q00473Q000200012Q008D3Q00017Q00063Q0003083Q00456E756D5465616D03053Q007063612Q6C03043Q007479706503043Q0053686F7703083Q004DD61AEE3BA144CD03063Q00C82BA3748D4F01314Q000C00015Q00065B0001000700013Q00044B3Q000700012Q000C00015Q00209F000100010001000674000100090001000100044B3Q000900012Q007E00016Q0044000100024Q000C00015Q00209F0001000100012Q0022000100013Q000674000100100001000100044B3Q001000012Q007E00026Q0044000200024Q000C000200013Q00065B0002001B00013Q00044B3Q001B0001001290000200023Q00065900033Q000100032Q00733Q00014Q00733Q00024Q00873Q00014Q006E0002000200012Q007E000200014Q0044000200024Q000C000200033Q00065B0002002E00013Q00044B3Q002E0001001290000200034Q000C000300033Q00209F0003000300042Q001B0002000200022Q000C000300023Q001255000400053Q001255000500064Q00210003000500020006800002002E0001000300044B3Q002E0001001290000200023Q00065900030001000100012Q00733Q00034Q006E0002000200012Q007E000200014Q0044000200024Q007E00026Q0044000200024Q008D3Q00013Q00023Q00033Q00030A3Q004669726553657276657203083Q000BF8EE8F6200A7A903053Q00116C929DE800094Q000C7Q0020045Q00012Q000C000200013Q001255000300023Q001255000400034Q00210002000400022Q000C000300024Q00473Q000300012Q008D3Q00017Q00013Q0003043Q0053686F7700054Q000C7Q00209F5Q00012Q007E00016Q006E3Q000200012Q008D3Q00017Q000F3Q0003043Q007479706503093Q00777269746566696C6503083Q00B9233380A4FDECB103073Q0083DF565DE3D09403073Q00CB4AA69B12B1E603063Q00D583252QD67D03073Q00486F704D6F646503073Q00152A33BAE5073F03053Q0081464B45DF03023Q006F7303043Q0074696D6503053Q0052CAF1E57903063Q008F26AB93891C03053Q00706169727303053Q007063612Q6C01313Q001290000100013Q001290000200024Q001B0001000200022Q000C00025Q001255000300033Q001255000400044Q00210002000400020006610001000A0001000200044B3Q000A00012Q008D3Q00014Q002F00013Q00022Q000C00025Q001255000300053Q001255000400064Q00210002000400022Q000C000300013Q00209F0003000300072Q008A0001000200032Q000C00025Q001255000300083Q001255000400094Q00210002000400020012900003000A3Q00209F00030003000B2Q00290003000100022Q008A000100020003001290000200014Q009B00036Q001B0002000200022Q000C00035Q0012550004000C3Q0012550005000D4Q00210003000500020006800002002A0001000300044B3Q002A00010012900002000E4Q009B00036Q004E00020002000400044B3Q002800012Q008A00010005000600067C000200270001000200044B3Q002700010012900002000F3Q00065900033Q000100032Q00733Q00024Q00733Q00034Q00873Q00014Q006E0002000200012Q008D3Q00013Q00013Q00033Q0003093Q00777269746566696C65030B3Q00524553554D455F46494C45030A3Q004A534F4E456E636F646500093Q0012903Q00014Q000C00015Q00209F0001000100022Q000C000200013Q0020040002000200032Q000C000400024Q0014000200044Q00275Q00012Q008D3Q00017Q00093Q0003043Q007479706503073Q0064656C66696C6503083Q00D697B7F017EADBDE03073Q00B4B0E2D993638303063Q00697366696C6503083Q00D5AC2104C7B0200903043Q0067B3D94F03053Q007063612Q6C030B3Q00524553554D455F46494C4500213Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q00200001000100044B3Q002000010012903Q00013Q001290000100054Q001B3Q000200022Q000C00015Q001255000200063Q001255000300074Q00210001000300020006803Q00200001000100044B3Q002000010012903Q00083Q001290000100054Q000C000200013Q00209F0002000200092Q006D3Q0002000100065B3Q002000013Q00044B3Q0020000100065B0001002000013Q00044B3Q00200001001290000200083Q001290000300024Q000C000400013Q00209F0004000400092Q00470002000400012Q008D3Q00017Q003F3Q0003073Q00486F2Q70696E672Q01030D3Q00486F704D696E506C6179657273026Q00204003053Q007063612Q6C03063Q00737472696E6703063Q00666F726D6174034A3Q008B43C4054E65CC18D714503A9019C21A5F338C4F9E165232CC41812Q5A3E8E52C35A183BCC44D5074B3A91449F25483D8F5ED34A4E309143FF07593A910A95061B338A5AD901006ED30703063Q005FE337B0753D03083Q00504C4143455F494403153Q00347B2258BF584E2F4AB21D6C300BE33D73335FB25103053Q00CB781E432B2Q033Q00D0364E03053Q00B991452D8F03043Q00AE1A0AA503053Q00BCEA7F79C62Q033Q000D201F03043Q00E358527303063Q006E1AAEAF0D7703063Q0013237FDAC7622Q033Q003BDE3E03043Q00827C9B6A03043Q007479706503053Q00C1CAF4A3A603083Q00DFB5AB96CFC3961C030A3Q00537461747573436F6465026Q00694003043Q00426F647903063Q005F2EF1A7074B03053Q00692C5A83CE026Q00144003053Q00EBE1B0B50D03063Q005E9F80D2D96803043Q006461746103053Q0044F804B35A03083Q001A309966DF3F1F9903063Q0069706169727303053Q001641EFFF0703043Q009362208D03023Q00696403043Q0067616D6503053Q004A6F62496403083Q00746F6E756D62657203073Q00706C6179696E67028Q00030A3Q006D6178506C6179657273026Q003E40030C3Q00354CF0DE466647195AE6D81503073Q002B782383AA663603053Q007461626C6503063Q00696E73657274030C3Q00790994A2E58088551F82A4B603073Q00E43466E7D6C5D003053Q000AE177C6EF03083Q00B67E8015AA8AEB79030D3Q00B9DB3BE2891E70358EC823E39403083Q0066EBBA5586E6735003043Q006D61746803063Q0072616E646F6D026Q00F03F03043Q007461736B03053Q0064656C6179026Q0018400110013Q000C00015Q00209F00010001000100065B0001000500013Q00044B3Q000500012Q008D3Q00014Q000C00015Q00305C0001000100022Q000C000100014Q002D0001000100012Q000C000100023Q00209F0001000100030006740001000E0001000100044B3Q000E0001001255000100044Q0054000200023Q001290000300053Q00065900043Q000100012Q00733Q00034Q004E000300020004001290000500063Q00209F0005000500072Q000C000600033Q001255000700083Q001255000800094Q00210006000800022Q000C000700043Q00209F00070007000A2Q000C000800033Q0012550009000B3Q001255000A000C4Q00210008000A00020006803Q00270001000800044B3Q002700012Q000C000800033Q0012550009000D3Q001255000A000E4Q00210008000A00020006740008002B0001000100044B3Q002B00012Q000C000800033Q0012550009000F3Q001255000A00104Q00210008000A00022Q00210005000800022Q0054000600063Q00065B0003005200013Q00044B3Q0052000100065B0004005200013Q00044B3Q00520001001290000700054Q009B000800044Q002F00093Q00022Q000C000A00033Q001255000B00113Q001255000C00124Q0021000A000C00022Q008A0009000A00052Q000C000A00033Q001255000B00133Q001255000C00144Q0021000A000C00022Q000C000B00033Q001255000C00153Q001255000D00164Q0021000B000D00022Q008A0009000A000B2Q006D00070009000800065B0007005200013Q00044B3Q00520001001290000900174Q009B000A00084Q001B0009000200022Q000C000A00033Q001255000B00183Q001255000C00194Q0021000A000C0002000680000900520001000A00044B3Q0052000100209F00090008001A002697000900520001001B00044B3Q0052000100209F00060008001C0006740006005B0001000100044B3Q005B0001001290000700053Q00065900080001000100012Q00873Q00054Q004E00070002000800065B0007005B00013Q00044B3Q005B00012Q009B000600083Q001290000700174Q009B000800064Q001B0007000200022Q000C000800033Q0012550009001D3Q001255000A001E4Q00210008000A0002000680000700F90001000800044B3Q00F900012Q0038000700063Q000E7B001F00F90001000700044B3Q00F90001001290000700053Q00065900080002000100022Q00733Q00054Q00873Q00064Q004E00070002000800065B000700F900013Q00044B3Q00F90001001290000900174Q009B000A00084Q001B0009000200022Q000C000A00033Q001255000B00203Q001255000C00214Q0021000A000C0002000680000900F90001000A00044B3Q00F90001001290000900173Q00209F000A000800222Q001B0009000200022Q000C000A00033Q001255000B00233Q001255000C00244Q0021000A000C0002000680000900F90001000A00044B3Q00F900012Q002F00095Q001290000A00253Q00209F000B000800222Q004E000A0002000C00044B3Q00BD0001001290000F00174Q009B0010000E4Q001B000F000200022Q000C001000033Q001255001100263Q001255001200274Q0021001000120002000680000F00BD0001001000044B3Q00BD000100209F000F000E002800065B000F00BD00013Q00044B3Q00BD000100209F000F000E0028001290001000293Q00209F00100010002A000661000F00BD0001001000044B3Q00BD0001001290000F002B3Q00209F0010000E002C2Q001B000F00020002000674000F009C0001000100044B3Q009C0001001255000F002D3Q0012900010002B3Q00209F0011000E002E2Q001B001000020002000674001000A20001000100044B3Q00A200010012550010002F3Q000667000F00BD0001001000044B3Q00BD00012Q000C001100033Q001255001200303Q001255001300314Q00210011001300020006803Q00B20001001100044B3Q00B2000100067F000100B20001000F00044B3Q00B20001001290001100323Q00209F0011001100332Q009B001200093Q00209F0013000E00282Q004700110013000100044B3Q00BD00012Q000C001100033Q001255001200343Q001255001300354Q00210011001300020006613Q00BD0001001100044B3Q00BD0001001290001100323Q00209F0011001100332Q009B001200093Q00209F0013000E00282Q004700110013000100067C000A00850001000200044B3Q008500012Q0038000A00093Q002697000A00E80001002D00044B3Q00E80001001290000A00253Q00209F000B000800222Q004E000A0002000C00044B3Q00E60001001290000F00174Q009B0010000E4Q001B000F000200022Q000C001000033Q001255001100363Q001255001200374Q0021001000120002000680000F00E60001001000044B3Q00E6000100209F000F000E002800065B000F00E600013Q00044B3Q00E6000100209F000F000E0028001290001000293Q00209F00100010002A000661000F00E60001001000044B3Q00E6000100209F000F000E002C000674000F00DB0001000100044B3Q00DB0001001255000F002D3Q00209F0010000E002E000674001000DF0001000100044B3Q00DF00010012550010002F3Q000667000F00E60001001000044B3Q00E60001001290000F00323Q00209F000F000F00332Q009B001000093Q00209F0011000E00282Q0047000F0011000100067C000A00C60001000200044B3Q00C600012Q0038000A00093Q000E7B002D00F90001000A00044B3Q00F900012Q000C000A00033Q001255000B00383Q001255000C00394Q0021000A000C00020006803Q00F80001000A00044B3Q00F80001001290000A003A3Q00209F000A000A003B001255000B003C4Q0038000C00094Q0021000A000C00022Q002200020009000A00044B3Q00F9000100209F00020009003C00065B000200032Q013Q00044B3Q00032Q01001290000700053Q00065900080003000100042Q00733Q00064Q00733Q00044Q00873Q00024Q00733Q00074Q006E00070002000100044B3Q00092Q01001290000700053Q00065900080004000100032Q00733Q00064Q00733Q00044Q00733Q00074Q006E0007000200010012900007003D3Q00209F00070007003E0012550008003F3Q00065900090005000100012Q00738Q00470007000900012Q008D3Q00013Q00063Q000C3Q0003043Q007479706503073Q007265717565737403083Q004CA212D65585AC4403073Q00C32AD77CB521EC030C3Q00682Q74705F7265717565737403083Q000B4C393D31F1025703063Q00986D39575E4503043Q00682Q747003053Q00EDD608AFBB03083Q00C899B76AC3DEB23403083Q0034F6863E5D533DED03063Q003A5283E85D2900323Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q000C0001000100044B3Q000C00010012903Q00023Q0006743Q00300001000100044B3Q003000010012903Q00013Q001290000100054Q001B3Q000200022Q000C00015Q001255000200063Q001255000300074Q00210001000300020006803Q00180001000100044B3Q001800010012903Q00053Q0006743Q00300001000100044B3Q003000010012903Q00013Q001290000100084Q001B3Q000200022Q000C00015Q001255000200093Q0012550003000A4Q00210001000300020006803Q002F0001000100044B3Q002F00010012903Q00013Q001290000100083Q00209F0001000100022Q001B3Q000200022Q000C00015Q0012550002000B3Q0012550003000C4Q00210001000300020006803Q002F0001000100044B3Q002F00010012903Q00083Q00209F5Q00020006743Q00300001000100044B3Q003000012Q00548Q00443Q00024Q008D3Q00017Q00023Q0003043Q0067616D6503073Q00482Q747047657400063Q0012903Q00013Q0020045Q00022Q000C00026Q00A33Q00024Q00658Q008D3Q00017Q00013Q00030A3Q004A534F4E4465636F646500064Q000C7Q0020045Q00012Q000C000200014Q00A33Q00024Q00658Q008D3Q00017Q00023Q0003173Q0054656C65706F7274546F506C616365496E7374616E636503083Q00504C4143455F494400084Q000C7Q0020045Q00012Q000C000200013Q00209F0002000200022Q000C000300024Q000C000400034Q00473Q000400012Q008D3Q00017Q00023Q0003083Q0054656C65706F727403083Q00504C4143455F494400074Q000C7Q0020045Q00012Q000C000200013Q00209F0002000200022Q000C000300024Q00473Q000300012Q008D3Q00017Q00023Q0003073Q00486F2Q70696E67012Q00034Q000C7Q00305C3Q000100022Q008D3Q00017Q00073Q0003153Q004765744C6F63616C56656869636C655061636B6574030D3Q006F6E4A756D705072652Q73656403053Q007063612Q6C2Q033Q0053697403043Q007461736B03043Q0077616974026Q00D03F00254Q000C7Q00065B3Q000600013Q00044B3Q000600012Q000C7Q00209F5Q00012Q00293Q000100020006743Q00090001000100044B3Q000900012Q008D3Q00014Q000C000100013Q00065B0001001400013Q00044B3Q001400012Q000C000100013Q00209F00010001000200065B0001001400013Q00044B3Q00140001001290000100033Q00065900023Q000100012Q00733Q00014Q006E0001000200012Q000C000100024Q000C000200034Q004E00010002000300065B0003002000013Q00044B3Q0020000100209F00040003000400065B0004002000013Q00044B3Q00200001001290000400033Q00065900050001000100012Q00873Q00034Q006E000400020001001290000400053Q00209F000400040006001255000500074Q006E0004000200012Q008D3Q00013Q00023Q00023Q00030D3Q006F6E4A756D705072652Q73656403043Q004669726500054Q000C7Q00209F5Q00010020045Q00022Q006E3Q000200012Q008D3Q00017Q00023Q0003043Q004A756D702Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q00463Q0003063Q0069706169727303043Q007303314D03073Q0042376C5E3F12B403053Q0030828A257503063Q003974EDE5574703093Q0047657454612Q6765642Q033Q0049734103083Q0088B0FEE247EF55BE03073Q0027CAD18D87178E030E3Q0047657444657363656E64616E747303083Q00DD321A0F02F9ED2703063Q00989F53696A52030A3Q0043616E436F2Q6C69646503083Q0043616E5175657279010003043Q007461736B03043Q0077616974020AD7A3703D0AC73F030A3Q0043726561746550617468030B3Q00A0C154FCDD6E80C258E7DA03063Q003CE1A63192A9027Q0040030B3Q000E192A24152F2A1728221503063Q00674F7E4F4A61026Q001440030C3Q009B78D67D4A39BB71F966530A03063Q007ADA1FB3133E2Q0103053Q007063612Q6C03063Q0053746174757303043Q00456E756D030A3Q005061746853746174757303073Q0053752Q63652Q73030C3Q00476574576179706F696E747303023Q006F7303053Q00636C6F636B026Q00F03F03073Q0052752Q6E696E67026Q00224003063Q004D6F7665546F03083Q00506F736974696F6E03063Q00416374696F6E03123Q0050617468576179706F696E74416374696F6E03043Q004A756D70024Q00652QCD4103063Q00506172656E74029A5Q99F93F03073Q00566563746F72332Q033Q006E657703013Q0058028Q0003013Q005A03093Q004D61676E6974756465026Q001040026Q66D63F030D3Q004D6F7665446972656374696F6E029A5Q99A93F03063Q00434672616D6503043Q00556E6974027B14AE47E17AD43F026Q00E03F026Q00D03F02B81E85EB51B89E3F00026Q002C40026Q00484003043Q006D6174682Q033Q006D696E030B3Q00556E6C6F636B442Q6F727303053Q007061697273043F013Q000C00046Q000C000500014Q004E00040002000600065B0004000900013Q00044B3Q0009000100065B0005000900013Q00044B3Q000900010006740006000B0001000100044B3Q000B00012Q007E00076Q0044000700024Q002F00076Q007E00085Q001290000900014Q002F000A00014Q000C000B00023Q001255000C00023Q001255000D00034Q0021000B000D00022Q000C000C00023Q001255000D00043Q001255000E00054Q0014000C000E4Q0005000A3Q00012Q004E00090002000B00044B3Q004D0001001290000E00014Q000C000F00033Q002004000F000F00062Q009B0011000D4Q0014000F00114Q003B000E3Q001000044B3Q004B0001001290001300013Q0020040014001200072Q000C001600023Q001255001700083Q001255001800094Q0014001600184Q002800143Q000200065B0014002F00013Q00044B3Q002F00012Q002F001400014Q009B001500124Q0018001400010001000674001400310001000100044B3Q0031000100200400140012000A2Q001B0014000200022Q004E00130002001500044B3Q004900010020040018001700072Q000C001A00023Q001255001B000B3Q001255001C000C4Q0014001A001C4Q002800183Q000200065B0018004900013Q00044B3Q0049000100209F00180017000D000674001800410001000100044B3Q0041000100209F00180017000E00065B0018004900013Q00044B3Q004900012Q002F001800023Q00209F00190017000D00209F001A0017000E2Q00180018000200012Q008A00070017001800305C0017000D000F00305C0017000E000F2Q007E000800013Q00067C001300330001000200044B3Q0033000100067C000E00210001000200044B3Q0021000100067C0009001A0001000200044B3Q001A000100065B0008005500013Q00044B3Q00550001001290000900103Q00209F000900090011001255000A00124Q006E0009000200012Q000C000900043Q0020040009000900132Q002F000B3Q00032Q000C000C00023Q001255000D00143Q001255000E00154Q0021000C000E0002002010000B000C00162Q000C000C00023Q001255000D00173Q001255000E00184Q0021000C000E0002002010000B000C00192Q000C000C00023Q001255000D001A3Q001255000E001B4Q0021000C000E0002002010000B000C001C2Q00210009000B0002001290000A001D3Q000659000B3Q000100032Q00873Q00094Q00873Q00054Q00878Q001B000A0002000200065B000A007A00013Q00044B3Q007A000100209F000B0009001E001290000C001F3Q00209F000C000C002000209F000C000C0021000680000B007A0001000C00044B3Q007A0001002004000B000900222Q001B000B00020002000674000B007B0001000100044B3Q007B00012Q002F000B6Q007E000C5Q001290000D00233Q00209F000D000D00242Q0029000D000100022Q0038000E000B3Q000E92001600192Q01000E00044B3Q00192Q01001255000E00164Q0038000F000B3Q001255001000253Q000403000E000E2Q012Q000C001200053Q00209F00120012002600065B0012000E2Q013Q00044B3Q000E2Q01001290001200233Q00209F0012001200242Q00290012000100022Q007500120012000D00063A001300910001000100044B3Q00910001001255001300273Q0006310013000E2Q01001200044B3Q000E2Q0100065B0002009A00013Q00044B3Q009A00012Q009B001200024Q00290012000100020006740012009A0001000100044B3Q009A000100044B3Q000E2Q012Q00220012000B001100200400130006002800209F0015001200292Q004700130015000100209F00130012002A0012900014001F3Q00209F00140014002B00209F00140014002C000680001300A50001001400044B3Q00A5000100305C0006002C001C001290001300233Q00209F0013001300242Q00290013000100020012550014002D3Q001290001500233Q00209F0015001500242Q00290015000100022Q000C001600053Q00209F00160016002600065B0016000D2Q013Q00044B3Q000D2Q0100209F00160005002E00065B0016000D2Q013Q00044B3Q000D2Q01001290001600233Q00209F0016001600242Q00290016000100022Q00750016001600130026330016000D2Q01002F00044B3Q000D2Q01001290001600233Q00209F0016001600242Q00290016000100022Q007500160016000D00063A001700C00001000100044B3Q00C00001001255001700273Q00067F0016000D2Q01001700044B3Q000D2Q0100065B000200C900013Q00044B3Q00C900012Q009B001600024Q0029001600010002000674001600C90001000100044B3Q00C9000100044B3Q000D2Q01001290001600303Q00209F00160016003100209F00170012002900209F00170017003200209F00180005002900209F0018001800322Q0075001700170018001255001800333Q00209F00190012002900209F00190019003400209F001A0005002900209F001A001A00342Q007500190019001A2Q002100160019000200209F001700160035002676001700DB0001003600044B3Q00DB000100044B3Q000D2Q01002037001800140037000667001700E40001001800044B3Q00E400012Q009B001400173Q001290001800233Q00209F0018001800242Q00290018000100022Q009B001500183Q00044B3Q00EF0001001290001800233Q00209F0018001800242Q00290018000100022Q0075001800180015000E7B003700EF0001001800044B3Q00EF000100305C0006002C001C001290001800233Q00209F0018001800242Q00290018000100022Q009B001500183Q00209F00180006003800209F001800180035000E7B0039003Q01001800044B3Q003Q0100209F00180005003A001290001900303Q00209F00190019003100209F001A0006003800209F001A001A0032001255001B00333Q00209F001C0006003800209F001C001C00342Q00210019001C000200209F00190019003B00206F00190019003C2Q00830018001800190010770005003A001800044B3Q00082Q01000E7B003D00082Q01001700044B3Q00082Q0100209F00180005003A00209F00190016003B00206F00190019003E2Q00830018001800190010770005003A0018001290001800103Q00209F0018001800110012550019003F4Q006E00180002000100044B3Q00AC0001000419000E0086000100209F000E0005002E00267D000E00162Q01004000044B3Q00162Q0100209F000E000500292Q0075000E000E3Q00209F000E000E0035002646000E00172Q01004100044B3Q00172Q012Q009E000C6Q007E000C00013Q00044B3Q00282Q01000674000300282Q01000100044B3Q00282Q012Q000C000E00064Q009B000F5Q001255001000423Q001290001100433Q00209F00110011004400063A001200232Q01000100044B3Q00232Q01001255001200193Q001255001300364Q00210011001300022Q009B001200024Q0021000E001200022Q009B000C000E4Q000C000E00053Q00209F000E000E0045000674000E003D2Q01000100044B3Q003D2Q01001290000E00464Q009B000F00074Q004E000E0002001000044B3Q003B2Q0100065B0011003A2Q013Q00044B3Q003A2Q0100209F00130011002E00065B0013003A2Q013Q00044B3Q003A2Q010012900013001D3Q00065900140001000100022Q00873Q00114Q00873Q00124Q006E0013000200012Q008200115Q00067C000E00302Q01000200044B3Q00302Q012Q0044000C00024Q008D3Q00013Q00023Q00023Q00030C3Q00436F6D707574654173796E6303083Q00506F736974696F6E00074Q000C7Q0020045Q00012Q000C000200013Q00209F0002000200022Q000C000300024Q00473Q000300012Q008D3Q00017Q00043Q00030A3Q0043616E436F2Q6C696465026Q00F03F03083Q0043616E5175657279027Q004000094Q000C8Q000C000100013Q00209F0001000100020010773Q000100012Q000C8Q000C000100013Q00209F0001000100040010773Q000300012Q008D3Q00017Q00763Q0003153Q004765744C6F63616C56656869636C655061636B657403093Q0050612Q73656E67657203053Q004D6F64656C03103Q0050726566652Q72656456656869636C6503063Q00E07DEA1344CC03053Q0036A31C877203093Q000AD75C81455729CC5603063Q001F48BB3DE22E03043Q00EB034FDB03073Q0044A36623B2271E03073Q009D78DBD410BC9003083Q0071DE10BAA763D5E303063Q000D0FF6F73C0103043Q00964E6E9B03073Q00A6CD26F2B717AC03083Q0020E5A54781C47EDF03063Q00E088C98093DA03063Q00B5A3E9A42QE1030E3Q0046696E6446697273744368696C6403083Q00668E367E53873B6403043Q001730EB5E03063Q005FDBD55C453C03073Q00B21CBAB83D37532Q0103043Q00EEC8422C03073Q0095A4AD275C926E030C3Q00DA29041A0809FC20110B150903063Q007B9347707F7A03043Q00E4C88E7803053Q0026ACADE211030A3Q00611838FB41140EE65F1503043Q008F2D714C03093Q009AB41D3FB3901D2BB303043Q005C2QD87C03063Q0069706169727303053Q00537065637303093Q00497356656869636C6503043Q005061727403043Q004E616D6503043Q006837AD5403053Q009D3B52CC20030E3Q00497344657363656E64616E744F66030B3Q0053686F756C64456A65637403063Q00506172656E7403063Q000832E2E3ECF803083Q00D1585E839A898AB3030C3Q00476574412Q7472696275746503063Q0004AEC7771B2703083Q004248C1A41C7E4351030C3Q00CB2DBB4C0264EE3AAD4A0F7203063Q0016874CC8384603063Q00557365724964030E3Q00BB35F02D5EED881FEF2A58F3A43403063Q0081ED5098443D03053Q0056616C756503043Q007479706503083Q0043612Q6C6261636B03083Q0057BD0AF0081E575F03073Q003831C864937C7703083Q00506F736974696F6E03093Q004D61676E6974756465025Q00908A4003043Q006D6174682Q033Q0061627303013Q0059026Q0079C0026Q00694003063Q00EF3FB2F1DE3103043Q0090AC5EDF03043Q000E0AA75703043Q0027446FC2026Q004E40026Q003040025Q00E0754003053Q007461626C6503063Q00696E7365727403023Q00E5B603063Q00D7B6C687A71903043Q00A940F95C03043Q0028ED298A03053Q00F477F5EA4F03053Q002AA7149A9803043Q00736F7274026Q00F03F2Q033Q006D696E026Q00104003023Q005370030C3Q0054726176656C53746174757303063Q00737472696E6703063Q00666F726D6174030D3Q007EF1E207626102BBEC12772C2Q03063Q00412A9EC2221103043Q0044697374026Q002840026Q002640025Q0080414003073Q0052752Q6E696E67030E3Q0047657444657363656E64616E74732Q033Q0049734103083Q00382641091DEC09FA03083Q008E7A47326C4D8D7B030A3Q0043616E436F2Q6C696465010003023Q006F7303053Q00636C6F636B026Q001640026Q00124003063Q004D6F7665546F03043Q007461736B03043Q0077616974029A5Q99A93F03053Q00706169727303053Q007063612Q6C030D3Q0053686F756C64486F747769726503103Q0053686F756C64412Q6C6F77456E74727903073Q00456E61626C6564026Q002240027B14AE47E17AB43F00F4013Q000C7Q0006743Q00050001000100044B3Q000500012Q00548Q00443Q00024Q000C7Q00209F5Q00012Q00293Q0001000200065B3Q001000013Q00044B3Q0010000100209F00013Q000200065B0001001000013Q00044B3Q001000012Q000C000100014Q002D0001000100012Q00547Q00065B3Q001900013Q00044B3Q0019000100209F00013Q000300065B0001001900013Q00044B3Q0019000100209F00013Q0002000674000100190001000100044B3Q001900012Q00443Q00023Q00065900013Q000100042Q00733Q00024Q00733Q00034Q00733Q00044Q00738Q000C000200043Q00209F000200020004000674000200260001000100044B3Q002600012Q000C000200033Q001255000300053Q001255000400064Q00210002000400022Q000C000300033Q001255000400073Q001255000500084Q0021000300050002000680000200320001000300044B3Q003200012Q000C000300033Q001255000400093Q0012550005000A4Q0021000300050002000674000300360001000100044B3Q003600012Q000C000300033Q0012550004000B3Q0012550005000C4Q00210003000500022Q009B000400014Q009B000500034Q009B000600024Q002100040006000200065B0004003D00013Q00044B3Q003D00012Q0044000400024Q000C000500033Q0012550006000D3Q0012550007000E4Q0021000500070002000661000200510001000500044B3Q005100012Q009B000500014Q000C000600033Q0012550007000F3Q001255000800104Q00210006000800022Q000C000700033Q001255000800113Q001255000900124Q0014000700094Q002800053Q00022Q009B000400053Q00065B0004005100013Q00044B3Q005100012Q0044000400024Q000C000500054Q000C000600064Q004E0005000200062Q000C000700073Q0020040007000700132Q000C000900033Q001255000A00143Q001255000B00154Q00140009000B4Q002800073Q00022Q000C000800083Q00065B000800F12Q013Q00044B3Q00F12Q0100065B000600F12Q013Q00044B3Q00F12Q0100065B000700F12Q013Q00044B3Q00F12Q012Q002F00083Q00062Q000C000900033Q001255000A00163Q001255000B00174Q00210009000B00020020100008000900182Q000C000900033Q001255000A00193Q001255000B001A4Q00210009000B00020020100008000900182Q000C000900033Q001255000A001B3Q001255000B001C4Q00210009000B00020020100008000900182Q000C000900033Q001255000A001D3Q001255000B001E4Q00210009000B00020020100008000900182Q000C000900033Q001255000A001F3Q001255000B00204Q00210009000B00020020100008000900182Q000C000900033Q001255000A00213Q001255000B00224Q00210009000B00020020100008000900182Q002F00095Q001290000A00234Q000C000B00083Q00209F000B000B00242Q004E000A0002000C00044B3Q00202Q0100209F000F000E002500065B000F00202Q013Q00044B3Q00202Q0100209F000F000E002600065B000F00202Q013Q00044B3Q00202Q0100209F000F000E002600209F000F000F00272Q000C001000033Q001255001100283Q001255001200294Q0021001000120002000680000F00202Q01001000044B3Q00202Q0100209F000F000E0026002004000F000F002A2Q009B001100074Q0021000F0011000200065B000F00202Q013Q00044B3Q00202Q0100209F000F000E002B000674000F00202Q01000100044B3Q00202Q0100209F000F000E002600209F000F000F002C00209F0010000E00260020040010001000132Q000C001200033Q0012550013002D3Q0012550014002E4Q0014001200144Q002800103Q000200060E001100BD0001000F00044B3Q00BD00010020040011000F002F2Q000C001300033Q001255001400303Q001255001500314Q0014001300154Q002800113Q0002002697001100BB0001001800044B3Q00BB00010020040011000F002F2Q000C001300033Q001255001400323Q001255001500334Q0014001300154Q002800113Q00022Q000C001200063Q00209F001200120034000680001100BC0001001200044B3Q00BC00012Q009E00116Q007E001100013Q00060E001200C50001000F00044B3Q00C500010020040012000F002F2Q000C001400033Q001255001500353Q001255001600364Q0014001400164Q002800123Q000200060E001300D10001000F00044B3Q00D1000100209F0013000F00272Q002200130008001300267D001300D00001001800044B3Q00D000012Q000C001300063Q00209F001300130034000661001200D00001001300044B3Q00D000012Q009E00136Q007E001300013Q00065B001000D600013Q00044B3Q00D6000100209F00140010003700267D001400202Q01001800044B3Q00202Q01000674001100202Q01000100044B3Q00202Q01001290001400383Q00209F0015000E00392Q001B0014000200022Q000C001500033Q0012550016003A3Q0012550017003B4Q0021001500170002000680001400202Q01001500044B3Q00202Q0100209F0014000E002600209F00140014003C00209F00150006003C2Q007500140014001500209F00140014003D002676001400202Q01003E00044B3Q00202Q010012900015003F3Q00209F00150015004000209F0016000E002600209F00160016003C00209F00160016004100209F00170006003C00209F0017001700412Q00750016001600172Q001B00150002000200065B001300F600013Q00044B3Q00F60001001255001600423Q000674001600F70001000100044B3Q00F70001001255001600433Q00065B000F00082Q013Q00044B3Q00082Q0100209F0017000F00272Q000C001800033Q001255001900443Q001255001A00454Q00210018001A0002000661001700072Q01001800044B3Q00072Q0100209F0017000F00272Q000C001800033Q001255001900463Q001255001A00474Q00210018001A0002000680001700082Q01001800044B3Q00082Q01002037001600160048000E7B0049000B2Q01001500044B3Q000B2Q0100206000160016004A0012900017004B3Q00209F00170017004C2Q009B001800094Q002F00193Q00032Q000C001A00033Q001255001B004D3Q001255001C004E4Q0021001A001C00022Q008A0019001A000E2Q000C001A00033Q001255001B004F3Q001255001C00504Q0021001A001C00022Q008A0019001A00142Q000C001A00033Q001255001B00513Q001255001C00524Q0021001A001C00022Q0083001B001400162Q008A0019001A001B2Q004700170019000100067C000A00870001000200044B3Q00870001001290000A004B3Q00209F000A000A00532Q009B000B00093Q00022Q000C00014Q0047000A000C0001001255000A00543Q001290000B003F3Q00209F000B000B0055001255000C00564Q0038000D00094Q0021000B000D0002001255000C00543Q000403000A00F12Q012Q0022000E0009000D00209F000E000E005700209F000F000E002600065B000F00362Q013Q00044B3Q00362Q0100209F000F000E002600209F000F000F002C00065B000F00EF2Q013Q00044B3Q00EF2Q0100209F0010000F002C00065B001000EF2Q013Q00044B3Q00EF2Q012Q000C001000093Q001290001100593Q00209F00110011005A2Q000C001200033Q0012550013005B3Q0012550014005C4Q002100120014000200209F0013000F00272Q002200140009000D00209F00140014005D2Q00210011001400020010770010005800112Q007E001000014Q002200110009000D00209F00110011005D000E7B005E006C2Q01001100044B3Q006C2Q012Q000C0011000A3Q00209F0012000E002600209F00120012003C0012550013005F3Q00065900140002000100022Q00733Q00044Q00873Q000E4Q007E001500014Q00210011001500022Q009B001000113Q0006740010006C2Q01000100044B3Q006C2Q0100209F0011000E002600065B0011006C2Q013Q00044B3Q006C2Q0100209F0011000E002600209F00110011002C00065B0011006C2Q013Q00044B3Q006C2Q012Q000C001100054Q000C001200064Q004E00110002001200065B0012006C2Q013Q00044B3Q006C2Q0100209F00130012003C00209F0014000E002600209F00140014003C2Q007500130013001400209F00130013003D0026760013006C2Q01006000044B3Q006C2Q012Q007E001000014Q000C001100043Q00209F001100110061000674001100722Q01000100044B3Q00722Q012Q0054001100114Q0044001100023Q00065B001000EF2Q013Q00044B3Q00EF2Q0100209F0011000E002600065B001100EF2Q013Q00044B3Q00EF2Q0100209F0011000E002600209F00110011002C00065B001100EF2Q013Q00044B3Q00EF2Q012Q002F00115Q001290001200233Q00209F0013000E002600209F00130013002C0020040013001300622Q0001001300144Q003B00123Q001400044B3Q00902Q010020040017001600632Q000C001900033Q001255001A00643Q001255001B00654Q00140019001B4Q002800173Q000200065B001700902Q013Q00044B3Q00902Q0100209F00170016006600065B001700902Q013Q00044B3Q00902Q0100201000110016001800305C00160066006700067C001200832Q01000200044B3Q00832Q012Q000C001200054Q000C001300064Q004E001200020013001290001400683Q00209F0014001400692Q00290014000100022Q000C001500043Q00209F00150015006100065B001500BD2Q013Q00044B3Q00BD2Q0100065B001200BD2Q013Q00044B3Q00BD2Q0100065B001300BD2Q013Q00044B3Q00BD2Q0100209F0015000E002600065B001500BD2Q013Q00044B3Q00BD2Q0100209F0015000E002600209F00150015002C00065B001500BD2Q013Q00044B3Q00BD2Q0100209F00150013003C00209F0016000E002600209F00160016003C2Q007500150015001600209F00150015003D000E7B006A00BD2Q01001500044B3Q00BD2Q01001290001500683Q00209F0015001500692Q00290015000100022Q0075001500150014002633001500BD2Q01006B00044B3Q00BD2Q0100200400150012006C00209F0017000E002600209F00170017003C2Q00470015001700010012900015006D3Q00209F00150015006E0012550016006F4Q006E00150002000100044B3Q00982Q01001290001500704Q009B001600114Q004E00150002001700044B3Q00CB2Q0100065B001800CA2Q013Q00044B3Q00CA2Q0100209F00190018002C00065B001900CA2Q013Q00044B3Q00CA2Q01001290001900713Q000659001A0003000100012Q00873Q00184Q006E0019000200012Q008200185Q00067C001500C12Q01000100044B3Q00C12Q0100209F0015000E002600065B001500EF2Q013Q00044B3Q00EF2Q0100209F0015000E002600209F00150015002C00065B001500EF2Q013Q00044B3Q00EF2Q0100305C000E0072006700305C000E002B006700305C000E0073001800305C000E007400182Q000C0015000B3Q00209F0016000E00392Q009B0017000E4Q007E001800014Q0047001500180001001255001500543Q001255001600753Q001255001700543Q000403001500EF2Q010012900019006D3Q00209F00190019006E001255001A00764Q006E0019000200012Q000C00195Q00209F0019001900012Q002900190001000200065B001900EE2Q013Q00044B3Q00EE2Q0100209F001A00190002000674001A00EE2Q01000100044B3Q00EE2Q012Q0044001900023Q000419001500E12Q012Q0082000E5Q000419000A002F2Q012Q0054000800084Q0044000800024Q008D3Q00013Q00043Q00103Q00030E3Q0046696E6446697273744368696C6403123Q0094D7DFC0CEA476A3D7DACFFFA44DBAD5C1C403073Q0025D3B6ADA1A9C12Q033Q00497341030B3Q00C53F40D63C7E9CE13F43CD03073Q00D9975A2DB9481B03053Q007063612Q6C026Q00F03F026Q00284003043Q007461736B03043Q0077616974027B14AE47E17AB43F03073Q0052752Q6E696E6703153Q004765744C6F63616C56656869636C655061636B657403053Q004D6F64656C03093Q0050612Q73656E67657202374Q000C00025Q0020040002000200012Q000C000400013Q001255000500023Q001255000600034Q0014000400064Q002800023Q000200065B0002001100013Q00044B3Q001100010020040003000200042Q000C000500013Q001255000600053Q001255000700064Q0014000500074Q002800033Q0002000674000300130001000100044B3Q001300012Q0054000300034Q0044000300023Q001290000300073Q00065900043Q000100032Q00873Q00024Q00878Q00873Q00014Q006E000300020001001255000300083Q001255000400093Q001255000500083Q0004030003003400010012900007000A3Q00209F00070007000B0012550008000C4Q006E0007000200012Q000C000700023Q00209F00070007000D000674000700270001000100044B3Q002700012Q0054000700074Q0044000700024Q000C000700033Q00209F00070007000E2Q002900070001000200065B0007003300013Q00044B3Q0033000100209F00080007000F00065B0008003300013Q00044B3Q0033000100209F000800070010000674000800330001000100044B3Q003300012Q0044000700023Q0004190003001D00012Q0054000300034Q0044000300024Q008D3Q00013Q00013Q00013Q00030A3Q004669726553657276657200064Q000C7Q0020045Q00012Q000C000200014Q000C000300024Q00473Q000300012Q008D3Q00017Q00013Q0003053Q0053636F726502083Q00209F00023Q000100209F000300010001000631000200050001000300044B3Q000500012Q009E00026Q007E000200014Q0044000200024Q008D3Q00017Q00043Q0003073Q0052752Q6E696E6703043Q00506172740003063Q00506172656E7400114Q000C7Q00209F5Q000100065B3Q000F00013Q00044B3Q000F00012Q000C3Q00013Q00209F5Q000200267D3Q000D0001000300044B3Q000D00012Q000C3Q00013Q00209F5Q000200209F5Q00040026973Q000E0001000300044B3Q000E00012Q009E8Q007E3Q00014Q00443Q00024Q008D3Q00017Q00023Q00030A3Q0043616E436F2Q6C6964652Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q00303Q0003043Q006D61746803053Q00636C616D70026Q004840026Q003940025Q00C05240030E3Q0046696E6446697273744368696C64030E3Q002A81F61D361BBBD917340183EB0C03053Q005B75C29F7803083Q00496E7374616E63652Q033Q006E6577030A3Q003B092A1936F9291F132A03073Q00447A7D5E78559103043Q004E616D65030E3Q00283FC65BC5D7A33113C04AE9CDAE03073Q00DA777CAF3EA8B9030E3Q0089F946C1A4E27EC1A9FF4BCDB1E903043Q00A4C59028030B3Q00412Q746163686D656E743003083Q004D6178466F726365024Q0080842E41030A3Q0052656C6174697665546F03043Q00456E756D03123Q004163747561746F7252656C6174697665546F03053Q00576F726C6403063Q00506172656E7403073Q005374652Q70656403073Q00436F2Q6E65637403023Q006F7303053Q00636C6F636B03073Q0052752Q6E696E67026Q00104003083Q00506F736974696F6E03093Q004D61676E6974756465026Q001240030E3Q00566563746F7256656C6F6369747903043Q00556E69742Q033Q006D696E2Q033Q006D6178026Q003240026Q00144003043Q007461736B03043Q007761697402B81E85EB51B89E3F03053Q007063612Q6C03053Q00706169727303163Q00412Q73656D626C794C696E65617256656C6F6369747903073Q00566563746F723303043Q007A65726F04924Q000C00046Q000C000500014Q004E00040002000500065B0004000700013Q00044B3Q00070001000674000500090001000100044B3Q000900012Q007E00066Q0044000600023Q001290000600013Q00209F00060006000200063A0007000E0001000100044B3Q000E0001001255000700033Q001255000800043Q001255000900054Q00210006000900022Q009B000100063Q0020040006000500062Q000C000800023Q001255000900073Q001255000A00084Q00140008000A4Q002800063Q0002000674000600220001000100044B3Q00220001001290000600093Q00209F00060006000A2Q000C000700023Q0012550008000B3Q0012550009000C4Q00210007000900022Q009B000800054Q00210006000800022Q000C000700023Q0012550008000E3Q0012550009000F4Q00210007000900020010770006000D0007001290000700093Q00209F00070007000A2Q000C000800023Q001255000900103Q001255000A00114Q00140008000A4Q002800073Q000200107700070012000600305C000700130014001290000800163Q00209F00080008001700209F0008000800180010770007001500080010770007001900052Q002F00086Q000C000900033Q00209F00090009001A00200400090009001B000659000B3Q000100032Q00733Q00014Q00733Q00024Q00873Q00084Q00210009000B0002001290000A001C3Q00209F000A000A001D2Q0029000A000100022Q007E000B6Q000C000C00043Q00209F000C000C001E00065B000C007200013Q00044B3Q00720001001290000C001C3Q00209F000C000C001D2Q0029000C000100022Q0075000C000C000A00063A000D004D0001000200044B3Q004D0001001255000D001F3Q000667000C00720001000D00044B3Q0072000100065B0003005600013Q00044B3Q005600012Q009B000C00034Q0029000C00010002000674000C00560001000100044B3Q0056000100044B3Q0072000100209F000C00050019000674000C005A0001000100044B3Q005A000100044B3Q0072000100209F000C000500202Q0075000C3Q000C00209F000D000C0021002676000D00610001002200044B3Q006100012Q007E000B00013Q00044B3Q0072000100209F000E000C0024001290000F00013Q00209F000F000F00252Q009B001000013Q001290001100013Q00209F001100110026001255001200273Q00206F0013000D00282Q0014001100134Q0028000F3Q00022Q0081000E000E000F00107700070023000E001290000E00293Q00209F000E000E002A001255000F002B4Q006E000E0002000100044B3Q00420001001290000C002C3Q000659000D0001000100012Q00873Q00074Q006E000C00020001001290000C002C3Q000659000D0002000100012Q00873Q00094Q006E000C00020001001290000C002D4Q009B000D00084Q004E000C0002000E00044B3Q0088000100065B000F008700013Q00044B3Q0087000100209F0010000F001900065B0010008700013Q00044B3Q008700010012900010002C3Q00065900110003000100012Q00873Q000F4Q006E0010000200012Q0082000F5Q00067C000C007E0001000100044B3Q007E000100209F000C0005001900065B000C009000013Q00044B3Q00900001001290000C002F3Q00209F000C000C00300010770005002E000C2Q0044000B00024Q008D3Q00013Q00043Q00093Q0003093Q0043686172616374657203063Q00697061697273030E3Q0047657444657363656E64616E74732Q033Q0049734103083Q00A1F1B98EEDB791E403063Q00D6E390CAEBBD030A3Q0043616E436F2Q6C6964653Q012Q001C4Q000C7Q00209F5Q000100065B3Q001B00013Q00044B3Q001B00010012903Q00024Q000C00015Q00209F0001000100010020040001000100032Q0001000100024Q003B5Q000200044B3Q001900010020040005000400042Q000C000700013Q001255000800053Q001255000900064Q0014000700094Q002800053Q000200065B0005001900013Q00044B3Q0019000100209F00050004000700065B0005001900013Q00044B3Q001900012Q000C000500023Q00201000050004000800305C00040007000900067C3Q000B0001000200044B3Q000B00012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q00030A3Q00446973636F2Q6E65637400044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00023Q00030A3Q0043616E436F2Q6C6964652Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q00073Q00030B3Q0054726176656C546F6B656E026Q00F03F03093Q0054726176656C696E670100030C3Q0054726176656C53746174757303043Q00C4A18B7E03083Q005C8DC5E71B70D333000E4Q000C8Q000C00015Q00209F0001000100010020600001000100020010773Q000100012Q000C7Q00305C3Q000300042Q000C8Q000C000100013Q001255000200063Q001255000300074Q00210001000300020010773Q000500012Q008D3Q00017Q00783Q00030B3Q0054726176656C546F6B656E026Q00F03F03093Q0054726176656C696E673Q010003083Q00506F736974696F6E03093Q004D61676E6974756465026Q00454003153Q004765744C6F63616C56656869636C655061636B6574030C3Q0054726176656C53746174757303063Q00737472696E6703063Q00666F726D6174030C3Q00D5EB8FB391AEBAC4F3D7EBB603053Q00B1869FEAC3026Q001040028Q0003053Q004D6F64656C030E3Q0046696E6446697273744368696C6403063Q0098E538A9C7B803053Q00A9DD8B5FC0030B3Q005072696D6172795061727403043Q005479706503043Q00F68E733603063Q0046BEEB1F5F4203043Q004E616D6503043Q0066696E6403043Q0092E716EF03053Q0085DA827A8600030A3Q0010F6F72QD0A61A35EDE703073Q00585C9F83A4BCC303093Q00A222BE48DCC3DC972503073Q00BDE04EDF2BB78B030D3Q0052617963617374506172616D732Q033Q006E6577030A3Q0046696C7465725479706503043Q00456E756D03113Q005261796361737446696C7465725479706503073Q004578636C75646503083Q0035D52AAF8B0FD53103053Q00E863B042C6031A3Q0046696C74657244657363656E64616E7473496E7374616E63657303093Q0043686172616374657203043Q0074797065030A3Q00736574466F727761726403083Q00EA3426056F84F62203083Q004C8C4148661BED9903023Q006F7303053Q00636C6F636B03043Q006D61746803053Q00636C616D70030B3Q0054726176656C53702Q6564025Q00405540026Q004E40025Q00A06440025Q00C05740025Q0080414003063Q00506172656E7403083Q004CCF18D1C308B14403073Q00DE2ABA76B2B76103043Q0075E9488303043Q00EA3D8C2403043Q0009D8B67B03053Q006F41BDDA12030A3Q006F420F2107598D4A591F03073Q00CF232B7B556B3C03093Q0052A6A1E97258ABB7E103053Q001910CAC08A03063Q00D8C5AAEBA7F103063Q00949DABCD82C903083Q0025C17A2AC5FF2CDA03063Q009643B41449B103073Q00566563746F723303013Q005803013Q005A03103Q00BE2Q13408011144ACD505F03DD1E170403043Q002DED787A026Q00384003043Q00556E69742Q033Q006D6178030A3Q00536B7943727569736559025Q00806B4003013Q0059025Q00804640025Q00805640026Q00204003073Q0052617963617374026Q004440026Q0069C0026Q003240026Q002E40026Q001640026Q0014402Q033Q006D696E026Q003A4002CD5QCCEC3F026Q00F0BF02B81E85EB51B89E3F026Q66D63F026Q00D03F026Q002C40026Q001C40025Q00804BC0025Q00804B40026Q000C40030E3Q00566563746F7256656C6F6369747903063Q00434672616D6503063Q006C2Q6F6B417403043Q007A65726F03043Q007461736B03043Q007761697403083Q00D1FDAC2FC3E1AD2203043Q004CB788C203053Q007063612Q6C03163Q00412Q73656D626C794C696E65617256656C6F6369747903173Q00412Q73656D626C79416E67756C617256656C6F63697479030D3Q004AE7F13010691576EAE739534403073Q00741A868558302F03073Q003FD3B2EDAB771A03063Q00127EA1C084DD04C4023Q000C00046Q000C00055Q00209F0005000500010020600005000500020010770004000100052Q000C00045Q00209F0004000400012Q000C00055Q00305C00050003000400065900053Q000100042Q00733Q00014Q00873Q00044Q00738Q00873Q00013Q00065900060001000100032Q00873Q00034Q00733Q00024Q00878Q000C000700034Q000C000800044Q004E00070002000800065B0007001900013Q00044B3Q001900010006740008001D0001000100044B3Q001D00012Q000C00095Q00305C0009000300052Q007E00096Q0044000900024Q009B000900064Q002900090001000200209F000A000800062Q0075000A0009000A00209F000A000A0007002676000A003E0001000800044B3Q003E00012Q000C000B00053Q00065B000B002C00013Q00044B3Q002C00012Q000C000B00053Q00209F000B000B00092Q0029000B00010002000674000B003E0001000100044B3Q003E00012Q000C000B5Q001290000C000B3Q00209F000C000C000C2Q000C000D00063Q001255000E000D3Q001255000F000E4Q0021000D000F00022Q009B000E000A4Q0021000C000E0002001077000B000A000C2Q000C000B00074Q009B000C00093Q001255000D000F4Q009B000E00054Q0021000B000E00022Q000C000C5Q00305C000C000300052Q0044000B00024Q000C000B00084Q0029000B00010002001255000C00103Q00065B000B008F02013Q00044B3Q008F020100209F000D000B001100065B000D008F02013Q00044B3Q008F020100209F000D000B0011002004000D000D00122Q000C000F00063Q001255001000133Q001255001100144Q0014000F00114Q0028000D3Q0002000674000D00510001000100044B3Q0051000100209F000D000B001100209F000D000D001500065B000D009A02013Q00044B3Q009A020100209F000E000B00162Q000C000F00063Q001255001000173Q001255001100184Q0021000F00110002000661000E00790001000F00044B3Q0079000100209F000E000B001100209F000E000E0019002004000E000E001A2Q000C001000063Q0012550011001B3Q0012550012001C4Q0014001000124Q0028000E3Q0002002697000E00790001001D00044B3Q0079000100209F000E000B001100209F000E000E0019002004000E000E001A2Q000C001000063Q0012550011001E3Q0012550012001F4Q0014001000124Q0028000E3Q0002002697000E00790001001D00044B3Q0079000100209F000E000B001100209F000E000E0019002004000E000E001A2Q000C001000063Q001255001100203Q001255001200214Q0014001000124Q0028000E3Q0002002697000E00790001001D00044B3Q007900012Q009E000E6Q007E000E00014Q0054000F00113Q00065900120002000100042Q00873Q00104Q00873Q00114Q00873Q000F4Q00733Q00063Q001290001300223Q00209F0013001300232Q0029001300010002001290001400253Q00209F00140014002600209F0014001400270010770013002400142Q000C001400093Q0020040014001400122Q000C001600063Q001255001700283Q001255001800294Q0014001600184Q002800143Q00022Q002F001500033Q00209F0016000B00112Q009B001700144Q000C001800043Q00209F00180018002B2Q00180015000300010010770013002A00152Q009B001500124Q009B0016000D4Q006E001500020001000674000E00AC0001000100044B3Q00AC00012Q000C0015000A3Q00065B001500AC00013Q00044B3Q00AC00010012900015002C4Q000C0016000A3Q00209F00160016002D2Q001B0015000200022Q000C001600063Q0012550017002E3Q0012550018002F4Q0021001600180002000680001500AC0001001600044B3Q00AC00012Q000C0015000B4Q000C0016000A3Q00209F00160016002D2Q007E001700014Q0047001500170001001255001500023Q00209F0016000D0006001255001700103Q001290001800303Q00209F0018001800312Q0029001800010002001290001900323Q00209F0019001900332Q000C001A00013Q00209F001A001A0034000674001A00B90001000100044B3Q00B90001001255001A00353Q001255001B00363Q00065B000E00BF00013Q00044B3Q00BF0001001255001C00373Q000674001C00C00001000100044B3Q00C00001001255001C00384Q00210019001C00022Q009B001A00054Q0029001A0001000200065B001A006602013Q00044B3Q00660201001290001A00303Q00209F001A001A00312Q0029001A000100022Q0075001A001A0018002633001A00660201003900044B3Q006602012Q000C001A00053Q00065B001A00D100013Q00044B3Q00D100012Q000C001A00053Q00209F001A001A00092Q0029001A0001000200065B001A00DA00013Q00044B3Q00DA000100209F001B001A001100065B001B00DA00013Q00044B3Q00DA000100209F001B001A001100209F001B001B003A000674001B00522Q01000100044B3Q00522Q01002633000C00660201000200044B3Q00660201002060000C000C0002000674000E00F10001000100044B3Q00F100012Q000C001B000A3Q00065B001B00F100013Q00044B3Q00F10001001290001B002C4Q000C001C000A3Q00209F001C001C002D2Q001B001B000200022Q000C001C00063Q001255001D003B3Q001255001E003C4Q0021001C001E0002000680001B00F10001001C00044B3Q00F100012Q000C001B000B4Q000C001C000A3Q00209F001C001C002D2Q007E001D6Q0047001B001D00012Q000C001B00084Q0029001B000100022Q009B001A001B3Q00065B001A006602013Q00044B3Q0066020100209F001B001A001100065B001B006602013Q00044B3Q006602012Q009B000B001A3Q00209F001B000B00162Q000C001C00063Q001255001D003D3Q001255001E003E4Q0021001C001E0002000661001B00202Q01001C00044B3Q00202Q0100209F001B000B001100209F001B001B0019002004001B001B001A2Q000C001D00063Q001255001E003F3Q001255001F00404Q0014001D001F4Q0028001B3Q0002002697001B00202Q01001D00044B3Q00202Q0100209F001B000B001100209F001B001B0019002004001B001B001A2Q000C001D00063Q001255001E00413Q001255001F00424Q0014001D001F4Q0028001B3Q0002002697001B00202Q01001D00044B3Q00202Q0100209F001B000B001100209F001B001B0019002004001B001B001A2Q000C001D00063Q001255001E00433Q001255001F00444Q0014001D001F4Q0028001B3Q0002002697001B00202Q01001D00044B3Q00202Q012Q009E000E6Q007E000E00013Q00209F001B000B0011002004001B001B00122Q000C001D00063Q001255001E00453Q001255001F00464Q0014001D001F4Q0028001B3Q000200063A000D002C2Q01001B00044B3Q002C2Q0100209F001B000B001100209F000D001B001500065B000D006602013Q00044B3Q006602012Q002F001B00033Q00209F001C000B00112Q009B001D00144Q000C001E00043Q00209F001E001E002B2Q0018001B000300010010770013002A001B2Q009B001B00124Q009B001C000D4Q006E001B00020001000674000E00522Q01000100044B3Q00522Q012Q000C001B000A3Q00065B001B00522Q013Q00044B3Q00522Q01001290001B002C4Q000C001C000A3Q00209F001C001C002D2Q001B001B000200022Q000C001C00063Q001255001D00473Q001255001E00484Q0021001C001E0002000680001B00522Q01001C00044B3Q00522Q012Q000C001B000B4Q000C001C000A3Q00209F001C001C002D2Q007E001D00014Q0047001B001D000100044B3Q00522Q0100044B3Q0066020100044B3Q00522Q0100044B3Q0066020100044B3Q00522Q0100044B3Q0066020100065B000D006602013Q00044B3Q0066020100209F001B000D003A000674001B00582Q01000100044B3Q00582Q0100044B3Q006602012Q009B001B00064Q0029001B000100022Q009B0009001B3Q00209F001B000D0006001290001C00493Q00209F001C001C002300209F001D0009004A00209F001E001B004A2Q0075001D001D001E001255001E00103Q00209F001F0009004B00209F0020001B004B2Q0075001F001F00202Q0021001C001F000200209F001D001C00072Q0075001E0009001B00209F001E001E00072Q000C001F5Q0012900020000B3Q00209F00200020000C2Q000C002100063Q0012550022004C3Q0012550023004D4Q00210021002300022Q009B0022001E4Q0021002000220002001077001F000A0020002676001D00762Q01004E00044B3Q00762Q0100044B3Q0066020100209F001F001C004F001290002000493Q00209F00200020002300209F0021001F004B2Q0069002100213Q001255002200103Q00209F0023001F004A2Q00210020002300022Q009B0021001F4Q0054002200223Q00065B000E00982Q013Q00044B3Q00982Q01001290002300323Q00209F0023002300502Q000C002400013Q00209F002400240051000674002400892Q01000100044B3Q00892Q01001255002400523Q001290002500323Q00209F00250025005000209F0026001B005300209F0027000900532Q00210025002700020020600025002500542Q0021002300250002002633001D00962Q01005500044B3Q00962Q0100209F00240009005300206000240024005600063A002200972Q01002400044B3Q00972Q012Q009B002200233Q00044B3Q004002012Q000C002300093Q002004002300230057001290002500493Q00209F00250025002300209F0026001B004A00209F0027001B005300206000270027005800209F0028001B004B2Q0021002500280002001290002600493Q00209F002600260023001255002700103Q001255002800593Q001255002900104Q00210026002900022Q009B002700134Q00210023002700022Q000C002400093Q002004002400240057001290002600493Q00209F00260026002300209F0027001B004A00209F0028001F004A00206F00280028005A2Q008300270027002800209F0028001B005300206000280028005800209F0029001B004B00209F002A001F004B00206F002A002A005A2Q008300290029002A2Q0021002600290002001290002700493Q00209F002700270023001255002800103Q001255002900593Q001255002A00104Q00210027002A00022Q009B002800134Q0021002400280002001290002500323Q00209F0025002500500012550026005B3Q00065B002300C92Q013Q00044B3Q00C92Q0100209F00270023000600209F002700270053000674002700CA2Q01000100044B3Q00CA2Q010012550027005A4Q0021002500270002001290002600323Q00209F0026002600500012550027005B3Q00065B002400D42Q013Q00044B3Q00D42Q0100209F00280024000600209F002800280053000674002800D52Q01000100044B3Q00D52Q012Q009B002800254Q0021002600280002001290002700323Q00209F0027002700502Q009B002800254Q009B002900264Q002100270029000200206000220027005C2Q000C002700093Q002004002700270057001290002900493Q00209F002900290023001255002A00103Q001255002B00023Q001255002C00104Q00210029002C00022Q00830029001B002900206F002A001F004E2Q009B002B00134Q00210027002B00022Q000C002800093Q00200400280028005700206F002A0020005D2Q0075002A001B002A001290002B00493Q00209F002B002B0023001255002C00103Q001255002D00023Q001255002E00104Q0021002B002E00022Q0083002A002A002B00206F002B001F004E2Q009B002C00134Q00210028002C00022Q000C002900093Q00200400290029005700206F002B0020005D2Q0083002B001B002B001290002C00493Q00209F002C002C0023001255002D00103Q001255002E00023Q001255002F00104Q0021002C002F00022Q0083002B002B002C00206F002C001F004E2Q009B002D00134Q00210029002D00020006740027000A0201000100044B3Q000A02010006740028000A0201000100044B3Q000A020100065B0029002B02013Q00044B3Q002B0201001290002A00323Q00209F002A002A005E002060002B0025005F001290002C00323Q00209F002C002C00502Q009B002D00223Q00209F002E001B0053002060002E002E005A2Q0014002C002E4Q0028002A3Q00022Q009B0022002A3Q00065B0028001E02013Q00044B3Q001E02010006740029001E0201000100044B3Q001E020100206F002A002000602Q0083002A001F002A00209F0021002A004F001255001500023Q00044B3Q002B020100065B0029002702013Q00044B3Q00270201000674002800270201000100044B3Q0027020100206F002A002000602Q0075002A001F002A00209F0021002A004F001255001500613Q00044B3Q002B020100206F002A002000602Q0081002A002A00152Q0083002A001F002A00209F0021002A004F2Q0075002A001B001600209F002A002A0007002633002A003E0201000200044B3Q003E0201002060001700170062000E7B006300400201001700044B3Q004002012Q0081002A0020001500206F002B001F00642Q0083002A002A002B00209F0021002A004F001290002A00323Q00209F002A002A005E002060002B0025004E00209F002C001B0053002060002C002C00652Q0021002A002C00022Q009B0022002A3Q00044B3Q00400201001255001700104Q009B0016001B3Q001290002300323Q00209F00230023003300209F0024001B00532Q007500240022002400206F002400240066001255002500673Q001255002600684Q0021002300260002001290002400323Q00209F00240024005E2Q009B002500193Q001290002600323Q00209F002600260050001255002700393Q00206F0028001D00692Q0014002600284Q002800243Q0002001290002500493Q00209F00250025002300209F00260021004A2Q00810026002600242Q009B002700233Q00209F00280021004B2Q00810028002800242Q00210025002800020010770010006A00250012900025006B3Q00209F00250025006C001290002600493Q00209F00260026006D2Q009B002700214Q00210025002700020010770011006B00250012900025006E3Q00209F00250025006F001255002600624Q006E00250002000100044B3Q00C10001000674000E007A0201000100044B3Q007A02012Q000C001A000A3Q00065B001A007A02013Q00044B3Q007A0201001290001A002C4Q000C001B000A3Q00209F001B001B002D2Q001B001A000200022Q000C001B00063Q001255001C00703Q001255001D00714Q0021001B001D0002000680001A007A0201001B00044B3Q007A02012Q000C001A000B4Q000C001B000A3Q00209F001B001B002D2Q007E001C6Q0047001A001C0001001290001A00723Q000659001B0003000100012Q00873Q00104Q006E001A00020001001290001A00723Q000659001B0004000100012Q00873Q00114Q006E001A0002000100065B000D008D02013Q00044B3Q008D020100209F001A000D003A00065B001A008D02013Q00044B3Q008D0201001290001A00493Q00209F001A001A006D001077000D0073001A001290001A00493Q00209F001A001A006D001077000D0074001A2Q0082000E5Q00044B3Q009A02012Q000C000D6Q000C000E00063Q001255000F00753Q001255001000764Q0021000E00100002001077000D000A000E2Q000C000D00074Q009B000E00093Q001255000F00664Q009B001000054Q0047000D0010000100267D0002009E0201000500044B3Q009E02012Q000C000D000C4Q002D000D000100012Q000C000D5Q00305C000D000300052Q000C000D6Q000C000E00063Q001255000F00773Q001255001000784Q0021000E00100002001077000D000A000E2Q000C000D00034Q000C000E00044Q004E000D0002000E2Q009B000F00064Q0029000F000100022Q009B0009000F3Q00060E000F00C20201000E00044B3Q00C20201001290000F00493Q00209F000F000F002300209F0010000E000600209F00100010004A001255001100103Q00209F0012000E000600209F00120012004B2Q0021000F00120002001290001000493Q00209F00100010002300209F00110009004A001255001200103Q00209F00130009004B2Q00210010001300022Q0075000F000F001000209F000F000F0007002646000F00C10201006800044B3Q00C102012Q009E000F6Q007E000F00014Q0044000F00024Q008D3Q00013Q00053Q00023Q0003073Q0052752Q6E696E67030B3Q0054726176656C546F6B656E00134Q000C7Q00209F5Q000100065B3Q001100013Q00044B3Q001100012Q000C3Q00014Q000C000100023Q00209F0001000100020006803Q000F0001000100044B3Q000F00012Q000C3Q00033Q00065B3Q001000013Q00044B3Q001000012Q000C3Q00034Q00293Q0001000200044B3Q001100012Q009E8Q007E3Q00014Q00443Q00024Q008D3Q00017Q00013Q0003063Q00506172656E7400104Q000C7Q00065B3Q000D00013Q00044B3Q000D00012Q000C7Q00209F5Q000100065B3Q000D00013Q00044B3Q000D00012Q000C3Q00014Q000C00016Q001B3Q0002000200065B3Q000D00013Q00044B3Q000D00012Q00443Q00024Q000C3Q00024Q00443Q00024Q008D3Q00017Q00223Q0003053Q007063612Q6C030E3Q0046696E6446697273744368696C64030D3Q0011DF8313CC20E5A417D70FE89E03053Q00A14E9CEA7603083Q00496E7374616E63652Q033Q006E6577030A3Q0086A32QDDA4BFC4D9A9A303043Q00BCC7D7A903043Q004E616D65030D3Q00C32A567EE5F210717AFEDD1D4B03053Q00889C693F1B030E3Q00378577311A9E4F3117837A3D0F9503043Q00547BEC19030C3Q00CFA8A312A1BBE9A5AB01808303063Q00D590EBCA77CC030B3Q00412Q746163686D656E743003083Q004D6178466F726365024Q00652QCD41030A3Q0052656C6174697665546F03043Q00456E756D03123Q004163747561746F7252656C6174697665546F03053Q00576F726C6403063Q00506172656E7403103Q000214D72D260C5F2A1DD03E2937442C1603073Q002D4378BE4A4843030C3Q001F01E4A0F486F7C72134CC8A03083Q008940428DC599E88E03043Q004D6F646503183Q004F7269656E746174696F6E416C69676E6D656E744D6F6465030D3Q004F6E65412Q746163686D656E7403093Q004D6178546F72717565024Q0084D79741030E3Q00526573706F6E736976656E652Q73026Q00444001604Q000C00015Q00065B0001000900013Q00044B3Q00090001001290000100013Q00065900023Q000100012Q00738Q006E0001000200012Q0054000100014Q004D00016Q000C000100013Q00065B0001001200013Q00044B3Q00120001001290000100013Q00065900020001000100012Q00733Q00014Q006E0001000200012Q0054000100014Q004D000100013Q00200400013Q00022Q000C000300033Q001255000400033Q001255000500044Q0014000300054Q002800013Q0002000674000100220001000100044B3Q00220001001290000100053Q00209F0001000100062Q000C000200033Q001255000300073Q001255000400084Q00210002000400022Q009B00036Q00210001000300022Q004D000100024Q000C000100024Q000C000200033Q0012550003000A3Q0012550004000B4Q0021000200040002001077000100090002001290000100053Q00209F0001000100062Q000C000200033Q0012550003000C3Q0012550004000D4Q0014000200044Q002800013Q00022Q004D00016Q000C00016Q000C000200033Q0012550003000E3Q0012550004000F4Q00210002000400020010770001000900022Q000C00016Q000C000200023Q0010770001001000022Q000C00015Q00305C0001001100122Q000C00015Q001290000200143Q00209F00020002001500209F0002000200160010770001001300022Q000C00015Q001077000100173Q001290000100053Q00209F0001000100062Q000C000200033Q001255000300183Q001255000400194Q0014000200044Q002800013Q00022Q004D000100014Q000C000100014Q000C000200033Q0012550003001A3Q0012550004001B4Q00210002000400020010770001000900022Q000C000100014Q000C000200023Q0010770001001000022Q000C000100013Q001290000200143Q00209F00020002001D00209F00020002001E0010770001001C00022Q000C000100013Q00305C0001001F00202Q000C000100013Q00305C0001002100222Q000C000100013Q001077000100174Q008D3Q00013Q00023Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900074Q000C7Q00065B3Q000600013Q00044B3Q000600012Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900074Q000C7Q00065B3Q000600013Q00044B3Q000600012Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00043Q0003053Q00537065637303063Q0069706169727303083Q004973506C61796572030A3Q00506C617965724E616D65011A4Q000C00015Q00065B0001000700013Q00044B3Q000700012Q000C00015Q00209F000100010001000674000100090001000100044B3Q000900012Q0054000100014Q0044000100023Q001290000100024Q000C00025Q00209F0002000200012Q004E00010002000300044B3Q0015000100209F00060005000300065B0006001500013Q00044B3Q0015000100209F0006000500040006800006001500013Q00044B3Q001500012Q0044000500023Q00067C0001000E0001000200044B3Q000E00012Q0054000100014Q0044000100024Q008D3Q00017Q001E3Q00030E3Q0046696E6446697273744368696C6403083Q00692DA60D55532DBD03053Q00363F48CE6403063Q00697061697273030B3Q004765744368696C6472656E030E3Q0047657444657363656E64616E74732Q033Q0049734103083Q00EA58567FD57ADA4D03063Q001BA839251A8503043Q004E616D6503043Q001EAF7DBC03053Q00B74DCA1CC803043Q0066696E6403093Q0027329A1B123D8E0D0503043Q00687753E9030A3Q00C5F4263B46E7D6262F4603053Q002395984742030B3Q002AFC50B9341EDE43BC2F1C03053Q005A798822D003053Q0056616C7565026Q00324003043Q00F40B540A03043Q007EA76E3503063Q000D1C2FE1D92D03063Q005F5D704E98BC03083Q00E3F49610D4BFC0D503073Q00B2A195E57584DE2Q0103083Q00506F736974696F6E03093Q004D61676E697475646501853Q0006743Q00040001000100044B3Q000400012Q0054000100024Q0032000100034Q000C00015Q0020040001000100012Q000C000300013Q001255000400023Q001255000500034Q0014000300054Q002800013Q00020006740001000F0001000100044B3Q000F00012Q0054000200034Q0032000200033Q001290000200043Q0020040003000100052Q0001000300044Q003B00023Q000400044B3Q004A0001001290000700043Q0020040008000600062Q0001000800094Q003B00073Q000900044B3Q00480001002004000C000B00072Q000C000E00013Q001255000F00083Q001255001000094Q0014000E00104Q0028000C3Q000200065B000C004800013Q00044B3Q0048000100209F000C000B000A2Q000C000D00013Q001255000E000B3Q001255000F000C4Q0021000D000F0002000661000C00310001000D00044B3Q0031000100209F000C000B000A002004000C000C000D2Q000C000E00013Q001255000F000E3Q0012550010000F4Q0014000E00104Q0028000C3Q000200065B000C004800013Q00044B3Q00480001002004000C000B00012Q000C000E00013Q001255000F00103Q001255001000114Q0014000E00104Q0028000C3Q000200065B000C004800013Q00044B3Q00480001002004000D000C00072Q000C000F00013Q001255001000123Q001255001100134Q0014000F00114Q0028000D3Q000200065B000D004800013Q00044B3Q0048000100209F000D000C001400209F000E3Q000A000680000D00480001000E00044B3Q004800012Q009B000D00064Q009B000E000B4Q0032000D00033Q00067C000700190001000200044B3Q0019000100067C000200140001000200044B3Q001400012Q000C000200024Q009B00036Q001B00020002000200065B0002008200013Q00044B3Q008200012Q0054000300043Q001255000500153Q001290000600043Q0020040007000100052Q0001000700084Q003B00063Q000800044B3Q007D0001002004000B000A00012Q000C000D00013Q001255000E00163Q001255000F00174Q0014000D000F4Q0028000B3Q000200060E000C00660001000B00044B3Q00660001002004000C000B00012Q000C000E00013Q001255000F00183Q001255001000194Q0014000E00104Q0028000C3Q000200065B000B007D00013Q00044B3Q007D0001002004000D000B00072Q000C000F00013Q0012550010001A3Q0012550011001B4Q0014000F00114Q0028000D3Q000200065B000D007D00013Q00044B3Q007D000100065B000C007D00013Q00044B3Q007D000100209F000D000C0014002697000D007D0001001C00044B3Q007D000100209F000D000B001D2Q0075000D000D000200209F000D000D001E000667000D007D0001000500044B3Q007D00012Q009B0005000D4Q009B0003000A4Q009B0004000B3Q00067C000600580001000200044B3Q005800012Q009B000600034Q009B000700044Q0032000600034Q0054000300044Q0032000300034Q008D3Q00017Q00113Q0003093Q0043686172616374657203093Q00A0DAD3A8A203A0259B03083Q0043E8BBBDCCC176C603053Q00537065637303063Q0069706169727303093Q00497356656869636C6503043Q005061727403083Q00506F736974696F6E03093Q004D61676E6974756465026Q00364003043Q007479706503083Q0043612Q6C6261636B03083Q008D3BBB232F0BE08503073Q008FEB4ED5405B62030B3Q0053686F756C64456A6563742Q0103073Q00456E61626C656401513Q00065B3Q000500013Q00044B3Q0005000100209F00013Q0001000674000100060001000100044B3Q000600012Q008D3Q00014Q000C00016Q000C000200013Q001255000300023Q001255000400034Q0014000200044Q002700013Q00012Q000C000100024Q009B00026Q004E0001000200022Q000C000300033Q00065B0003001800013Q00044B3Q0018000100065B0002001800013Q00044B3Q001800012Q000C000300044Q000C000400034Q009B000500024Q00470003000500012Q000C000300053Q00065B0003005000013Q00044B3Q005000012Q000C000300053Q00209F00030003000400065B0003005000013Q00044B3Q005000012Q000C000300064Q009B00046Q001B00030002000200065B0003005000013Q00044B3Q00500001001290000400054Q000C000500053Q00209F0005000500042Q004E00040002000600044B3Q004E000100209F00090008000600065B0009004E00013Q00044B3Q004E000100209F00090008000700065B0009004E00013Q00044B3Q004E000100209F000900080007000661000900380001000200044B3Q0038000100209F00090008000700209F0009000900082Q007500090009000300209F0009000900090026760009004E0001000A00044B3Q004E00010012900009000B3Q00209F000A0008000C2Q001B0009000200022Q000C000A00013Q001255000B000D3Q001255000C000E4Q0021000A000C00020006800009004E0001000A00044B3Q004E000100209F00090008000F000674000900470001000100044B3Q0047000100209F0009000800070006800009004E0001000200044B3Q004E000100305C0008000F001000305C0008001100102Q000C000900043Q00209F000A0008000C2Q009B000B00084Q007E000C00014Q00470009000C000100067C000400290001000200044B3Q002900012Q008D3Q00017Q002B3Q0003093Q0043686172616374657203153Q004765744C6F63616C56656869636C655061636B657403093Q004175746F456A656374030C3Q00476574412Q7472696275746503093Q00A446B2EC78BF8E448103063Q00D6ED28E489102Q0103043Q007461736B03043Q007761697402295C8FC2F528CC3F03093Q00ACEDD9DC0BAF86EFEA03063Q00C6E5838FB963020AD7A3703D0AC73F03083Q00506F736974696F6E03093Q004D61676E6974756465026Q002640025Q00804B40026Q66F63F03083Q004175746F5461736503053Q00658DBB764303043Q001331ECC803103Q004765744C6F63616C457175692Q70656403043Q007479706503043Q005461736503083Q00F822F8B4F0B3F13903063Q00DA9E5796D784030D3Q004D6F757365506F736974696F6E029A5Q99B93F030E3Q004175746F457175697043752Q667303093Q00CDA7B4C38BF9E3A0A903063Q008C85C6DAA7E803043Q004E616D6503083Q004475726174696F6E028Q0003053Q0054696D65640100030C3Q0053686F756C64412Q7265737403073Q00456E61626C656403083Q0043612Q6C6261636B03083Q00B33BBA7E90BC21BA03053Q00E4D54ED41D027B14AE47E17AC43F03053Q007063612Q6C01BC3Q00065B3Q000500013Q00044B3Q0005000100209F00013Q0001000674000100070001000100044B3Q000700012Q007E00016Q0044000100024Q000C00016Q009B00026Q001B0001000200020006740001000E0001000100044B3Q000E00012Q007E00026Q0044000200024Q000C000200013Q00065B0002001800013Q00044B3Q001800012Q000C000200013Q00209F0002000200022Q002900020001000200065B0002001800013Q00044B3Q001800012Q000C000200024Q002D0002000100012Q000C000200033Q00209F00020002000300065B0002003F00013Q00044B3Q003F000100209F00023Q00010020040002000200042Q000C000400043Q001255000500053Q001255000600064Q0014000400064Q002800023Q00020026970002003F0001000700044B3Q003F00012Q000C000200054Q009B00036Q006E000200020001001290000200083Q00209F0002000200090012550003000A4Q006E00020002000100209F00023Q000100065B0002003F00013Q00044B3Q003F000100209F00023Q00010020040002000200042Q000C000400043Q0012550005000B3Q0012550006000C4Q0014000400064Q002800023Q00020026970002003F0001000700044B3Q003F00012Q000C000200054Q009B00036Q006E000200020001001290000200083Q00209F0002000200090012550003000D4Q006E0002000200012Q000C00026Q009B00036Q001B0002000200022Q000C000300064Q000C000400074Q004E00030002000400065B0002005600013Q00044B3Q0056000100065B0004005600013Q00044B3Q0056000100209F00050004000E2Q007500050002000500209F00050005000F000E7B001000560001000500044B3Q005600012Q000C000500084Q009B000600023Q001255000700113Q001255000800123Q00065900093Q000100022Q00733Q00034Q00878Q00470005000900012Q000C000500033Q00209F00050005001300065B0005008700013Q00044B3Q008700012Q000C000500093Q00065B0005008700013Q00044B3Q008700012Q000C0005000A4Q000C000600043Q001255000700143Q001255000800154Q0014000600084Q002800053Q000200065B0005008700013Q00044B3Q008700012Q000C0005000B3Q00065B0005006B00013Q00044B3Q006B00012Q000C0005000B3Q00209F0005000500162Q00290005000100022Q000C00066Q009B00076Q001B000600020002000674000600710001000100044B3Q007100012Q009B000600013Q00065B0005008200013Q00044B3Q00820001001290000700173Q00209F0008000500182Q001B0007000200022Q000C000800043Q001255000900193Q001255000A001A4Q00210008000A0002000680000700820001000800044B3Q008200010010770005001B00062Q000C0007000C3Q00065900080001000100022Q00873Q00054Q00733Q00044Q006E000700020001001290000700083Q00209F0007000700090012550008001C4Q006E0007000200012Q008200056Q000C000500033Q00209F00050005001D00065B0005009100013Q00044B3Q009100012Q000C0005000A4Q000C000600043Q0012550007001E3Q0012550008001F4Q0014000600084Q002700053Q00012Q000C0005000D3Q00209F00063Q00202Q001B00050002000200065B000500B900013Q00044B3Q00B9000100305C00050021002200305C00050023002400305C00050025000700305C000500260007001290000600173Q00209F0007000500272Q001B0006000200022Q000C000700043Q001255000800283Q001255000900294Q0021000700090002000680000600B90001000700044B3Q00B900012Q000C0006000C3Q00209F0007000500272Q009B000800054Q007E00096Q0047000600090001001290000600083Q00209F0006000600090012550007002A4Q006E0006000200012Q000C0006000C3Q00209F0007000500272Q009B000800054Q007E000900014Q00470006000900012Q000C0006000E3Q00065B000600B700013Q00044B3Q00B700010012900006002B4Q000C0007000E4Q006E0006000200012Q007E000600014Q0044000600024Q007E00066Q0044000600024Q008D3Q00013Q00023Q00033Q0003073Q0052752Q6E696E6703063Q00506172656E742Q000C4Q000C7Q00209F5Q000100065B3Q000A00013Q00044B3Q000A00012Q000C3Q00013Q00209F5Q00020026973Q00090001000300044B3Q000900012Q009E8Q007E3Q00014Q00443Q00024Q008D3Q00017Q00063Q0003043Q0054617365030D3Q00CE0DDCF01F2CDDEE0AEDFB262703073Q00AD9B7EB982564203043Q00456E756D030D3Q0055736572496E70757454797065030C3Q004D6F75736542752Q746F6E31000D4Q000C7Q0020045Q00012Q002F00023Q00012Q000C000300013Q001255000400023Q001255000500034Q0021000300050002001290000400043Q00209F00040004000500209F0004000400062Q008A0002000300042Q00473Q000200012Q008D3Q00017Q001E3Q0003063Q00697061697273030A3Q00476574506C617965727303093Q0043686172616374657203153Q0046696E6446697273744368696C644F66436C612Q7303083Q00AF59BB04E58845B203053Q008BE72CD665030C3Q00476574412Q74726962757465030C3Q00F1EE157611BF3515CCE9004D03083Q0076B98F663E70D1512Q0103083Q007F6220EBAC1B1D3403083Q00583C104986C5757C03063Q004865616C7468028Q0003093Q00426F756E74794D617003043Q004E616D6503083Q00506F736974696F6E03093Q004D61676E6974756465024Q008087C34003053Q007461626C6503063Q00696E7365727403063Q0060E6F9D1444203053Q0021308A98A82Q033Q0042192303063Q005712765031A103063Q006E11CFAEA45503053Q00D02C7EBAC003043Q00D313B7D203083Q002E977AC4A6749CA903043Q00736F7274006C4Q000C8Q002D3Q000100012Q000C3Q00014Q000C000100024Q004E3Q000200012Q002F00025Q001290000300014Q000C000400033Q0020040004000400022Q0001000400054Q003B00033Q000500044B3Q006300012Q000C000800023Q000661000700630001000800044B3Q006300012Q000C000800044Q009B000900074Q001B00080002000200209F00090007000300060E000A001B0001000900044B3Q001B0001002004000A000900042Q000C000C00053Q001255000D00053Q001255000E00064Q0014000C000E4Q0028000A3Q000200060E000B00270001000900044B3Q00270001002004000B000900072Q000C000D00053Q001255000E00083Q001255000F00094Q0014000D000F4Q0028000B3Q000200267D000B00260001000A00044B3Q002600012Q009E000B6Q007E000B00014Q000C000C00053Q001255000D000B3Q001255000E000C4Q0021000C000E0002000680000800630001000C00044B3Q0063000100065B0009006300013Q00044B3Q0063000100065B000A006300013Q00044B3Q0063000100209F000C000A000D000E7B000E00630001000C00044B3Q00630001000674000B00630001000100044B3Q006300012Q000C000C00064Q009B000D00074Q001B000C0002000200065B000C006300013Q00044B3Q006300012Q000C000D00073Q00209F000D000D000F00209F000E000700102Q0022000D000D000E000674000D00420001000100044B3Q00420001001255000D000E3Q00065B0001004900013Q00044B3Q0049000100209F000E000100112Q0075000E000C000E00209F000E000E0012000674000E004A0001000100044B3Q004A0001001255000E00133Q001290000F00143Q00209F000F000F00152Q009B001000024Q002F00113Q00042Q000C001200053Q001255001300163Q001255001400174Q00210012001400022Q008A0011001200072Q000C001200053Q001255001300183Q001255001400194Q00210012001400022Q008A00110012000C2Q000C001200053Q0012550013001A3Q0012550014001B4Q00210012001400022Q008A00110012000D2Q000C001200053Q0012550013001C3Q0012550014001D4Q00210012001400022Q008A00110012000E2Q0047000F0011000100067C0003000C0001000200044B3Q000C0001001290000300143Q00209F00030003001E2Q009B000400023Q00022Q00056Q00470003000500012Q0044000200024Q008D3Q00013Q00013Q00013Q0003043Q004469737402083Q00209F00023Q000100209F000300010001000631000200050001000300044B3Q000500012Q009E00026Q007E000200014Q0044000200024Q008D3Q00017Q000B3Q00030E3Q0046696E6446697273744368696C64030C3Q00D7E24418FEF7F4750EFAF1E803053Q009B858D267A03063Q00697061697273030B3Q004765744368696C6472656E03083Q00746F6E756D62657203043Q004E616D652Q033Q0049734103093Q00132BA0544A5DA4362F03073Q00C5454ACC212F1F03053Q0056616C756500224Q000C7Q0020045Q00012Q000C000200013Q001255000300023Q001255000400034Q0014000200044Q00285Q00022Q002F00015Q00065B3Q002000013Q00044B3Q00200001001290000200043Q00200400033Q00052Q0001000300044Q003B00023Q000400044B3Q001E0001001290000700063Q00209F0008000600072Q001B00070002000200065B0007001E00013Q00044B3Q001E00010020040008000600082Q000C000A00013Q001255000B00093Q001255000C000A4Q0014000A000C4Q002800083Q000200065B0008001E00013Q00044B3Q001E000100209F00080006000B2Q008A00010007000800067C0002000F0001000200044B3Q000F00012Q0044000100024Q008D3Q00017Q00323Q0003053Q005370656373028Q0003063Q0069706169727303083Q004973506C6179657203093Q00497356656869636C6503043Q005061727403043Q007479706503083Q0043612Q6C6261636B03083Q00F65A5484E446558903043Q00E7902F3A03083Q00746F737472696E6703043Q004E616D652Q033Q0080D7D803083Q0059D2B8BA15785DAF03073Q00925C70D97C39A503063Q005AD1331CB519030A3Q00FF6B52E0FFF36956FABA03053Q00DFB01B378E03043Q000BABCBBB03043Q00D544DBAE030A3Q0028F222E421851B7004F203083Q001F6B8043874AA55F03103Q00FCE1EF4C43BDDDA8CF4842A4CAE1E85403063Q00D1B8889C2D2103083Q0028D87006F826FC5803053Q00D867A81568030D3Q0057BD46AA389E4BB16CB946B66B03043Q00C418CD2303043Q0066696E6403043Q000999E20403043Q00664EEB8303053Q00D83C31454C03083Q00549A4E54242759D703043Q00CDF45A5403053Q00659D81363803053Q002DA58BA82603063Q00197DC9EACB4303053Q007063612Q6C03063Q00747970656F6603073Q004FF11B171B354003073Q007319947863744703093Q004D61676E6974756465026Q00384003083Q004475726174696F6E03053Q0054696D6564010003073Q00456E61626C65642Q01026Q00F03F026Q001840029B4Q000C00025Q00065B0002000700013Q00044B3Q000700012Q000C00025Q00209F000200020001000674000200090001000100044B3Q00090001001255000200024Q0044000200023Q001255000200023Q001290000300034Q000C00045Q00209F0004000400012Q004E00030002000500044B3Q0097000100209F000800070004000674000800960001000100044B3Q0096000100209F000800070005000674000800960001000100044B3Q0096000100209F00080007000600065B0008009600013Q00044B3Q00960001001290000800073Q00209F0009000700082Q001B0008000200022Q000C000900013Q001255000A00093Q001255000B000A4Q00210009000B0002000680000800960001000900044B3Q009600010012900008000B3Q00209F00090007000C2Q001B0008000200022Q000C000900013Q001255000A000D3Q001255000B000E4Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A000F3Q001255000B00104Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A00113Q001255000B00124Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A00133Q001255000B00144Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A00153Q001255000B00164Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A00173Q001255000B00184Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A00193Q001255000B001A4Q00210009000B0002000661000800740001000900044B3Q007400012Q000C000900013Q001255000A001B3Q001255000B001C4Q00210009000B0002000661000800740001000900044B3Q0074000100200400090008001D2Q000C000B00013Q001255000C001E3Q001255000D001F4Q0014000B000D4Q002800093Q0002000674000900740001000100044B3Q0074000100200400090008001D2Q000C000B00013Q001255000C00203Q001255000D00214Q0014000B000D4Q002800093Q0002000674000900740001000100044B3Q0074000100200400090008001D2Q000C000B00013Q001255000C00223Q001255000D00234Q0014000B000D4Q002800093Q0002000674000900740001000100044B3Q0074000100200400090008001D2Q000C000B00013Q001255000C00243Q001255000D00254Q0014000B000D4Q002800093Q000200065B0009009600013Q00044B3Q00960001001290000900263Q000659000A3Q000100012Q00873Q00074Q004E00090002000A00065B0009009600013Q00044B3Q00960001001290000B00274Q009B000C000A4Q001B000B000200022Q000C000C00013Q001255000D00283Q001255000E00294Q0021000C000E0002000680000B00960001000C00044B3Q009600012Q0075000B000A3Q00209F000B000B002A00063A000C00880001000100044B3Q00880001001255000C002B3Q00067F000B00960001000C00044B3Q0096000100305C0007002C000200305C0007002D002E00305C0007002F0030001290000B00263Q000659000C0001000100012Q00873Q00074Q006E000B00020001002060000200020031000E92003200960001000200044B3Q009600012Q008200035Q00044B3Q009900012Q008200065Q00067C0003000F0001000200044B3Q000F00012Q0044000200024Q008D3Q00013Q00023Q00023Q0003043Q005061727403083Q00506F736974696F6E00054Q000C7Q00209F5Q000100209F5Q00022Q00443Q00024Q008D3Q00017Q00013Q0003083Q0043612Q6C6261636B00064Q000C7Q00209F5Q00012Q000C00016Q007E000200014Q00473Q000200012Q008D3Q00017Q00013Q0003113Q00496E7374616E74412Q72657374486F6C6401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030E3Q004175746F457175697043752Q667301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q004175746F5461736501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003103Q004E6561726279412Q726573744175726101034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030F3Q004E6561726279456A6563744175726101034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q00546173654175726101034Q000C00015Q001077000100014Q008D3Q00017Q00023Q0003093Q0075B6FDD9440B5BB1E003063Q007E3DD793BD2700074Q000C8Q000C000100013Q001255000200013Q001255000300024Q0014000100034Q00275Q00012Q008D3Q00017Q00023Q0003053Q00CC09D658D003053Q00A29868A53D00074Q000C8Q000C000100013Q001255000200013Q001255000300024Q0014000100034Q00275Q00012Q008D3Q00017Q00023Q0003063Q00EC50C0B82C1E03083Q0081BC3FACD14F7B8700074Q000C8Q000C000100013Q001255000200013Q001255000300024Q0014000100034Q00275Q00012Q008D3Q00017Q00053Q0003103Q0053656C65637465644372696D4E616D6503083Q00746F737472696E6703053Q006D6174636803093Q0025E19FEA03B79F7D5203083Q00567BC9C4B426C4C202114Q000C00025Q001290000300024Q009B000400014Q001B0003000200020020040003000300032Q000C000500013Q001255000600043Q001255000700054Q0014000500074Q002800033Q00020006740003000F0001000100044B3Q000F0001001290000300024Q009B000400014Q001B0003000200020010770002000100032Q008D3Q00017Q00183Q0003063Q00697061697273030A3Q00476574506C617965727303083Q00D4FAD0A2FEE6D8A303043Q00CF9788B903093Q00426F756E74794D617003043Q004E616D65028Q0003053Q007461626C6503063Q00696E7365727403063Q00737472696E6703063Q00666F726D617403083Q00ED9068CA303D75E103073Q0011C8E348E2141803043Q009E4E15D203083Q009FD0217BB7A9918F030A3Q005365744F7074696F6E73026Q00F03F03103Q0053656C65637465644372696D4E616D6503083Q00746F737472696E6703053Q006D6174636803093Q00CC120308B749057DBB03043Q0056923A5803043Q0076D0E4C503083Q009A38BF8AA0CE8956004C4Q000C8Q002D3Q000100012Q002F7Q001290000100014Q000C000200013Q0020040002000200022Q0001000200034Q003B00013Q000300044B3Q002900012Q000C000600023Q000661000500290001000600044B3Q002900012Q000C000600034Q009B000700054Q001B0006000200022Q000C000700043Q001255000800033Q001255000900044Q0021000700090002000680000600290001000700044B3Q002900012Q000C000600053Q00209F00060006000500209F0007000500062Q00220006000600070006740006001C0001000100044B3Q001C0001001255000600073Q001290000700083Q00209F0007000700092Q009B00085Q0012900009000A3Q00209F00090009000B2Q000C000A00043Q001255000B000C3Q001255000C000D4Q0021000A000C000200209F000B000500062Q009B000C00064Q00140009000C4Q002700073Q000100067C000100090001000200044B3Q000900012Q003800015Q002697000100350001000700044B3Q003500012Q002F00016Q000C000200043Q0012550003000E3Q0012550004000F4Q0014000200044Q000500013Q00012Q009B3Q00014Q000C000100063Q00209F0001000100102Q009B00025Q001255000300114Q00470001000300012Q000C000100073Q001290000200133Q00209F00033Q00112Q001B0002000200020020040002000200142Q000C000400043Q001255000500153Q001255000600164Q0014000400064Q002800023Q00020006740002004A0001000100044B3Q004A00012Q000C000200043Q001255000300173Q001255000400184Q00210002000400020010770001001200022Q008D3Q00017Q00013Q00030F3Q00486967686C6967687454617267657401034Q000C00015Q001077000100014Q008D3Q00017Q000B3Q0003063Q0069706169727303043Q0044697374026Q003C4003063Q00506C6179657203093Q00436861726163746572030C3Q00476574412Q7472696275746503093Q006DF9D4CB0AE447FBE703063Q008D249782AE622Q0103043Q007461736B03053Q00737061776E00234Q000C8Q00293Q00010002001290000100014Q009B00026Q004E00010002000300044B3Q0020000100209F0006000500020026760006001F0001000300044B3Q001F000100209F00060005000400209F00060006000500065B0006001F00013Q00044B3Q001F000100209F00060005000400209F0006000600050020040006000600062Q000C000800013Q001255000900073Q001255000A00084Q00140008000A4Q002800063Q00020026970006001F0001000900044B3Q001F00010012900006000A3Q00209F00060006000B00065900073Q000100022Q00733Q00024Q00873Q00054Q006E0006000200012Q008200015Q00044B3Q002200012Q008200045Q00067C000100060001000200044B3Q000600012Q008D3Q00013Q00013Q00013Q0003063Q00506C6179657200054Q000C8Q000C000100013Q00209F0001000100012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q004E6F576169744501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030F3Q004175746F436F2Q6C6563744361736801034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030E3Q004175746F5069636B706F636B657401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q004175746F427265616B6F757401034Q000C00015Q001077000100014Q008D3Q00017Q00023Q0003083Q00506F736974696F6E025Q00804140000A4Q000C8Q000C000100014Q004E3Q0002000100065B0001000900013Q00044B3Q000900012Q000C000200023Q00209F000300010001001255000400024Q00470002000400012Q008D3Q00017Q00013Q0003103Q004175746F457363617065507269736F6E01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q00436F70416C65727401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q00436F70416C6572744469737401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q00436F70457661646501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q00436F7045766164654469737401034Q000C00015Q001077000100014Q008D3Q00017Q00023Q0003083Q00F93BF051C627FC5003043Q0022A9499900074Q000C8Q000C000100013Q001255000200013Q001255000300024Q0014000100034Q00275Q00012Q008D3Q00017Q00063Q00030C3Q004F726967566568537461747303113Q00476172616765456E67696E6553702Q656400030F3Q0054727565456E67696E6553702Q656403093Q005475726E53702Q6564030A3Q0053757370656E73696F6E03223Q0006743Q00030001000100044B3Q000300012Q008D3Q00014Q000C00035Q00209F0003000300012Q0022000300033Q000674000300090001000100044B3Q000900012Q008D3Q00013Q00065B0001001500013Q00044B3Q0015000100209F00040003000200267D000400100001000300044B3Q0010000100209F0004000300020010773Q0002000400209F00040003000400267D000400150001000300044B3Q0015000100209F0004000300040010773Q0004000400065B0002002100013Q00044B3Q0021000100209F00040003000500267D0004001C0001000300044B3Q001C000100209F0004000300050010773Q0005000400209F00040003000600267D000400210001000300044B3Q0021000100209F0004000300060010773Q000600042Q008D3Q00017Q00083Q0003113Q0046752Q6C627269676874412Q706C696564030A3Q004272696768746E652Q73030C3Q004F7269674C69676874696E6703093Q00436C6F636B54696D65030D3Q00476C6F62616C536861646F777303073Q00416D6269656E74030E3Q004F7574642Q6F72416D6269656E74012Q00204Q000C7Q00209F5Q000100065B3Q001F00013Q00044B3Q001F00012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100020010773Q000200012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100040010773Q000400012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100050010773Q000500012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100060010773Q000600012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100070010773Q000700012Q000C7Q00305C3Q000100082Q008D3Q00017Q00053Q00030C3Q004E6F466F67412Q706C69656403063Q00466F67456E64030C3Q004F7269674C69676874696E6703083Q00466F675374617274012Q00114Q000C7Q00209F5Q000100065B3Q001000013Q00044B3Q001000012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100020010773Q000200012Q000C3Q00014Q000C00015Q00209F00010001000300209F0001000100040010773Q000400012Q000C7Q00305C3Q000100052Q008D3Q00017Q00033Q0003093Q0053696C656E7441696D2Q033Q004765742Q033Q00536574010F4Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200012Q008D3Q00017Q00033Q0003093Q0053696C656E7441696D03023Q004F6E03083Q005365745374617465010B4Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300012Q008D3Q00017Q00013Q0003073Q0041696D5061727402034Q000C00025Q0010770002000100012Q008D3Q00017Q00013Q00030A3Q0041696D5072656469637401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030F3Q0041696D507265646963745363616C6501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030A3Q005461726765744E50437301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003093Q005465616D436865636B01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003093Q0057612Q6C436865636B01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003073Q0053686F77464F5601034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003063Q0041696D464F5601034Q000C00015Q001077000100014Q008D3Q00017Q00033Q00030C3Q0043616D65726141696D626F742Q033Q004765742Q033Q00536574010F4Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200012Q008D3Q00017Q00033Q00030C3Q0043616D65726141696D626F7403023Q004F6E03083Q005365745374617465010B4Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300012Q008D3Q00017Q00013Q0003073Q0041696D4D6F646502034Q000C00025Q0010770002000100012Q008D3Q00017Q00013Q0003093Q0041696D536D2Q6F746801034Q000C00015Q001077000100014Q008D3Q00017Q00033Q0003083Q004E6F5265636F696C03083Q004E6F53707265616403083Q0046752Q6C4175746F01074Q000C00015Q001077000100014Q000C00015Q001077000100024Q000C00015Q001077000100034Q008D3Q00017Q00013Q0003083Q004E6F5265636F696C01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q004E6F53707265616401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q0046752Q6C4175746F01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003093Q0052617069644669726501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q0046697265526174654D756C7401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030D3Q00496E7374616E7452656C6F616401034Q000C00015Q001077000100014Q008D3Q00017Q00043Q0003043Q007479706503043Q006F70656E03083Q001E55314B0C49304603043Q002878205F00124Q000C7Q00065B3Q001100013Q00044B3Q001100010012903Q00014Q000C00015Q00209F0001000100022Q001B3Q000200022Q000C000100013Q001255000200033Q001255000300044Q00210001000300020006803Q00110001000100044B3Q001100012Q000C3Q00024Q000C00015Q00209F0001000100022Q006E3Q000200012Q008D3Q00017Q00033Q0003063Q00566568466C792Q033Q004765742Q033Q00536574010F4Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200012Q008D3Q00017Q00033Q0003063Q00566568466C7903023Q004F6E03083Q005365745374617465010B4Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300012Q008D3Q00017Q00013Q00030B3Q00566568466C7953702Q656401034Q000C00015Q001077000100014Q008D3Q00017Q00043Q00030D3Q0056656853702Q6564422Q6F73742Q033Q004765742Q033Q0053657403153Q004765744C6F63616C56656869636C655061636B6574011C4Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200010006743Q001B0001000100044B3Q001B00012Q000C000100023Q00065B0001001600013Q00044B3Q001600012Q000C000100023Q00209F0001000100042Q00290001000100022Q000C000200034Q009B000300014Q007E000400014Q007E00056Q00470002000500012Q008D3Q00017Q00043Q00030D3Q0056656853702Q6564422Q6F737403023Q004F6E03083Q00536574537461746503153Q004765744C6F63616C56656869636C655061636B657401184Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300010006743Q00170001000100044B3Q001700012Q000C000100023Q00065B0001001200013Q00044B3Q001200012Q000C000100023Q00209F0001000100042Q00290001000100022Q000C000200034Q009B000300014Q007E000400014Q007E00056Q00470002000500012Q008D3Q00017Q00013Q00030E3Q00566568456E67696E6553702Q656401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003083Q00496E664E6974726F01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q00416E746954697265506F7001034Q000C00015Q001077000100014Q008D3Q00017Q00023Q0003073Q0056656854756E6503153Q004765744C6F63616C56656869636C655061636B657401104Q000C00015Q001077000100013Q0006743Q000F0001000100044B3Q000F00012Q000C000100013Q00065B0001000A00013Q00044B3Q000A00012Q000C000100013Q00209F0001000100022Q00290001000100022Q000C000200024Q009B000300014Q007E00046Q007E000500014Q00470002000500012Q008D3Q00017Q00013Q00030C3Q005665685475726E53702Q656401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030D3Q0056656853757370656E73696F6E01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003103Q0050726566652Q72656456656869636C6502034Q000C00025Q0010770002000100012Q008D3Q00017Q00023Q0003043Q007461736B03053Q00737061776E00053Q0012903Q00013Q00209F5Q00022Q000C00016Q006E3Q000200012Q008D3Q00017Q00023Q0003043Q007461736B03053Q00737061776E00053Q0012903Q00013Q00209F5Q00022Q000C00016Q006E3Q000200012Q008D3Q00017Q000B3Q0003153Q004765744C6F63616C56656869636C655061636B657403053Q004D6F64656C030B3Q005072696D6172795061727403083Q004765745069766F7403073Q005069766F74546F03063Q00434672616D652Q033Q006E657703083Q00506F736974696F6E03073Q00566563746F7233028Q00026Q00104000214Q000C7Q00065B3Q000600013Q00044B3Q000600012Q000C7Q00209F5Q00012Q00293Q0001000200065B3Q002000013Q00044B3Q0020000100209F00013Q000200065B0001002000013Q00044B3Q0020000100209F00013Q000200209F00010001000300065B0001002000013Q00044B3Q0020000100209F00013Q00020020040001000100042Q001B00010002000200209F00023Q0002002004000200020005001290000400063Q00209F00040004000700209F000500010008001290000600093Q00209F0006000600070012550007000A3Q0012550008000B3Q0012550009000A4Q00210006000900022Q00830005000500062Q0001000400054Q002700023Q00012Q008D3Q00017Q00043Q00030B3Q004869704865696768744F6E030D3Q004F7269674869704865696768740003093Q0048697048656967687401114Q000C00015Q001077000100013Q0006743Q00100001000100044B3Q001000012Q000C000100014Q000C000200024Q004E00010002000300065B0003001000013Q00044B3Q001000012Q000C000400033Q00209F00040004000200267D000400100001000300044B3Q001000012Q000C000400033Q00209F0004000400020010770003000400042Q008D3Q00017Q00063Q00030B3Q004869704865696768744F6E03023Q004F6E03083Q005365745374617465030D3Q004F7269674869704865696768740003093Q0048697048656967687401194Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300010006743Q00180001000100044B3Q001800012Q000C000100024Q000C000200034Q004E00010002000300065B0003001800013Q00044B3Q001800012Q000C000400043Q00209F00040004000400267D000400180001000500044B3Q001800012Q000C000400043Q00209F0004000400040010770003000600042Q008D3Q00017Q00013Q00030C3Q0048697048656967687456616C01034Q000C00015Q001077000100014Q008D3Q00017Q00073Q00030B3Q004869704865696768744F6E010003023Q004F6E03083Q00536574537461746503093Q00486970486569676874030D3Q004F726967486970486569676874027Q004000164Q000C7Q00305C3Q000100022Q000C3Q00013Q00209F5Q000300065B3Q000A00013Q00044B3Q000A00012Q000C3Q00013Q0020045Q00042Q007E00026Q00473Q000200012Q000C3Q00024Q000C000100034Q004E3Q0002000200065B0002001500013Q00044B3Q001500012Q000C000300043Q00209F000300030006000674000300140001000100044B3Q00140001001255000300073Q0010770002000500032Q008D3Q00017Q00033Q0003093Q00477261766974794F6E030B3Q004F7269674772617669747903073Q0047726176697479010D4Q000C00015Q001077000100013Q0006743Q000C0001000100044B3Q000C00012Q000C000100013Q00209F00010001000200065B0001000C00013Q00044B3Q000C00012Q000C000100024Q000C000200013Q00209F0002000200020010770001000300022Q008D3Q00017Q00013Q00030A3Q004772617669747956616C01034Q000C00015Q001077000100014Q008D3Q00017Q00053Q0003093Q00477261766974794F6E010003073Q0047726176697479030B3Q004F72696747726176697479025Q66866840000A4Q000C7Q00305C3Q000100022Q000C3Q00014Q000C000100023Q00209F000100010004000674000100080001000100044B3Q00080001001255000100053Q0010773Q000300012Q008D3Q00017Q00033Q00030B3Q0057616C6B53702Q65644F6E2Q033Q004765742Q033Q00536574010F4Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200012Q008D3Q00017Q00033Q00030B3Q0057616C6B53702Q65644F6E03023Q004F6E03083Q005365745374617465010B4Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300012Q008D3Q00017Q00013Q00030C3Q0057616C6B53702Q656456616C01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q004A756D70422Q6F73744F6E01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q004A756D70506F77657256616C01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003073Q00496E664A756D7001034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003063Q004E6F636C697001034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q0054726176656C53702Q656401034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030A3Q00536B794372756973655901034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003073Q00436C69636B547001034Q000C00015Q001077000100014Q008D3Q00017Q00033Q0003093Q004E6F526167646F2Q6C030E3Q0044697361626C6548617A61726473030B3Q00556E6C6F636B442Q6F727301074Q000C00015Q001077000100014Q000C00015Q001077000100024Q000C00015Q001077000100034Q008D3Q00017Q00013Q0003093Q004E6F526167646F2Q6C01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030E3Q0044697361626C6548617A6172647301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q00556E6C6F636B442Q6F727301034Q000C00015Q001077000100014Q008D3Q00017Q00023Q0003063Q004865616C7468029Q00074Q000C8Q000C000100014Q004E3Q0002000200065B0002000600013Q00044B3Q0006000100305C0002000100022Q008D3Q00017Q00043Q0003083Q00457370426F78657303073Q00457370496E666F2Q033Q004765742Q033Q00536574011D4Q000C00015Q001077000100014Q000C00015Q001077000100024Q000C000100013Q00065B0001001000013Q00044B3Q001000012Q000C000100013Q00209F0001000100032Q00290001000100020006610001001000013Q00044B3Q001000012Q000C000100013Q00209F0001000100042Q009B00026Q006E0001000200012Q000C000100023Q00065B0001001C00013Q00044B3Q001C00012Q000C000100023Q00209F0001000100032Q00290001000100020006610001001C00013Q00044B3Q001C00012Q000C000100023Q00209F0001000100042Q009B00026Q006E0001000200012Q008D3Q00017Q00013Q0003083Q00457370426F78657301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003073Q00457370496E666F01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q004573704865616C746842617201034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q004573705465787453697A6501034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030E3Q00457370456E656D6965734F6E6C7901034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030A3Q004573705472616365727301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030C3Q00457370526F2Q62657269657301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003073Q004573704E50437301034Q000C00015Q001077000100014Q008D3Q00017Q00013Q00030B3Q0045737056656869636C657301034Q000C00015Q001077000100014Q008D3Q00017Q00033Q00030A3Q0046752Q6C6272696768742Q033Q004765742Q033Q0053657401134Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200010006743Q00120001000100044B3Q001200012Q000C000100024Q002D0001000100012Q008D3Q00017Q00033Q00030A3Q0046752Q6C62726967687403023Q004F6E03083Q005365745374617465010F4Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300010006743Q000E0001000100044B3Q000E00012Q000C000100024Q002D0001000100012Q008D3Q00017Q00013Q0003053Q004E6F466F6701074Q000C00015Q001077000100013Q0006743Q00060001000100044B3Q000600012Q000C000100014Q002D0001000100012Q008D3Q00017Q00063Q00030D3Q00486569737454696D65724855442Q033Q004765742Q033Q00536574030B3Q00486569737448756447756903073Q00456E61626C6564010001184Q000C00015Q001077000100014Q000C000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100022Q00290001000100020006610001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100032Q009B00026Q006E0001000200010006743Q00170001000100044B3Q001700012Q000C000100023Q00209F00010001000400065B0001001700013Q00044B3Q001700012Q000C000100023Q00209F00010001000400305C0001000500062Q008D3Q00017Q00063Q00030D3Q00486569737454696D657248554403023Q004F6E03083Q005365745374617465030B3Q00486569737448756447756903073Q00456E61626C6564010001144Q000C00015Q001077000100014Q000C000100013Q00209F0001000100020006610001000A00013Q00044B3Q000A00012Q000C000100013Q0020040001000100032Q009B00036Q00470001000300010006743Q00130001000100044B3Q001300012Q000C000100023Q00209F00010001000400065B0001001300013Q00044B3Q001300012Q000C000100023Q00209F00010001000400305C0001000500062Q008D3Q00017Q00013Q00030B3Q0053656C65637465644C6F6302034Q000C00025Q0010770002000100012Q008D3Q00017Q00043Q0003093Q004C4F434154494F4E53030B3Q0053656C65637465644C6F6303043Q007461736B03053Q00737061776E000E4Q000C7Q00209F5Q00012Q000C000100013Q00209F0001000100022Q00225Q000100065B3Q000D00013Q00044B3Q000D0001001290000100033Q00209F00010001000400065900023Q000100022Q00733Q00024Q00878Q006E0001000200012Q008D3Q00013Q00018Q00064Q000C8Q000C000100014Q0054000200024Q007E000300014Q00473Q000300012Q008D3Q00019Q003Q00034Q000C8Q002D3Q000100012Q008D3Q00017Q00013Q0003073Q00486F704D6F646502034Q000C00025Q0010770002000100012Q008D3Q00017Q00023Q0003043Q007461736B03053Q00737061776E00073Q0012903Q00013Q00209F5Q000200065900013Q000100022Q00738Q00733Q00014Q006E3Q000200012Q008D3Q00013Q00013Q00013Q0003073Q00486F704D6F646500054Q000C8Q000C000100013Q00209F0001000100012Q006E3Q000200012Q008D3Q00017Q00013Q0003053Q007063612Q6C00073Q0012903Q00013Q00065900013Q000100032Q00738Q00733Q00014Q00733Q00024Q006E3Q000200012Q008D3Q00013Q00013Q00043Q0003173Q0054656C65706F7274546F506C616365496E7374616E636503083Q00504C4143455F494403043Q0067616D6503053Q004A6F62496400094Q000C7Q0020045Q00012Q000C000200013Q00209F000200020002001290000300033Q00209F0003000300042Q000C000400024Q00473Q000400012Q008D3Q00017Q00013Q0003073Q00416E746941464B01034Q000C00015Q001077000100014Q008D3Q00017Q00013Q0003063Q00556E6C6F616400064Q000C8Q002D3Q000100012Q000C3Q00013Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00253Q00030E3Q0046696E6446697273744368696C6403043Q009C48AF2A03083Q009EDB29C24F2646CA03043Q0047616D65030A3Q006A312A0FCDD986452C2803073Q00E823454F628EB603063Q00697061697273030B3Q004765744368696C6472656E2Q033Q00497341030C3Q00540F1BE875052CFE6B090FE903043Q009D19607F03043Q007479706503053Q00B382F7095503063Q0051C7E3956530030E3Q004F72696747756E436F6E6669677303043Q004E616D6503113Q005E53F622FE8737BE5053FC1FFF9229BF7803083Q00DB1D329B7196E65C03113Q0043616D5368616B654D61676E6974756465030C3Q00F335C977FA5C7EC132C07AFB03073Q002DB140A51B9F28030C3Q0042752Q6C657453707265616403083Q003B1F1DAF540F131E03053Q00127D766FCA03083Q00466972654672657103083Q0076354BFF11B8D3F403083Q009B305C399A50CDA703083Q00466972654175746F030E3Q009FC4A9BAD9BE51B6E0B4BDF1A74003073Q0025D9ADDBDF98CB030E3Q00466972654175746F4D6F62696C65030A3Q003B0013394EACC200081A03073Q009669657F562FC8030A3Q0052656C6F616454696D6503073Q00E3F3F486CEDACB03063Q00A0AE9293D5A703073Q004D616753697A6500654Q000C7Q0020045Q00012Q000C000200013Q001255000300023Q001255000400034Q0014000200044Q00285Q000200065B3Q001100013Q00044B3Q001100012Q000C7Q00209F5Q00040020045Q00012Q000C000200013Q001255000300053Q001255000400064Q0014000200044Q00285Q00020006743Q00140001000100044B3Q001400012Q008D3Q00013Q001290000100073Q00200400023Q00082Q0001000200034Q003B00013Q000300044B3Q006200010020040006000500092Q000C000800013Q0012550009000A3Q001255000A000B4Q00140008000A4Q002800063Q000200065B0006006200013Q00044B3Q006200012Q000C000600024Q009B000700054Q001B0006000200020012900007000C4Q009B000800064Q001B0007000200022Q000C000800013Q0012550009000D3Q001255000A000E4Q00210008000A0002000680000700620001000800044B3Q006200012Q000C000700033Q00209F00070007000F00209F0008000500102Q0022000700070008000674000700620001000100044B3Q006200012Q000C000700033Q00209F00070007000F00209F0008000500102Q002F00093Q00072Q000C000A00013Q001255000B00113Q001255000C00124Q0021000A000C000200209F000B000600132Q008A0009000A000B2Q000C000A00013Q001255000B00143Q001255000C00154Q0021000A000C000200209F000B000600162Q008A0009000A000B2Q000C000A00013Q001255000B00173Q001255000C00184Q0021000A000C000200209F000B000600192Q008A0009000A000B2Q000C000A00013Q001255000B001A3Q001255000C001B4Q0021000A000C000200209F000B0006001C2Q008A0009000A000B2Q000C000A00013Q001255000B001D3Q001255000C001E4Q0021000A000C000200209F000B0006001F2Q008A0009000A000B2Q000C000A00013Q001255000B00203Q001255000C00214Q0021000A000C000200209F000B000600222Q008A0009000A000B2Q000C000A00013Q001255000B00233Q001255000C00244Q0021000A000C000200209F000B000600252Q008A0009000A000B2Q008A00070008000900067C000100190001000200044B3Q001900012Q008D3Q00017Q001C3Q00030E3Q0046696E6446697273744368696C6403043Q0067E5174103063Q002120847A246C03043Q0047616D65030A3Q00900077465FB61A74427B03053Q001CD974122B03053Q007061697273030E3Q004F72696747756E436F6E6669677303043Q007479706503053Q00C656D458D503073Q005CB237B634B0CE03113Q0043616D5368616B654D61676E69747564650003083Q004E6F5265636F696C028Q00030C3Q0042752Q6C657453707265616403083Q004E6F53707265616403083Q00466972654672657103093Q0052617069644669726503043Q006D6174682Q033Q006D6178026Q00F03F030C3Q0046697265526174654D756C7403083Q00466972654175746F03083Q0046752Q6C4175746F030E3Q00466972654175746F4D6F62696C65030A3Q0052656C6F616454696D65030D3Q00496E7374616E7452656C6F6164007C4Q000C7Q0020045Q00012Q000C000200013Q001255000300023Q001255000400034Q0014000200044Q00285Q000200065B3Q001100013Q00044B3Q001100012Q000C7Q00209F5Q00040020045Q00012Q000C000200013Q001255000300053Q001255000400064Q0014000200044Q00285Q00020006743Q00140001000100044B3Q001400012Q008D3Q00013Q001290000100074Q000C000200023Q00209F0002000200082Q004E00010002000300044B3Q0079000100200400063Q00012Q009B000800044Q002100060008000200060E000700210001000600044B3Q002100012Q000C000700034Q009B000800064Q001B000700020002001290000800094Q009B000900074Q001B0008000200022Q000C000900013Q001255000A000A3Q001255000B000B4Q00210009000B0002000680000800790001000900044B3Q0079000100209F00080005000C00267D000800360001000D00044B3Q003600012Q000C000800043Q00209F00080008000E00065B0008003400013Q00044B3Q003400010012550008000F3Q000674000800350001000100044B3Q0035000100209F00080005000C0010770007000C000800209F00080005001000267D000800420001000D00044B3Q004200012Q000C000800043Q00209F00080008001100065B0008004000013Q00044B3Q004000010012550008000F3Q000674000800410001000100044B3Q0041000100209F00080005001000107700070010000800209F00080005001200267D000800550001000D00044B3Q005500012Q000C000800043Q00209F00080008001300065B0008005300013Q00044B3Q0053000100209F000800050012001290000900143Q00209F000900090015001255000A00164Q000C000B00043Q00209F000B000B00172Q00210009000B00022Q0081000800080009000674000800540001000100044B3Q0054000100209F00080005001200107700070012000800209F00080005001800267D0008006D0001000D00044B3Q006D00012Q000C000800043Q00209F00080008001900065B0008005F00013Q00044B3Q005F00012Q007E000800013Q000674000800600001000100044B3Q0060000100209F00080005001800107700070018000800209F00080005001A00267D0008006D0001000D00044B3Q006D00012Q000C000800043Q00209F00080008001900065B0008006B00013Q00044B3Q006B00012Q007E000800013Q0006740008006C0001000100044B3Q006C000100209F00080005001A0010770007001A000800209F00080005001B00267D000800790001000D00044B3Q007900012Q000C000800043Q00209F00080008001C00065B0008007700013Q00044B3Q007700010012550008000F3Q000674000800780001000100044B3Q0078000100209F00080005001B0010770007001B000800067C000100190001000200044B3Q001900012Q008D3Q00017Q00073Q0003093Q005465616D436865636B03063Q002A3A7D1C193003043Q00757A551103063Q00B8E0264DA5D803063Q00BDE88F4A24C603063Q00CCA50647D40F03063Q006A9CCA6A2EB7012C3Q00065B3Q000500013Q00044B3Q000500012Q000C00015Q0006803Q00070001000100044B3Q000700012Q007E00016Q0044000100024Q000C000100013Q00209F0001000100010006740001000D0001000100044B3Q000D00012Q007E000100014Q0044000100024Q000C000100024Q00290001000100022Q000C000200034Q009B00036Q001B0002000200022Q000C000300043Q001255000400023Q001255000500034Q0021000300050002000680000100220001000300044B3Q002200012Q000C000300043Q001255000400043Q001255000500054Q00210003000500020006800002001F0001000300044B3Q001F00012Q009E00036Q007E000300014Q0044000300023Q00044B3Q002B00012Q000C000300043Q001255000400063Q001255000500074Q0021000300050002000661000200290001000300044B3Q002900012Q009E00036Q007E000300014Q0044000300024Q008D3Q00017Q002E3Q0003073Q00566563746F723303043Q007A65726F030C3Q00476574412Q7472696275746503093Q0014174D3622341A773603053Q004A5D791B532Q0103153Q0046696E6446697273744368696C644F66436C612Q7303083Q0055AEEB7F73B4EF7A03043Q001E1DDB8603083Q00536561745061727403183Q0046696E644669727374416E636573746F724F66436C612Q7303053Q0078A81DFFF803083Q006E35C7799A943F78030E3Q0046696E6446697273744368696C6403083Q00371FF7365AF0040903063Q009C617A9F5F39026Q00304003063Q00697061697273030B3Q004765744368696C6472656E2Q033Q0049734103053Q00E3B9DEFD0703073Q005FAED6BA986B6203043Q00BA0B709F03063Q00A6E96E11EB73030A3Q004802C5D8F7AC527903C103073Q001C186EA4A192DE03053Q0056616C756503043Q004E616D6503093Q006BC245365ECD51204903043Q00453BA336030A3Q0080A4CB5336DF98B1A5CF03073Q00D6D0C8AA2A53AD03063Q00FC2F75A97BDC03053Q0015B94112C0030B3Q005072696D6172795061727403083Q00506F736974696F6E03093Q004D61676E697475646503063Q00DB585A12AFFB03053Q00C19E363D7B03043Q00061421AD03043Q00D955714003083Q00690EDFC5DF83F75F03073Q00852B6FACA08FE203163Q00412Q73656D626C794C696E65617256656C6F6369747903083Q00E9A243D4F0CAB14403053Q00A0ABC330B103B53Q001290000400013Q00209F00040004000200060E0005000E0001000100044B3Q000E00010020040005000100032Q000C00075Q001255000800043Q001255000900054Q0014000700094Q002800053Q000200267D0005000D0001000600044B3Q000D00012Q009E00056Q007E000500013Q00060E000600160001000100044B3Q001600010020040006000100072Q000C00085Q001255000900083Q001255000A00094Q00140008000A4Q002800063Q000200065B0006002400013Q00044B3Q0024000100209F00070006000A00065B0007002400013Q00044B3Q0024000100209F00070006000A00200400070007000B2Q000C00095Q001255000A000C3Q001255000B000D4Q00140009000B4Q002800073Q00022Q009B000300074Q007E000500013Q000674000300870001000100044B3Q0087000100065B0005008700013Q00044B3Q0087000100065B3Q008700013Q00044B3Q008700012Q000C000700013Q00200400070007000E2Q000C00095Q001255000A000F3Q001255000B00104Q00140009000B4Q002800073Q000200065B0007008700013Q00044B3Q00870001001255000800113Q001290000900123Q002004000A000700132Q0001000A000B4Q003B00093Q000B00044B3Q00850001002004000E000D00142Q000C00105Q001255001100153Q001255001200164Q0014001000124Q0028000E3Q000200065B000E008500013Q00044B3Q00850001002004000E000D000E2Q000C00105Q001255001100173Q001255001200184Q0014001000124Q0028000E3Q000200060E000F004F0001000E00044B3Q004F0001002004000F000E000E2Q000C00115Q001255001200193Q0012550013001A4Q0014001100134Q0028000F3Q000200065B000F005700013Q00044B3Q0057000100209F0010000F001B00209F00113Q001C000680001000570001001100044B3Q005700012Q009B0003000D3Q00044B3Q008700010020040010000D000E2Q000C00125Q0012550013001D3Q0012550014001E4Q0014001200144Q002800103Q000200060E001100650001001000044B3Q0065000100200400110010000E2Q000C00135Q0012550014001F3Q001255001500204Q0014001300154Q002800113Q000200065B0011006D00013Q00044B3Q006D000100209F00120011001B00209F00133Q001C0006800012006D0001001300044B3Q006D00012Q009B0003000D3Q00044B3Q008700010020040012000D000E2Q000C00145Q001255001500213Q001255001600224Q0014001400164Q002800123Q0002000674001200790001000100044B3Q0079000100209F0012000D0023000674001200790001000100044B3Q007900012Q009B0012000E3Q00065B0012008500013Q00044B3Q0085000100065B0002008500013Q00044B3Q0085000100209F00130012002400209F0014000200242Q007500130013001400209F001300130025000667001300850001000800044B3Q008500012Q009B000800134Q009B0003000D3Q00067C000900390001000200044B3Q0039000100065B000300A600013Q00044B3Q00A6000100200400070003000E2Q000C00095Q001255000A00263Q001255000B00274Q00140009000B4Q002800073Q00020006740007009A0001000100044B3Q009A000100209F0007000300230006740007009A0001000100044B3Q009A000100200400070003000E2Q000C00095Q001255000A00283Q001255000B00294Q00140009000B4Q002800073Q000200065B000700B100013Q00044B3Q00B100010020040008000700142Q000C000A5Q001255000B002A3Q001255000C002B4Q0014000A000C4Q002800083Q000200065B000800B100013Q00044B3Q00B1000100209F00040007002C00044B3Q00B1000100065B000200B100013Q00044B3Q00B100010020040007000200142Q000C00095Q001255000A002D3Q001255000B002E4Q00140009000B4Q002800073Q000200065B000700B100013Q00044B3Q00B1000100209F00040002002C2Q009B000700034Q009B000800044Q0032000700034Q008D3Q00017Q000B3Q0003093Q0057612Q6C436865636B03093Q0043686172616374657203153Q004765744C6F63616C56656869636C655061636B657403053Q004D6F64656C03053Q007461626C6503063Q00696E73657274031A3Q0046696C74657244657363656E64616E7473496E7374616E63657303083Q00506F736974696F6E03073Q005261796361737403083Q00496E7374616E6365030E3Q00497344657363656E64616E744F6604434Q000C00045Q00209F000400040001000674000400060001000100044B3Q000600012Q007E000400014Q0044000400024Q002F000400014Q000C000500013Q00209F0005000500022Q000C000600024Q006C000600014Q000500043Q00012Q000C000500033Q00065B0005001200013Q00044B3Q001200012Q000C000500033Q00209F0005000500032Q002900050001000200065B0005001C00013Q00044B3Q001C000100209F00060005000400065B0006001C00013Q00044B3Q001C0001001290000600053Q00209F0006000600062Q009B000700043Q00209F0008000500042Q004700060008000100065B0003002300013Q00044B3Q00230001001290000600053Q00209F0006000600062Q009B000700044Q009B000800034Q00470006000800012Q000C000600043Q00107700060007000400209F0006000100082Q0075000600064Q000C000700053Q0020040007000700092Q009B00096Q009B000A00064Q000C000B00044Q00210007000B000200065B0007004000013Q00044B3Q0040000100209F00080007000A00065B0008004100013Q00044B3Q0041000100209F00080007000A00200400080008000B2Q009B000A00024Q00210008000A0002000674000800410001000100044B3Q0041000100060E000800410001000300044B3Q0041000100209F00080007000A00200400080008000B2Q009B000A00034Q00210008000A000200044B3Q004100012Q009E00086Q007E000800014Q0044000800024Q008D3Q00017Q000E3Q0003063Q00434672616D6503083Q00506F736974696F6E030C3Q0056696577706F727453697A65026Q00E03F03063Q0041696D464F5603063Q00697061697273030A3Q00476574506C617965727303093Q00436861726163746572030A3Q005461726765744E50437303093Q0047657454612Q67656403083Q000ACE4EF45E03EB6C03053Q003A4DBB2F86030E3Q003F34AF14EC215A3C1D26B229D50D03083Q007E7255C167854E3400514Q000C8Q00293Q000100020006743Q00060001000100044B3Q000600012Q0054000100014Q0044000100023Q00209F00013Q000100209F00010001000200209F00023Q000300206F0002000200042Q0054000300034Q000C000400013Q00209F00040004000500065900053Q000100092Q00733Q00024Q00733Q00014Q00733Q00034Q00873Q00014Q00878Q00873Q00024Q00873Q00044Q00733Q00044Q00873Q00033Q001290000600064Q000C000700053Q0020040007000700072Q0001000700084Q003B00063Q000800044B3Q002900012Q000C000B00064Q009B000C000A4Q001B000B0002000200065B000B002900013Q00044B3Q0029000100209F000B000A000800065B000B002900013Q00044B3Q002900012Q009B000B00053Q00209F000C000A00082Q009B000D000A4Q0047000B000D000100067C0006001D0001000200044B3Q001D00012Q000C000600013Q00209F00060006000900065B0006004F00013Q00044B3Q004F0001001290000600064Q000C000700073Q00200400070007000A2Q000C000900023Q001255000A000B3Q001255000B000C4Q00140009000B4Q00A100076Q003B00063Q000800044B3Q003D00012Q009B000B00054Q009B000C000A4Q0054000D000D4Q0047000B000D000100067C000600390001000200044B3Q00390001001290000600064Q000C000700073Q00200400070007000A2Q000C000900023Q001255000A000D3Q001255000B000E4Q00140009000B4Q00A100076Q003B00063Q000800044B3Q004D00012Q009B000B00054Q009B000C000A4Q0054000D000D4Q0047000B000D000100067C000600490001000200044B3Q004900012Q0044000300024Q008D3Q00013Q00013Q00233Q0003063Q00506172656E7403153Q0046696E6446697273744368696C644F66436C612Q7303083Q00FB167B2C52CEA6C303083Q00A7B363164D3CA1CF03063Q004865616C7468028Q00030E3Q0046696E6446697273744368696C6403073Q0041696D5061727403043Q00297A8A5C03053Q002C611FEB3803103Q00D91BF5A5FF01F1A0C301F7B0C10FEAB003043Q00C4916E98030B3Q005072696D617279506172742Q033Q0049734103083Q007A2FEDF7682FECE603043Q0092384E9E03083Q00506F736974696F6E030A3Q0041696D5072656469637403093Q004D61676E6974756465026Q00F83F03043Q006D6174682Q033Q006D6178026Q006940030E3Q0041696D42752Q6C657453702Q6564025Q00B08D40030F3Q0041696D507265646963745363616C65026Q00594003053Q00636C616D70026Q33EB3F03143Q00576F726C64546F56696577706F7274506F696E7403013Q005A03073Q00566563746F72322Q033Q006E657703013Q005803013Q0059027F3Q00065B3Q000500013Q00044B3Q0005000100209F00023Q0001000674000200060001000100044B3Q000600012Q008D3Q00013Q00200400023Q00022Q000C00045Q001255000500033Q001255000600044Q0014000400064Q002800023Q000200065B0002001100013Q00044B3Q0011000100209F000300020005002676000300120001000600044B3Q001200012Q008D3Q00013Q00200400033Q00072Q000C000500013Q00209F0005000500082Q0021000300050002000674000300290001000100044B3Q0029000100200400033Q00072Q000C00055Q001255000600093Q0012550007000A4Q0014000500074Q002800033Q0002000674000300290001000100044B3Q0029000100200400033Q00072Q000C00055Q0012550006000B3Q0012550007000C4Q0014000500074Q002800033Q0002000674000300290001000100044B3Q0029000100209F00033Q000D00065B0003003300013Q00044B3Q0033000100200400040003000E2Q000C00065Q0012550007000F3Q001255000800104Q0014000600084Q002800043Q0002000674000400340001000100044B3Q003400012Q008D3Q00014Q000C000400024Q009B000500014Q009B00066Q009B000700034Q006D00040007000500209F0006000300112Q000C000700013Q00209F00070007001200065B0007005F00013Q00044B3Q005F000100065B0005005F00013Q00044B3Q005F000100209F000700050013000E7B0014005F0001000700044B3Q005F00012Q000C000700034Q007500070006000700209F000700070013001290000800153Q00209F000800080016001255000900174Q000C000A00013Q00209F000A000A0018000674000A004E0001000100044B3Q004E0001001255000A00194Q00210008000A00022Q003E0008000700082Q000C000900013Q00209F00090009001A000674000900550001000100044B3Q005500010012550009001B3Q00204900090009001B2Q0081000800080009001290000900153Q00209F00090009001C2Q009B000A00083Q001255000B00063Q001255000C001D4Q00210009000C00022Q00810009000500092Q00830006000600092Q000C000700043Q00200400070007001E2Q009B000900064Q006D00070009000800065B0008006800013Q00044B3Q0068000100209F00090007001F002676000900690001000600044B3Q006900012Q008D3Q00013Q001290000900203Q00209F00090009002100209F000A0007002200209F000B000700232Q00210009000B00022Q000C000A00054Q007500090009000A00209F0009000900132Q000C000A00063Q0006670009007E0001000A00044B3Q007E00012Q000C000A00074Q000C000B00034Q009B000C00034Q009B000D6Q009B000E00044Q0021000A000E000200065B000A007E00013Q00044B3Q007E00012Q004D000900064Q004D000600084Q008D3Q00017Q00053Q00030C3Q0047756E4F7269674D6F75736503073Q0052752Q6E696E6703093Q0053696C656E7441696D03053Q004C6F63616C030D3Q004D6F757365506F736974696F6E01184Q000C00025Q00209F0002000200012Q009B00036Q004A00046Q002700023Q00012Q000C000200013Q00209F00020002000200065B0002001700013Q00044B3Q001700012Q000C000200013Q00209F00020002000300065B0002001700013Q00044B3Q0017000100065B3Q001700013Q00044B3Q0017000100209F00023Q000400065B0002001700013Q00044B3Q001700012Q000C000200024Q002900020001000200065B0002001700013Q00044B3Q001700010010773Q000500022Q008D3Q00017Q00053Q00030E3Q0054617365724F7269674D6F75736503073Q0052752Q6E696E6703093Q0053696C656E7441696D03053Q004C6F63616C030D3Q004D6F757365506F736974696F6E01184Q000C00025Q00209F0002000200012Q009B00036Q004A00046Q002700023Q00012Q000C000200013Q00209F00020002000200065B0002001700013Q00044B3Q001700012Q000C000200013Q00209F00020002000300065B0002001700013Q00044B3Q0017000100065B3Q001700013Q00044B3Q0017000100209F00023Q000400065B0002001700013Q00044B3Q001700012Q000C000200024Q002900020001000200065B0002001700013Q00044B3Q001700010010773Q000500022Q008D3Q00017Q000A3Q00028Q0003073Q0052752Q6E696E6703093Q00497352752Q6E696E6703053Q007063612Q6C03043Q007761726E03093Q002E87313BB643060C8F03073Q007275D24552DA2A03043Q007461736B03043Q0077616974029A5Q99C93F003E3Q0012553Q00013Q00065900013Q000100212Q00738Q00733Q00014Q00733Q00024Q00733Q00034Q00733Q00044Q00733Q00054Q00733Q00064Q00733Q00074Q00733Q00084Q00733Q00094Q00733Q000A4Q00733Q000B4Q00733Q000C4Q00733Q000D4Q00733Q000E4Q00733Q000F4Q00733Q00104Q00733Q00114Q00733Q00124Q00733Q00134Q00733Q00144Q00733Q00154Q00733Q00164Q00733Q00174Q00733Q00184Q00878Q00733Q00194Q00733Q001A4Q00733Q001B4Q00733Q001C4Q00733Q001D4Q00733Q001E4Q00733Q001F4Q000C000200063Q00209F00020002000200065B0002003D00013Q00044B3Q003D00012Q000C000200203Q0020040002000200032Q001B00020002000200065B0002003D00013Q00044B3Q003D0001001290000200044Q009B000300014Q004E000200020003000674000200380001000100044B3Q00380001001290000400054Q000C000500043Q001255000600063Q001255000700074Q00210005000700022Q009B000600034Q0047000400060001001290000400083Q00209F0004000400090012550005000A4Q006E00040002000100044B3Q002300012Q008D3Q00013Q00013Q00B73Q0003023Q006F7303053Q00636C6F636B03063Q00D6DF3F0DE5D503043Q006486B053028Q00026Q00F03F030F3Q004E6561726279456A6563744175726103043Q0044697374026Q00394003063Q00506C6179657203093Q00436861726163746572030C3Q00476574412Q7472696275746503093Q00FACF74B8BB1CD0CD4703063Q0075B3A122DDD32Q0103083Q005461736541757261025Q0080464003053Q0079B1E9C31603073Q00C52DD09AA6649F03103Q004765744C6F63616C457175692Q706564030B3Q002Q5F436C612Q734E616D6503053Q001DF595B92103053Q00534994E6DC03043Q007479706503043Q005461736503083Q0035CAF8E3FB803CD103063Q00E953BF96808F030D3Q004D6F757365506F736974696F6E2Q033Q00506F7303103Q004E6561726279412Q7265737441757261026Q003040030A3Q0081E8534193B4F34F43C003053Q00E0C09A212403043Q004E616D6503063Q00737472696E6703063Q00666F726D617403133Q00AD51199086470CD8C3110BC2CB1156D285595103043Q00E2E3347803053Q0037EEEDA05303083Q00D9658B8CC42ADFB7030F3Q00280AAE1E5D5A47FF5A470806A2090D03053Q00247A6FCF7A03063Q003C07E8B1BB3103063Q00546C68842QD803053Q00FE1EC75CF903073Q0022AC7BA63880C403063Q0090ACA9C6103303083Q0074C4C9C8AB2A13B503083Q00746F737472696E6703103Q004175746F457363617065507269736F6E030E3Q004175746F4573636170654275737903083Q004694F24E1A0E196403073Q007C16E69B3D756003123Q00E0B8E5EAEEE4FBC2EBF6F9F7FEFACBE5A8A503073Q0095A5CB868B9E8D03073Q00566563746F72332Q033Q006E6577025Q00B890C0026Q004940025Q00E095C0010003083Q002D93028D078F0A8C03043Q00E06EE16B024Q00652QCD4103063Q00697061697273030A3Q00476574506C617965727303063Q00C479D13833C103073Q00A49416BD5150A403083Q00506F736974696F6E03093Q004D61676E697475646503083Q00436F70416C657274030C3Q00436F70416C65727444697374026Q00544003113Q0093AC5281131137F79337FB620527B48D3E03073Q0017D2E017D3472B030D3Q002Q8A15B6476B94B5E7D616BA1C03083Q0090C9E670D7354BBC03053Q0076C91CEBE403063Q00C535A5798A9603083Q00436F704576616465030C3Q00436F70457661646544697374025Q00804B4003093Q0054726176656C696E6703013Q005803013Q005A026Q00E03F03043Q00556E6974026Q004840026Q66F63F03083Q00DDCDD033E2D1DC3203043Q00408DBFB903083Q0033F8B9C9F8C7A31103073Q00C6638AD0BA97A903053Q002EF9865F1F03043Q003E6D95E3030F3Q004175746F436F2Q6C65637443617368030E3Q0046696E6446697273744368696C64030B3Q00D79A86C410F68CAAD513FB03053Q006093E8E9B4030B3Q004765744368696C6472656E2Q033Q0049734103083Q000A39094EBD383A2C03063Q005948587A2BED03053Q0001B4A1331703053Q007B4CDBC55603083Q004765745069766F74026Q003E40026Q00344003053Q00537065637303083Q004973506C6179657203113Q00496E7374616E74412Q72657374486F6C64030C3Q0053686F756C64412Q7265737403083Q004475726174696F6E03053Q0054696D6564030E3Q004175746F5069636B706F636B657403103Q0053686F756C645069636B706F636B6574030C3Q004175746F427265616B6F7574030E3Q0053686F756C64427265616B6F757403043Q0050617274026Q002C4003083Q0043612Q6C6261636B03083Q005ECD1B0FFA3657D603063Q005F38B8756C8E03053Q007063612Q6C03073Q004E6F576169744503093Q00497356656869636C6503063Q00FED72BEEF5D003043Q008C90A24602CD5QCCDC3F030E3Q0044697361626C6548617A6172647303093Q00FC294A77FCE43A586203053Q008EB0483912030D3Q00843E0337943E1F298A300321B403043Q0044C65170030E3Q009A06BC1D581CA5169C155F18A51C03063Q007DD76FD0742C03093Q00334842F14B4C0E4C4A03063Q003C67272F931803093Q0047657454612Q67656403083Q00CE0BE485E6F25CF803073Q002E8C6A97E0B693030E3Q0047657444657363656E64616E747303083Q00C92C6E47DB2C6F5603043Q00228B4D1D03083Q0043616E546F756368030F3Q004F72696748617A617264546F7563680003043Q006E65787403053Q00706169727303063Q00506172656E7403053Q007461626C6503053Q00636C656172030B3Q00556E6C6F636B442Q6F727303043Q0094FF124603053Q0049D0907D3403053Q000EE385D99503083Q00AB4A8CEAABA7703303083Q000D0F5F5AC1AC3D1A03063Q00CD4F6E2C3F9103083Q00855E2CCD840AB60803083Q007CC73F5FA8D46BC4030D3Q004F726967442Q6F7250726F7073030A3Q0043616E436F2Q6C69646503193Q004C6F63616C5472616E73706172656E63794D6F646966696572029A5Q99E13F027Q0040026Q00F0BF03063Q00426F756E747903183Q0043AC1319B6FE84E046B4130EABE7D3B343BB1372E0B28DBA03083Q009366C8335AC497E9030B3Q006BB0CCDFB7ED3235F1E3DE03073Q002Q5B908FADDE80030B3Q005052452Q54595F4E414D4503063Q00696E73657274030B3Q0066A40C7EBB4B2DFA0C14B803063Q002E43C02C31CB03063Q00636F6E63617403023Q00489603073Q006564B64EC244C42Q033Q00737562026Q00414003063Q0018081FE5884503083Q00B52Q285095ED2B18004F033Q000C8Q002D3Q000100010012903Q00013Q00209F5Q00022Q00293Q000100022Q000C000100014Q000C000200024Q004E0001000200022Q000C000300034Q00290003000100022Q000C000400043Q001255000500033Q001255000600044Q00210004000600020006800003009D0001000400044B3Q009D000100065B0002009D00013Q00044B3Q009D00012Q000C000400054Q00290004000100022Q0038000500043Q000E7B000500950001000500044B3Q0095000100209F0005000400062Q000C000600063Q00209F00060006000700065B0006002E00013Q00044B3Q002E000100209F0006000500080026760006002E0001000900044B3Q002E000100209F00060005000A00209F00060006000B00065B0006002E00013Q00044B3Q002E000100200400070006000C2Q000C000900043Q001255000A000D3Q001255000B000E4Q00140009000B4Q002800073Q00020026970007002E0001000F00044B3Q002E00012Q000C000700073Q00209F00080005000A2Q006E0007000200012Q000C000600063Q00209F00060006001000065B0006005E00013Q00044B3Q005E000100209F0006000500080026760006005E0001001100044B3Q005E00012Q000C000600083Q00065B0006005E00013Q00044B3Q005E00012Q000C000600094Q000C000700043Q001255000800123Q001255000900134Q0014000700094Q002700063Q00012Q000C0006000A3Q00065B0006004400013Q00044B3Q004400012Q000C0006000A3Q00209F0006000600142Q002900060001000200065B0006005D00013Q00044B3Q005D000100209F0007000600152Q000C000800043Q001255000900163Q001255000A00174Q00210008000A00020006800007005D0001000800044B3Q005D0001001290000700183Q00209F0008000600192Q001B0007000200022Q000C000800043Q0012550009001A3Q001255000A001B4Q00210008000A00020006800007005D0001000800044B3Q005D000100209F00070005001D0010770006001C00072Q000C0007000B3Q00065900083Q000100022Q00873Q00064Q00733Q00044Q006E0007000200012Q008200066Q000C000600063Q00209F00060006001E00065B0006007300013Q00044B3Q0073000100209F000600050008002676000600730001001F00044B3Q007300012Q000C0006000C4Q000C0007000D4Q000C000800043Q001255000900203Q001255000A00214Q00210008000A000200209F00090005000A00209F0009000900222Q000B0008000800092Q00470006000800012Q000C0006000E3Q00209F00070005000A2Q006E00060002000100044B3Q00B400012Q000C000600063Q00209F00060006001E0006740006007F0001000100044B3Q007F00012Q000C000600063Q00209F0006000600100006740006007F0001000100044B3Q007F00012Q000C000600063Q00209F00060006000700065B0006008D00013Q00044B3Q008D00012Q000C0006000C4Q000C0007000D3Q001290000800233Q00209F0008000800242Q000C000900043Q001255000A00253Q001255000B00264Q00210009000B000200209F000A0005000A00209F000A000A002200209F000B000500082Q00140008000B4Q002700063Q000100044B3Q00B400012Q000C0006000C4Q000C0007000D4Q000C000800043Q001255000900273Q001255000A00284Q00140008000A4Q002700063Q000100044B3Q00B400012Q000C0005000C4Q000C0006000D4Q000C000700043Q001255000800293Q0012550009002A4Q0014000700094Q002700053Q000100044B3Q00B400012Q000C0004000C4Q000C0005000D4Q000C000600043Q0012550007002B3Q0012550008002C4Q0021000600080002000680000300AB0001000600044B3Q00AB00012Q000C000600043Q0012550007002D3Q0012550008002E4Q0021000600080002000674000600B30001000100044B3Q00B300012Q000C000600043Q0012550007002F3Q001255000800304Q0021000600080002001290000700314Q009B000800034Q001B0007000200022Q000B0006000600072Q00470004000600012Q000C000400063Q00209F00040004003200065B000400DC00013Q00044B3Q00DC00012Q000C0004000F3Q00209F000400040033000674000400DC0001000100044B3Q00DC00012Q000C000400043Q001255000500343Q001255000600354Q0021000400060002000680000300DC0001000400044B3Q00DC000100065B000200DC00013Q00044B3Q00DC00012Q000C0004000F3Q00305C00040033000F2Q000C0004000C4Q000C000500104Q000C000600043Q001255000700363Q001255000800374Q0014000600084Q002700043Q00012Q000C000400113Q001290000500383Q00209F0005000500390012550006003A3Q0012550007003B3Q0012550008003C4Q002100050008000200065900060001000100032Q00733Q00064Q00733Q00034Q00733Q00044Q007E000700014Q00470004000700012Q000C0004000F3Q00305C00040033003D2Q000C000400043Q0012550005003E3Q0012550006003F4Q00210004000600020006800003006B2Q01000400044B3Q006B2Q0100065B0002006B2Q013Q00044B3Q006B2Q012Q0054000400043Q001255000500403Q001290000600414Q000C000700123Q0020040007000700422Q0001000700084Q003B00063Q000800044B3Q00042Q012Q000C000B00023Q000661000A00042Q01000B00044B3Q00042Q012Q000C000B00134Q009B000C000A4Q001B000B000200022Q000C000C00043Q001255000D00433Q001255000E00444Q0021000C000E0002000680000B00042Q01000C00044B3Q00042Q012Q000C000B00144Q009B000C000A4Q001B000B0002000200065B000B00042Q013Q00044B3Q00042Q0100209F000C000200452Q0075000C000B000C00209F000C000C0046000667000C00042Q01000500044B3Q00042Q012Q009B0005000C4Q009B0004000A3Q00067C000600EC0001000200044B3Q00EC00012Q000C000600063Q00209F00060006004700065B000600202Q013Q00044B3Q00202Q0100065B000400202Q013Q00044B3Q00202Q012Q000C000600063Q00209F000600060048000674000600112Q01000100044B3Q00112Q01001255000600493Q00067F000500202Q01000600044B3Q00202Q012Q000C0006000C4Q000C000700103Q001290000800233Q00209F0008000800242Q000C000900043Q001255000A004A3Q001255000B004B4Q00210009000B000200209F000A000400222Q009B000B00054Q00140008000B4Q002700063Q000100044B3Q00372Q012Q000C0006000F3Q00209F000600060033000674000600372Q01000100044B3Q00372Q012Q000C0006000C4Q000C000700103Q00065B000400322Q013Q00044B3Q00322Q01001290000800233Q00209F0008000800242Q000C000900043Q001255000A004C3Q001255000B004D4Q00210009000B00022Q009B000A00054Q00210008000A0002000674000800362Q01000100044B3Q00362Q012Q000C000800043Q0012550009004E3Q001255000A004F4Q00210008000A00022Q00470006000800012Q000C000600063Q00209F00060006005000065B000600822Q013Q00044B3Q00822Q0100065B000400822Q013Q00044B3Q00822Q012Q000C000600063Q00209F000600060051000674000600422Q01000100044B3Q00422Q01001255000600523Q00067F000500822Q01000600044B3Q00822Q012Q000C0006000F3Q00209F000600060053000674000600822Q01000100044B3Q00822Q012Q000C000600144Q009B000700044Q001B00060002000200065B000600822Q013Q00044B3Q00822Q0100209F0007000200452Q0075000700070006001290000800383Q00209F00080008003900209F000900070054001255000A00053Q00209F000B000700552Q00210008000B000200209F000900080046000E7B0056005B2Q01000900044B3Q005B2Q0100209F000900080057000674000900612Q01000100044B3Q00612Q01001290000900383Q00209F000900090039001255000A00063Q001255000B00053Q001255000C00054Q00210009000C00022Q000C000A00153Q00209F000B0002004500206F000C000900522Q0083000B000B000C001255000C00583Q001255000D00593Q000659000E0002000100012Q00733Q00064Q0047000A000E000100044B3Q00822Q012Q000C0004000F3Q00209F000400040033000674000400822Q01000100044B3Q00822Q012Q000C0004000C4Q000C000500104Q000C000600043Q0012550007005A3Q0012550008005B4Q00210006000800020006800003007D2Q01000600044B3Q007D2Q012Q000C000600043Q0012550007005C3Q0012550008005D4Q0021000600080002000674000600812Q01000100044B3Q00812Q012Q000C000600043Q0012550007005E3Q0012550008005F4Q00210006000800022Q00470004000600012Q000C000400063Q00209F00040004006000065B000400B92Q013Q00044B3Q00B92Q0100065B000200B92Q013Q00044B3Q00B92Q012Q000C000400163Q0020040004000400612Q000C000600043Q001255000700623Q001255000800634Q0014000600084Q002800043Q000200065B000400B92Q013Q00044B3Q00B92Q01001290000500413Q0020040006000400642Q0001000600074Q003B00053Q000700044B3Q00B72Q01002004000A000900652Q000C000C00043Q001255000D00663Q001255000E00674Q0014000C000E4Q0028000A3Q000200065B000A00A12Q013Q00044B3Q00A12Q0100209F000A00090045000674000A00AC2Q01000100044B3Q00AC2Q01002004000A000900652Q000C000C00043Q001255000D00683Q001255000E00694Q0014000C000E4Q0028000A3Q000200065B000A00AC2Q013Q00044B3Q00AC2Q01002004000A0009006A2Q001B000A0002000200209F000A000A004500065B000A00B72Q013Q00044B3Q00B72Q0100209F000B000200452Q0075000B000A000B00209F000B000B0046002676000B00B72Q01006B00044B3Q00B72Q012Q000C000B00174Q009B000C000A3Q001255000D006C4Q0047000B000D000100067C000500962Q01000200044B3Q00962Q012Q000C000400183Q00065B0004001102013Q00044B3Q001102012Q000C000400183Q00209F00040004006D00065B0004001102013Q00044B3Q0011020100065B0002001102013Q00044B3Q00110201001290000400414Q000C000500183Q00209F00050005006D2Q004E00040002000600044B3Q000F020100209F00090008006E00065B000900F92Q013Q00044B3Q00F92Q012Q000C000900063Q00209F00090009006F00065B000900D32Q013Q00044B3Q00D32Q0100209F00090008007000065B000900D32Q013Q00044B3Q00D32Q0100305C00080071000500305C00080072003D2Q000C000900063Q00209F00090009007300065B000900DA2Q013Q00044B3Q00DA2Q0100209F000900080074000674000900E12Q01000100044B3Q00E12Q012Q000C000900063Q00209F00090009007500065B0009000E02013Q00044B3Q000E020100209F00090008007600065B0009000E02013Q00044B3Q000E020100209F00090008007700065B0009000E02013Q00044B3Q000E020100209F00090008007700209F00090009004500209F000A000200452Q007500090009000A00209F0009000900460026760009000E0201007800044B3Q000E0201001290000900183Q00209F000A000800792Q001B0009000200022Q000C000A00043Q001255000B007A3Q001255000C007B4Q0021000A000C00020006800009000E0201000A00044B3Q000E02010012900009007C3Q000659000A0003000100012Q00873Q00084Q006E00090002000100044B3Q000E02012Q000C000900063Q00209F00090009007D00065B0009000E02013Q00044B3Q000E020100209F00090008007E0006740009000E0201000100044B3Q000E0201001290000900183Q00209F000A000800712Q001B0009000200022Q000C000A00043Q001255000B007F3Q001255000C00804Q0021000A000C00020006800009000E0201000A00044B3Q000E020100209F000900080071000E7B0005000E0201000900044B3Q000E020100305C00080071000500305C00080072003D2Q008200075Q00067C000400C72Q01000200044B3Q00C72Q012Q000C000400194Q007500043Q0004000E920081004E0301000400044B3Q004E03012Q004D3Q00194Q000C0004001A4Q002D0004000100012Q000C000400063Q00209F00040004008200065B0004006502013Q00044B3Q00650201001290000400414Q002F000500034Q000C000600043Q001255000700833Q001255000800844Q00210006000800022Q000C000700043Q001255000800853Q001255000900864Q00210007000900022Q000C000800043Q001255000900873Q001255000A00884Q00210008000A00022Q000C000900043Q001255000A00893Q001255000B008A4Q00140009000B4Q000500053Q00012Q004E00040002000600044B3Q00620201001290000900414Q000C000A001B3Q002004000A000A008B2Q009B000C00084Q0014000A000C4Q003B00093Q000B00044B3Q00600201001290000E00413Q002004000F000D00652Q000C001100043Q0012550012008C3Q0012550013008D4Q0014001100134Q0028000F3Q000200065B000F004602013Q00044B3Q004602012Q002F000F00014Q009B0010000D4Q0018000F00010001000674000F00480201000100044B3Q00480201002004000F000D008E2Q001B000F000200022Q004E000E0002001000044B3Q005E02010020040013001200652Q000C001500043Q0012550016008F3Q001255001700904Q0014001500174Q002800133Q000200065B0013005E02013Q00044B3Q005E020100209F00130012009100065B0013005E02013Q00044B3Q005E02012Q000C0013000F3Q00209F0013001300922Q00220013001300120026970013005D0201009300044B3Q005D02012Q000C0013000F3Q00209F00130013009200201000130012000F00305C00120091003D00067C000E004A0201000200044B3Q004A020100067C000900380201000200044B3Q0038020100067C000400310201000200044B3Q0031020100044B3Q00810201001290000400944Q000C0005000F3Q00209F0005000500922Q001B00040002000200267D000400810201009300044B3Q00810201001290000400954Q000C0005000F3Q00209F0005000500922Q004E00040002000600044B3Q007A020100065B0007007902013Q00044B3Q0079020100209F00080007009600065B0008007902013Q00044B3Q007902010012900008007C3Q00065900090004000100012Q00873Q00074Q006E0008000200012Q008200075Q00067C000400700201000100044B3Q00700201001290000400973Q00209F0004000400982Q000C0005000F3Q00209F0005000500922Q006E0004000200012Q000C000400063Q00209F00040004009900065B000400C802013Q00044B3Q00C80201001290000400414Q002F000500014Q000C000600043Q0012550007009A3Q0012550008009B4Q00210006000800022Q000C000700043Q0012550008009C3Q0012550009009D4Q0014000700094Q000500053Q00012Q004E00040002000600044B3Q00C50201001290000900414Q000C000A001B3Q002004000A000A008B2Q009B000C00084Q0014000A000C4Q003B00093Q000B00044B3Q00C30201001290000E00413Q002004000F000D00652Q000C001100043Q0012550012009E3Q0012550013009F4Q0014001100134Q0028000F3Q000200065B000F00A702013Q00044B3Q00A702012Q002F000F00014Q009B0010000D4Q0018000F00010001000674000F00A90201000100044B3Q00A90201002004000F000D008E2Q001B000F000200022Q004E000E0002001000044B3Q00C102010020040013001200652Q000C001500043Q001255001600A03Q001255001700A14Q0014001500174Q002800133Q000200065B001300C102013Q00044B3Q00C102012Q000C0013000F3Q00209F0013001300A22Q0022001300130012000674001300C10201000100044B3Q00C102012Q000C0013000F3Q00209F0013001300A22Q002F001400023Q00209F0015001200A300209F0016001200A42Q00180014000200012Q008A00130012001400305C001200A3003D00305C001200A400A500067C000E00AB0201000200044B3Q00AB020100067C000900990201000200044B3Q0099020100067C000400920201000200044B3Q0092020100044B3Q00E30201001290000400944Q000C0005000F3Q00209F0005000500A22Q001B00040002000200267D000400E30201009300044B3Q00E30201001290000400954Q000C0005000F3Q00209F0005000500A22Q004E00040002000600044B3Q00DC020100065B000700DC02013Q00044B3Q00DC020100209F00090007009600065B000900DC02013Q00044B3Q00DC020100209F000900080006001077000700A3000900209F0009000800A6001077000700A4000900067C000400D30201000200044B3Q00D30201001290000400973Q00209F0004000400982Q000C0005000F3Q00209F0005000500A22Q006E0004000200012Q000C000400054Q00290004000100022Q0054000500053Q001255000600A73Q001290000700414Q009B000800044Q004E00070002000900044B3Q00F1020100209F000C000B00A8000667000600F10201000C00044B3Q00F1020100209F0006000B00A800209F000C000B000A00209F0005000C002200067C000700EB0201000200044B3Q00EB02012Q000C0007000C4Q000C0008001C4Q0038000900043Q000E7B000500060301000900044B3Q0006030100065B0005000603013Q00044B3Q00060301001290000900233Q00209F0009000900242Q000C000A00043Q001255000B00A93Q001255000C00AA4Q0021000A000C00022Q0038000B00044Q009B000C00054Q009B000D00064Q00210009000D00020006740009000A0301000100044B3Q000A03012Q000C000900043Q001255000A00AB3Q001255000B00AC4Q00210009000B00022Q00470007000900012Q000C0007001D4Q00290007000100022Q002F00085Q001290000900954Q009B000A00074Q004E00090002000B00044B3Q00270301002697000D00270301000600044B3Q002703012Q000C000E001E3Q00065B000E001E03013Q00044B3Q001E03012Q000C000E001E3Q00209F000E000E00AD00065B000E001E03013Q00044B3Q001E03012Q000C000E001E3Q00209F000E000E00AD2Q0022000E000E000C001290000F00973Q00209F000F000F00AE2Q009B001000083Q00063A001100260301000E00044B3Q00260301001290001100314Q009B0012000C4Q001B0011000200022Q0047000F0011000100067C000900120301000200044B3Q001203012Q0038000900083Q000E7B000500420301000900044B3Q00420301001290000900233Q00209F0009000900242Q000C000A00043Q001255000B00AF3Q001255000C00B04Q0021000A000C00022Q0038000B00083Q001290000C00973Q00209F000C000C00B12Q009B000D00084Q000C000E00043Q001255000F00B23Q001255001000B34Q0014000E00104Q0028000C3Q0002002004000C000C00B4001255000E00063Q001255000F00B54Q0014000C000F4Q002800093Q0002000674000900460301000100044B3Q004603012Q000C000900043Q001255000A00B63Q001255000B00B74Q00210009000B00022Q000C000A000C4Q000C000B001F4Q009B000C00094Q0047000A000C00012Q000C000A000C4Q000C000B00204Q009B000C00094Q0047000A000C00012Q008D3Q00013Q00053Q00063Q0003043Q0054617365030D3Q00C295CA6024F996DA6639EE96CA03053Q006D97E6AF1203043Q00456E756D030D3Q0055736572496E70757454797065030C3Q004D6F75736542752Q746F6E31000D4Q000C7Q0020045Q00012Q002F00023Q00012Q000C000300013Q001255000400023Q001255000500034Q0021000300050002001290000400043Q00209F00040004000500209F0004000400062Q008A0002000300042Q00473Q000200012Q008D3Q00017Q00033Q0003103Q004175746F457363617065507269736F6E03083Q0003BE49353CA2453403043Q004653CC2000104Q000C7Q00209F5Q000100065B3Q000E00013Q00044B3Q000E00012Q000C3Q00014Q00293Q000100022Q000C000100023Q001255000200023Q001255000300034Q00210001000300020006613Q000D0001000100044B3Q000D00012Q009E8Q007E3Q00014Q00443Q00024Q008D3Q00017Q00023Q0003073Q0052752Q6E696E6703083Q00436F70457661646500084Q000C7Q00209F5Q000100065B3Q000600013Q00044B3Q000600012Q000C7Q00209F5Q00022Q00443Q00024Q008D3Q00017Q00013Q0003083Q0043612Q6C6261636B00064Q000C7Q00209F5Q00012Q000C00016Q007E000200014Q00473Q000200012Q008D3Q00017Q00023Q0003083Q0043616E546F7563682Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q00073Q00030E3Q00506C6179657244726177696E67732Q033Q00426F7803043Q005465787403063Q0054726163657203043Q004850426703063Q00485046692Q6C0001184Q000C00015Q00209F0001000100012Q0022000100013Q00065B0001001700013Q00044B3Q001700012Q000C000200013Q00209F0003000100022Q006E0002000200012Q000C000200013Q00209F0003000100032Q006E0002000200012Q000C000200013Q00209F0003000100042Q006E0002000200012Q000C000200013Q00209F0003000100052Q006E0002000200012Q000C000200013Q00209F0003000100062Q006E0002000200012Q000C00025Q00209F00020002000100201000023Q00072Q008D3Q00017Q00483Q00030E3Q00506C6179657244726177696E677303063Q0077C74D72BE4103053Q00CC24B6381303073Q00DF42CF8A7F341703073Q0072892BBCE31D58010003093Q00D015A113EF13AD03F703043Q0070847DC8029A5Q99014003063Q00DBB1FF7F5FF103063Q00959DD893133A03043Q00FD8300DC03043Q00A8A9E67803073Q00CA84971EFE2Q8103043Q00779CEDE403043Q00F0D81A7B03043Q001EA3B160030B3Q004573705465787453697A65026Q00324003063Q0039255B9D383903073Q00B47A4035E95D4B2Q0103073Q00F9020731DF191603043Q005DB6777303053Q00A110DF83A503063Q009EE27FB3ECD703063Q00434F4C4F525303053Q00576869746503043Q00DDC9C7D303043Q00B691A0A903073Q000F29231FA5033C03063Q006F59405076C703093Q008BBF0745B4B90B55AC03043Q0026DFD76E02CD5QCCFC3F03063Q006DCA19C4B95B03053Q00CB3EBB6CA503073Q00CF7D5B3773F2D503073Q00B09914285E119E03093Q009C3BB250CEA636A84003053Q00A5C853DB33026Q00F03F03063Q00E1E37877D4B103083Q0084A78A141BB1D5DC03053Q00D1DAEF432E03053Q005C92B5832C03063Q00436F6C6F723303073Q0066726F6D524742026Q002E4003063Q0078EF5487AC4503083Q00BD2B9E21E6DE207703073Q0068C95E588A52C503053Q00E83EA02D3103093Q0040DBFCAFAA7AD6E6BF03053Q00C114B395CC03063Q00F1088DCED20503043Q00A2B761E103053Q000ACAE8F80E03073Q00C149A584977C82025Q00805140025Q00606D40025Q00805B402Q033Q00EFCDB103063Q00D6ADA2C93BD603043Q00177CB25503063Q00404319CA21B703063Q00DDFC70BF2BC003073Q0023898E11DC4EB203043Q00057E070603043Q00614D2E4503063Q00F7EF26AC2QD303043Q00C52QBF6001C14Q000C00015Q000674000100050001000100044B3Q000500012Q0054000100014Q0044000100024Q000C000100013Q00209F0001000100012Q0022000100013Q00065B0001000E00013Q00044B3Q000E00012Q000C000100013Q00209F0001000100012Q0022000100014Q0044000100024Q000C000100024Q000C000200033Q001255000300023Q001255000400034Q00210002000400022Q002F00033Q00032Q000C000400033Q001255000500043Q001255000600054Q00210004000600020020100003000400062Q000C000400033Q001255000500073Q001255000600084Q00210004000600020020100003000400092Q000C000400033Q0012550005000A3Q0012550006000B4Q00210004000600020020100003000400062Q00210001000300022Q000C000200024Q000C000300033Q0012550004000C3Q0012550005000D4Q00210003000500022Q002F00043Q00052Q000C000500033Q0012550006000E3Q0012550007000F4Q00210005000700020020100004000500062Q000C000500033Q001255000600103Q001255000700114Q00210005000700022Q000C000600043Q00209F000600060012000674000600380001000100044B3Q00380001001255000600134Q008A0004000500062Q000C000500033Q001255000600143Q001255000700154Q00210005000700020020100004000500162Q000C000500033Q001255000600173Q001255000700184Q00210005000700020020100004000500162Q000C000500033Q001255000600193Q0012550007001A4Q00210005000700022Q000C000600053Q00209F00060006001B00209F00060006001C2Q008A0004000500062Q00210002000400022Q000C000300024Q000C000400033Q0012550005001D3Q0012550006001E4Q00210004000600022Q002F00053Q00022Q000C000600033Q0012550007001F3Q001255000800204Q00210006000800020020100005000600062Q000C000600033Q001255000700213Q001255000800224Q00210006000800020020100005000600232Q00210003000500022Q000C000400024Q000C000500033Q001255000600243Q001255000700254Q00210005000700022Q002F00063Q00042Q000C000700033Q001255000800263Q001255000900274Q00210007000900020020100006000700062Q000C000700033Q001255000800283Q001255000900294Q002100070009000200201000060007002A2Q000C000700033Q0012550008002B3Q0012550009002C4Q00210007000900020020100006000700162Q000C000700033Q0012550008002D3Q0012550009002E4Q00210007000900020012900008002F3Q00209F000800080030001255000900313Q001255000A00313Q001255000B00134Q00210008000B00022Q008A0006000700082Q00210004000600022Q000C000500024Q000C000600033Q001255000700323Q001255000800334Q00210006000800022Q002F00073Q00042Q000C000800033Q001255000900343Q001255000A00354Q00210008000A00020020100007000800062Q000C000800033Q001255000900363Q001255000A00374Q00210008000A000200201000070008002A2Q000C000800033Q001255000900383Q001255000A00394Q00210008000A00020020100007000800162Q000C000800033Q0012550009003A3Q001255000A003B4Q00210008000A00020012900009002F3Q00209F000900090030001255000A003C3Q001255000B003D3Q001255000C003E4Q00210009000C00022Q008A0007000800092Q00210005000700022Q000C000600013Q00209F0006000600012Q002F00073Q00052Q000C000800033Q0012550009003F3Q001255000A00404Q00210008000A00022Q008A0007000800012Q000C000800033Q001255000900413Q001255000A00424Q00210008000A00022Q008A0007000800022Q000C000800033Q001255000900433Q001255000A00444Q00210008000A00022Q008A0007000800032Q000C000800033Q001255000900453Q001255000A00464Q00210008000A00022Q008A0007000800042Q000C000800033Q001255000900473Q001255000A00484Q00210008000A00022Q008A0007000800052Q008A00063Q00072Q000C000600013Q00209F0006000600012Q0022000600064Q0044000600024Q008D3Q00017Q00033Q00030F3Q00576F726C6442692Q6C626F6172647303053Q007063612Q6C00010D4Q000C00015Q00209F0001000100012Q0022000100013Q00065B0001000C00013Q00044B3Q000C0001001290000200023Q00065900033Q000100012Q00873Q00014Q006E0002000200012Q000C00025Q00209F00020002000100201000023Q00032Q008D3Q00013Q00013Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q002C3Q0003063Q00506172656E74030F3Q00576F726C6442692Q6C626F61726473030E3Q0046696E6446697273744368696C642Q033Q00E62BE103073Q002DAA498D2E388803043Q0054657874030A3Q0054657874436F6C6F723303083Q005465787453697A6503043Q006D61746803053Q00636C616D70030B3Q004573705465787453697A65026Q003240026Q00F03F026Q002A40026Q003A4003083Q00496E7374616E63652Q033Q006E6577030C3Q00A306C1E9AD8806930BEAF0A603073Q0067E16FAD85CFE703043Q004E616D65030B3Q0073AED7624396F9517885F203043Q00352CE495030B3Q00416C776179734F6E546F702Q0103043Q0053697A6503053Q005544696D32030A3Q0066726F6D4F2Q66736574025Q00407040026Q004640030B3Q0053747564734F2Q6673657403073Q00566563746F7233028Q00026Q00124003073Q0041646F726E2Q6503093Q00F9DE2311E725CFDE3703063Q0044ADBB5B65AB2Q033Q00D00D1E03083Q00B99C6F72A729E21D03163Q004261636B67726F756E645472616E73706172656E637903093Q0066726F6D5363616C6503043Q00466F6E7403043Q00456E756D030A3Q00476F7468616D426F6C6403163Q00546578745374726F6B655472616E73706172656E6379036D3Q00065B3Q000500013Q00044B3Q0005000100209F00033Q0001000674000300060001000100044B3Q000600012Q008D3Q00014Q000C00035Q00209F0003000300022Q0022000300033Q00065B0003002500013Q00044B3Q0025000100209F00040003000100065B0004002500013Q00044B3Q002500010020040004000300032Q000C000600013Q001255000700043Q001255000800054Q0014000600084Q002800043Q000200065B0004002400013Q00044B3Q00240001001077000400060001001077000400070002001290000500093Q00209F00050005000A2Q000C000600023Q00209F00060006000B0006740006001F0001000100044B3Q001F00010012550006000C3Q00203700060006000D0012550007000E3Q0012550008000F4Q00210005000800020010770004000800052Q008D3Q00013Q001290000400103Q00209F0004000400112Q000C000500013Q001255000600123Q001255000700134Q0014000500074Q002800043Q00022Q000C000500013Q001255000600153Q001255000700164Q002100050007000200107700040014000500305C0004001700180012900005001A3Q00209F00050005001B0012550006001C3Q0012550007001D4Q00210005000700020010770004001900050012900005001F3Q00209F000500050011001255000600203Q001255000700213Q001255000800204Q00210005000800020010770004001E0005001077000400223Q001290000500103Q00209F0005000500112Q000C000600013Q001255000700233Q001255000800244Q0014000600084Q002800053Q00022Q000C000600013Q001255000700253Q001255000800264Q002100060008000200107700050014000600305C00050027000D0012900006001A3Q00209F0006000600280012550007000D3Q0012550008000D4Q00210006000800020010770005001900060012900006002A3Q00209F00060006002900209F00060006002B001077000500290006001290000600093Q00209F00060006000A2Q000C000700023Q00209F00070007000B0006740007005E0001000100044B3Q005E00010012550007000C3Q00203700070007000D0012550008000E3Q0012550009000F4Q002100060009000200107700050008000600305C0005002C00200010770005000600010010770005000700020010770005000100042Q000C000600033Q0010770004000100062Q000C00065Q00209F0006000600022Q008A00063Q00042Q008D3Q00017Q000A3Q0003043Q006D6174682Q033Q006D6178028Q0003053Q00666C2Q6F7203083Q00746F6E756D62657203063Q00737472696E6703063Q00666F726D617403093Q004E554424EEA65B571203063Q00836B657640D4026Q004E40011B3Q001290000100013Q00209F000100010002001255000200033Q001290000300013Q00209F000300030004001290000400054Q009B00056Q001B0004000200020006740004000B0001000100044B3Q000B0001001255000400034Q0001000300044Q002800013Q0002001290000200063Q00209F0002000200072Q000C00035Q001255000400083Q001255000500094Q0021000300050002001290000400013Q00209F00040004000400204900050001000A2Q001B00040002000200208800050001000A2Q00A3000200054Q006500026Q008D3Q00017Q00643Q00030B3Q00486569737448756447756903063Q00506172656E7403043Q007479706503063Q0067657468756903083Q00C7C3222853C9C6CF03073Q00A9A1B64C4B27A003063Q0073656C656374027Q004003053Q007063612Q6C03073Q00436F7265477569030E3Q0046696E6446697273744368696C6403103Q00FA5BB286153B82FB7AB282083680EC7603073Q00C8B932D7EB7B4203083Q00496E7374616E63652Q033Q006E657703093Q00C182CBE78F783DE78803073Q007A92E1B982EA1603043Q004E616D6503103Q009AEBC5C2E1A293C0E8CAE6A8ADCAF5EB03063Q00DBD982A0AF8F030C3Q0052657365744F6E537061776E0100030E3Q0049676E6F7265477569496E7365742Q0103053Q0018AE43303B03043Q005D5EDC2203053Q003FC9CF8FD603073Q009D6FA8A1EABA9703043Q0053697A6503053Q005544696D32030A3Q0066726F6D4F2Q66736574025Q00307140025Q00C0674003083Q00506F736974696F6E026Q00F03F025Q007072C0028Q00025Q0080564003103Q004261636B67726F756E64436F6C6F723303063Q00436F6C6F723303073Q0066726F6D524742026Q002840026Q00304003163Q004261636B67726F756E645472616E73706172656E6379027B14AE47E17AC43F030F3Q00426F7264657253697A65506978656C03063Q0041637469766503093Q004472612Q6761626C6503083Q004E69563ED02QB79703083Q00E51B201551A2D9D2030C3Q00436F726E657252616469757303043Q005544696D026Q00204003083Q0019E5C82E5823C7FE03053Q002A4CAC9B5A03053Q00436F6C6F72025Q00C05C40025Q00405F40025Q00E06F4003093Q00546869636B6E652Q73026Q33F33F030C3Q005472616E73706172656E6379026Q66D63F03093Q00C688993D2CF38F842503053Q006092EDE14903053Q00DC771CE44C03073Q00C2881E6888291A026Q0030C0026Q003840026Q002440026Q00184003043Q00466F6E7403043Q00456E756D030A3Q00476F7468616D426F6C6403083Q005465787453697A65026Q002A40030E3Q005465787458416C69676E6D656E7403043Q004C656674030A3Q0054657874436F6C6F7233025Q00606D40025Q00406F4003043Q005465787403193Q002QDF06451AA9E738C8D0432Q5498AC26CFC2437C1DBDAC3DCF03083Q004FBCB6632874D0C903093Q0049C632550F3E7FC62603063Q005F1DA34A214303043Q005E3D442E03073Q00641C5220571FEA026Q0032C0026Q0041C0026Q003E4003043Q00436F6465030E3Q005465787459416C69676E6D656E742Q033Q00546F70030B3Q00546578745772612Q706564025Q00E06A40025Q00206C40026Q006E40030B3Q000251E17FF5DFE6397F1CAE03083Q005E513280119BB68800E94Q000C7Q00209F5Q000100065B3Q000C00013Q00044B3Q000C00012Q000C7Q00209F5Q000100209F5Q000200065B3Q000C00013Q00044B3Q000C00012Q000C7Q00209F5Q00012Q00443Q00023Q0012903Q00033Q001290000100044Q001B3Q000200022Q000C000100013Q001255000200053Q001255000300064Q00210001000300020006803Q001D0001000100044B3Q001D00010012903Q00073Q001255000100083Q001290000200093Q001290000300044Q0001000200034Q00285Q00020006743Q001E0001000100044B3Q001E00010012903Q000A3Q00200400013Q000B2Q000C000300013Q0012550004000C3Q0012550005000D4Q0014000300054Q002800013Q000200065B0001002A00013Q00044B3Q002A0001001290000200093Q00065900033Q000100012Q00873Q00014Q006E0002000200010012900002000E3Q00209F00020002000F2Q000C000300013Q001255000400103Q001255000500114Q0014000300054Q002800023Q00022Q000C000300013Q001255000400133Q001255000500144Q002100030005000200107700020012000300305C00020015001600305C0002001700180012900003000E3Q00209F00030003000F2Q000C000400013Q001255000500193Q0012550006001A4Q0014000400064Q002800033Q00022Q000C000400013Q0012550005001B3Q0012550006001C4Q00210004000600020010770003001200040012900004001E3Q00209F00040004001F001255000500203Q001255000600214Q00210004000600020010770003001D00040012900004001E3Q00209F00040004000F001255000500233Q001255000600243Q001255000700253Q001255000800264Q0021000400080002001077000300220004001290000400283Q00209F0004000400290012550005002A3Q0012550006002A3Q0012550007002B4Q002100040007000200107700030027000400305C0003002C002D00305C0003002E002500305C0003002F001800305C0003003000180010770003000200020012900004000E3Q00209F00040004000F2Q000C000500013Q001255000600313Q001255000700324Q00210005000700022Q009B000600034Q0021000400060002001290000500343Q00209F00050005000F001255000600253Q001255000700354Q00210005000700020010770004003300050012900004000E3Q00209F00040004000F2Q000C000500013Q001255000600363Q001255000700374Q0014000500074Q002800043Q0002001290000500283Q00209F000500050029001255000600393Q0012550007003A3Q0012550008003B4Q002100050008000200107700040038000500305C0004003C003D00305C0004003E003F0010770004000200030012900005000E3Q00209F00050005000F2Q000C000600013Q001255000700403Q001255000800414Q0014000600084Q002800053Q00022Q000C000600013Q001255000700423Q001255000800434Q00210006000800020010770005001200060012900006001E3Q00209F00060006000F001255000700233Q001255000800443Q001255000900253Q001255000A00454Q00210006000A00020010770005001D00060012900006001E3Q00209F00060006001F001255000700463Q001255000800474Q002100060008000200107700050022000600305C0005002C0023001290000600493Q00209F00060006004800209F00060006004A00107700050048000600305C0005004B004C001290000600493Q00209F00060006004D00209F00060006004E0010770005004D0006001290000600283Q00209F000600060029001255000700503Q001255000800503Q001255000900514Q00210006000900020010770005004F00062Q000C000600013Q001255000700533Q001255000800544Q00210006000800020010770005005200060010770005000200030012900006000E3Q00209F00060006000F2Q000C000700013Q001255000800553Q001255000900564Q0014000700094Q002800063Q00022Q000C000700013Q001255000800573Q001255000900584Q00210007000900020010770006001200070012900007001E3Q00209F00070007000F001255000800233Q001255000900593Q001255000A00233Q001255000B005A4Q00210007000B00020010770006001D00070012900007001E3Q00209F00070007001F001255000800463Q0012550009005B4Q002100070009000200107700060022000700305C0006002C0023001290000700493Q00209F00070007004800209F00070007005C00107700060048000700305C0006004B004C001290000700493Q00209F00070007004D00209F00070007004E0010770006004D0007001290000700493Q00209F00070007005D00209F00070007005E0010770006005D000700305C0006005F0018001290000700283Q00209F000700070029001255000800603Q001255000900613Q001255000A00624Q00210007000A00020010770006004F00072Q000C000700013Q001255000800633Q001255000900644Q0021000700090002001077000600520007001077000600020003001077000200024Q000C00075Q0010770007000100022Q0044000200024Q008D3Q00013Q00013Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00633Q0003103Q0047657453657276657254696D654E6F7703023Q006F7303053Q00636C6F636B030C3Q00476574412Q7472696275746503133Q00A83DF730ECBB2E88893EE12BFB951F93822AE103083Q00E7EB5C845982D47C03133Q00DDB5E736DF4ACCBBF63DD457E795F72BD853FB03063Q00259ED4945FB103113Q00571DB78E037B2EAB850F710EBDA81D711203053Q006D147CC4E703113Q0083BC67AC3F2F92B276A73432B99264A03F03063Q0040C0DD14C551031C3Q008CF7F1ABA9A0C4EDA0A5AAE4FB83A4BBFFF4A784A7F7ECA5A2ABD7F603053Q00C7CF9682C2031C3Q00964B68E14DBA7874EA41B05862C940A1436DED60BD4B75EF46B16B6F03053Q0023D52A1B88030E3Q0046696E6446697273744368696C6403063Q00838628B6D6FD03063Q0092C0E75BDFB8030B3Q0068FEF42BD4A61E2A55FEE403083Q006E3A919649B1D46703053Q00D73BCEF75803073Q00899454AA922BAB03063Q00697061697273030E3Q0047657444657363656E64616E74732Q033Q0049734103093Q0035DA67E95B00DD7AF103053Q001761BF1F9D03043Q007479706503043Q005465787403063Q009596150CD33503063Q0052E6E26765BD026Q00104003053Q006D6174636803053Q00B56FB7FA5003053Q0074EB4AD3D1030E3Q000B3DCD2C263384650B10F1160D1803043Q0045485CBE025Q00406A4003103Q00153AF7DDA5A74CF71718D0FD9D8D56FF03083Q00D7565B84B4CBC87603063Q0073E283D527A703043Q00B3538EE6030E3Q00F92EEE3C3710AD9FFB0CC91C0F3A03083Q00BFBA4F9D55597F97030C3Q00D57BB7C78A4AAC3A8BFEA16B03063Q0025961AC4AEE4025Q00807640028Q00030C3Q00EAF1A15C398693B0917177C103063Q00E9A990D2355703013Q002903083Q00627DCED32643B79C03043Q00BC42268D03013Q005D03053Q007461626C6503063Q00696E73657274030C3Q00444154415F524F2Q4245525903053Q00706169727303103Q00526F2Q62657279507265765374617465030E3Q00526F2Q626572795374617465417403043Q006E616D65030A3Q006D61726B65724E616D6503083Q00746F737472696E6703063Q00C2511E387D4D03083Q00A881306D51132268026Q00F03F027Q004003043Q006D6174682Q033Q006D6178026Q006E4003063Q00737472696E6703063Q00666F726D617403143Q0032075670FE068FD041314C789A36FBF57212187903083Q009917746C50BF45DB030D3Q002Q0CA798D7BB53675FB59DEBC203073Q0016297F9DB898EB03143Q0039C8A1C503CFE4D857C8F1CF1987E9CF1ED4F5D903043Q00AA77A781030D3Q00486569737454696D657248554403073Q00456E61626C65642Q0103053Q00EAF1B2768F03063Q003EBA90DC13E303043Q0083F3E8CF03043Q00B6C19C8C03063Q00636F6E63617403013Q000A03043Q0053697A6503053Q005544696D32030A3Q0066726F6D4F2Q66736574025Q00D0714003053Q00636C616D70026Q003240026Q004340025Q00805640026Q007440030B3Q0048656973744875644775690100015B013Q000C00015Q0020040001000100012Q001B000100020002001290000200023Q00209F0002000200032Q00290002000100022Q002F00036Q000C000400013Q0020040004000400042Q000C000600023Q001255000700053Q001255000800064Q0014000600084Q002800043Q0002000674000400170001000100044B3Q001700012Q000C00045Q0020040004000400042Q000C000600023Q001255000700073Q001255000800084Q0014000600084Q002800043Q00022Q000C000500013Q0020040005000500042Q000C000700023Q001255000800093Q0012550009000A4Q0014000700094Q002800053Q0002000674000500270001000100044B3Q002700012Q000C00055Q0020040005000500042Q000C000700023Q0012550008000B3Q0012550009000C4Q0014000700094Q002800053Q00022Q000C000600013Q0020040006000600042Q000C000800023Q0012550009000D3Q001255000A000E4Q00140008000A4Q002800063Q0002000674000600370001000100044B3Q003700012Q000C00065Q0020040006000600042Q000C000800023Q0012550009000F3Q001255000A00104Q00140008000A4Q002800063Q00022Q0054000700074Q000C00085Q0020040008000800112Q000C000A00023Q001255000B00123Q001255000C00134Q0014000A000C4Q002800083Q000200065B0008007800013Q00044B3Q007800010020040009000800112Q000C000B00023Q001255000C00143Q001255000D00154Q0014000B000D4Q002800093Q000200060E000A004F0001000900044B3Q004F0001002004000A000900112Q000C000C00023Q001255000D00163Q001255000E00174Q0014000C000E4Q0028000A3Q000200065B000A007800013Q00044B3Q00780001001290000B00183Q002004000C000A00192Q0001000C000D4Q003B000B3Q000D00044B3Q007600010020040010000F001A2Q000C001200023Q0012550013001B3Q0012550014001C4Q0014001200144Q002800103Q000200065B0010007600013Q00044B3Q007600010012900010001D3Q00209F0011000F001E2Q001B0010000200022Q000C001100023Q0012550012001F3Q001255001300204Q0021001100130002000680001000760001001100044B3Q0076000100209F0010000F001E2Q0038001000103Q000E92002100760001001000044B3Q0076000100209F0010000F001E0020040010001000222Q000C001200023Q001255001300233Q001255001400244Q0014001200144Q002800103Q000200065B0010007600013Q00044B3Q0076000100209F0007000F001E00044B3Q0078000100067C000B00560001000200044B3Q005600012Q000C000900023Q001255000A00253Q001255000B00264Q00210009000B000200065B0004009B00013Q00044B3Q009B000100065B0006008400013Q00044B3Q008400012Q0075000A0001000600103D000A0027000A000674000A00850001000100044B3Q008500012Q0054000A000A3Q00065B000A009500013Q00044B3Q009500012Q000C000B00023Q001255000C00283Q001255000D00294Q0021000B000D00022Q000C000C00034Q009B000D000A4Q001B000C000200022Q000C000D00023Q001255000E002A3Q001255000F002B4Q0021000D000F00022Q000B000B000B000D00063A0009009A0001000B00044B3Q009A00012Q000C000B00023Q001255000C002C3Q001255000D002D4Q0021000B000D00022Q009B0009000B3Q00044B3Q00B2000100065B000500A300013Q00044B3Q00A300012Q000C000A00023Q001255000B002E3Q001255000C002F4Q0021000A000C00022Q009B0009000A3Q00044B3Q00B2000100065B000600B200013Q00044B3Q00B200012Q0075000A0001000600103D000A0030000A000E7B003100B20001000A00044B3Q00B200012Q000C000B00023Q001255000C00323Q001255000D00334Q0021000B000D00022Q000C000C00034Q009B000D000A4Q001B000C00020002001255000D00344Q000B0009000B000D00065B000700BC00013Q00044B3Q00BC00012Q009B000A00094Q000C000B00023Q001255000C00353Q001255000D00364Q0021000B000D00022Q009B000C00073Q001255000D00374Q000B0009000A000D001290000A00383Q00209F000A000A00392Q009B000B00034Q009B000C00094Q0047000A000C00012Q000C000A00043Q00065B000A001B2Q013Q00044B3Q001B2Q012Q000C000A00043Q00209F000A000A003A00065B000A001B2Q013Q00044B3Q001B2Q01001290000A003B4Q000C000B00043Q00209F000B000B003A2Q004E000A0002000C00044B3Q00192Q012Q0022000F3Q000D2Q000C001000053Q00209F00100010003C2Q002200100010000D000661001000D90001000F00044B3Q00D900012Q000C001000053Q00209F00100010003C2Q008A0010000D000F2Q000C001000053Q00209F00100010003D2Q008A0010000D000200209F0010000E003E000674001000E20001000100044B3Q00E2000100209F0010000E003F000674001000E20001000100044B3Q00E20001001290001000404Q009B0011000D4Q001B0010000200022Q000C001100023Q001255001200413Q001255001300424Q0021001100130002000661001000192Q01001100044B3Q00192Q0100267D000F00EC0001004300044B3Q00EC0001002697000F00192Q01004400044B3Q00192Q012Q000C001100053Q00209F00110011003D2Q002200110011000D000674001100F20001000100044B3Q00F200012Q009B001100024Q0075001100020011002697000F000A2Q01004400044B3Q000A2Q01001290001200453Q00209F001200120046001255001300313Q00103D0014004700112Q0021001200140002001290001300383Q00209F0013001300392Q009B001400033Q001290001500483Q00209F0015001500492Q000C001600023Q0012550017004A3Q0012550018004B4Q00210016001800022Q009B001700104Q000C001800034Q009B001900124Q0001001800194Q00A100156Q002700133Q000100044B3Q00192Q01001290001200383Q00209F0012001200392Q009B001300033Q001290001400483Q00209F0014001400492Q000C001500023Q0012550016004C3Q0012550017004D4Q00210015001700022Q009B001600104Q000C001700034Q009B001800114Q0001001700184Q00A100146Q002700123Q000100067C000A00CD0001000200044B3Q00CD00012Q0038000A00033Q002697000A00262Q01004300044B3Q00262Q01001290000A00383Q00209F000A000A00392Q009B000B00034Q000C000C00023Q001255000D004E3Q001255000E004F4Q0014000C000E4Q0027000A3Q00012Q000C000A00063Q00209F000A000A005000065B000A00532Q013Q00044B3Q00532Q012Q000C000A00074Q0029000A0001000200305C000A00510052002004000B000A00112Q000C000D00023Q001255000E00533Q001255000F00544Q0014000D000F4Q0028000B3Q000200060E000C003B2Q01000B00044B3Q003B2Q01002004000C000B00112Q000C000E00023Q001255000F00553Q001255001000564Q0014000E00104Q0028000C3Q000200065B000C00432Q013Q00044B3Q00432Q01001290000D00383Q00209F000D000D00572Q009B000E00033Q001255000F00584Q0021000D000F0002001077000C001E000D00065B000B005A2Q013Q00044B3Q005A2Q01001290000D005A3Q00209F000D000D005B001255000E005C3Q001290000F00453Q00209F000F000F005D2Q0038001000033Q00206F00100010005E0010990010005F0010001255001100603Q001255001200614Q0014000F00124Q0028000D3Q0002001077000B0059000D00044B3Q005A2Q012Q000C000A00053Q00209F000A000A006200065B000A005A2Q013Q00044B3Q005A2Q012Q000C000A00053Q00209F000A000A006200305C000A005100632Q008D3Q00017Q000B3Q0003073Q0052752Q6E696E672Q033Q0053697403083Q00476574537461746503043Q00456E756D03113Q0048756D616E6F696453746174655479706503083Q0046722Q6566612Q6C03073Q00496E664A756D7003053Q007063612Q6C030B3Q004A756D70422Q6F73744F6E03043Q007461736B03053Q00646566657200334Q000C7Q00209F5Q00010006743Q00050001000100044B3Q000500012Q008D3Q00014Q000C3Q00014Q000C000100024Q004E3Q0002000200065B0001001000013Q00044B3Q0010000100065B0002001000013Q00044B3Q0010000100209F0003000200022Q00A5000300033Q000674000300110001000100044B3Q001100012Q008D3Q00013Q0020040003000200032Q001B000300020002001290000400043Q00209F00040004000500209F000400040006000661000300190001000400044B3Q001900012Q009E00036Q007E000300014Q000C00045Q00209F00040004000700065B0004002200013Q00044B3Q00220001001290000400083Q00065900053Q000100012Q00873Q00024Q006E0004000200012Q000C00045Q00209F00040004000900065B0004003200013Q00044B3Q003200012Q000C00045Q00209F0004000400070006740004002C0001000100044B3Q002C0001000674000300320001000100044B3Q003200010012900004000A3Q00209F00040004000B00065900050001000100022Q00873Q00014Q00738Q006E0004000200012Q008D3Q00013Q00023Q00043Q00030B3Q004368616E6765537461746503043Q00456E756D03113Q0048756D616E6F696453746174655479706503073Q004A756D70696E6700074Q000C7Q0020045Q0001001290000200023Q00209F00020002000300209F0002000200042Q00473Q000200012Q008D3Q00017Q000C3Q0003063Q00506172656E7403163Q00412Q73656D626C794C696E65617256656C6F6369747903073Q00566563746F72332Q033Q006E657703013Q005803043Q006D61746803053Q00636C616D70030C3Q004A756D70506F77657256616C025Q00C05240026Q004940026Q005E4003013Q005A001B4Q000C7Q00065B3Q001A00013Q00044B3Q001A00012Q000C7Q00209F5Q000100065B3Q001A00013Q00044B3Q001A00012Q000C7Q00209F5Q00022Q000C00015Q001290000200033Q00209F00020002000400209F00033Q0005001290000400063Q00209F0004000400072Q000C000500013Q00209F000500050008000674000500140001000100044B3Q00140001001255000500093Q0012550006000A3Q0012550007000B4Q002100040007000200209F00053Q000C2Q00210002000500020010770001000200022Q008D3Q00017Q00083Q0003123Q0056696577706F7274506F696E74546F526179031A3Q0046696C74657244657363656E64616E7473496E7374616E63657303073Q005261796361737403063Q004F726967696E03093Q00446972656374696F6E025Q00C0924003043Q007461736B03053Q00737061776E022B4Q000C00026Q00290002000100022Q000C000300014Q000C000400024Q004E00030002000400065B0002000900013Q00044B3Q000900010006740004000A0001000100044B3Q000A00012Q008D3Q00013Q0020040005000200012Q009B00076Q009B000800014Q00210005000800022Q000C000600033Q00065B0003001700013Q00044B3Q001700012Q002F000700024Q009B000800034Q009B000900024Q00180007000200010006740007001A0001000100044B3Q001A00012Q002F000700014Q009B000800024Q00180007000100010010770006000200072Q000C000600043Q00200400060006000300209F00080005000400209F00090005000500206F0009000900062Q000C000A00034Q00210006000A000200065B0006002A00013Q00044B3Q002A0001001290000700073Q00209F00070007000800065900083Q000100022Q00733Q00054Q00873Q00064Q006E0007000200012Q008D3Q00013Q00013Q00053Q0003083Q00506F736974696F6E03073Q00566563746F72332Q033Q006E6577028Q00026Q001040000E4Q000C8Q000C000100013Q00209F000100010001001290000200023Q00209F000200020003001255000300043Q001255000400053Q001255000500044Q00210002000500022Q00830001000100022Q0054000200024Q007E00036Q00473Q000300012Q008D3Q00017Q000C3Q0003073Q0052752Q6E696E6703073Q00436C69636B5470030D3Q0055736572496E7075745479706503043Q00456E756D030C3Q004D6F75736542752Q746F6E3103093Q0049734B6579446F776E03073Q004B6579436F6465030B3Q004C656674436F6E74726F6C030C3Q005269676874436F6E74726F6C03103Q004765744D6F7573654C6F636174696F6E03013Q005803013Q005902293Q000674000100060001000100044B3Q000600012Q000C00025Q00209F000200020001000674000200070001000100044B3Q000700012Q008D3Q00014Q000C00025Q00209F00020002000200065B0002002800013Q00044B3Q0028000100209F00023Q0003001290000300043Q00209F00030003000300209F000300030005000680000200280001000300044B3Q002800012Q000C000200013Q002004000200020006001290000400043Q00209F00040004000700209F0004000400082Q0021000200040002000674000200210001000100044B3Q002100012Q000C000200013Q002004000200020006001290000400043Q00209F00040004000700209F0004000400092Q002100020004000200065B0002002800013Q00044B3Q002800012Q000C000200013Q00200400020002000A2Q001B0002000200022Q000C000300023Q00209F00040002000B00209F00050002000C2Q00470003000500012Q008D3Q00017Q00043Q0003073Q0052752Q6E696E6703073Q00436C69636B547003013Q005803013Q005902143Q000674000100060001000100044B3Q000600012Q000C00025Q00209F000200020001000674000200070001000100044B3Q000700012Q008D3Q00014Q000C00025Q00209F00020002000200065B0002001300013Q00044B3Q001300012Q000C000200014Q002900020001000200065B0002001300013Q00044B3Q001300012Q000C000200023Q00209F00033Q000300209F00043Q00042Q00470002000400012Q008D3Q00017Q00123Q0003073Q0052752Q6E696E6703093Q0043686172616374657203063Q004E6F636C697003063Q00697061697273030E3Q0047657444657363656E64616E74732Q033Q0049734103083Q00E34D05B7D63ED35803063Q005FA12C76D286030A3Q0043616E436F2Q6C6964653Q010003043Q006E6578740003053Q00706169727303063Q00506172656E7403053Q007063612Q6C03053Q007461626C6503053Q00636C656172003D4Q000C7Q00209F5Q00010006743Q00050001000100044B3Q000500012Q008D3Q00014Q000C3Q00013Q00209F5Q000200065B3Q003C00013Q00044B3Q003C00012Q000C00015Q00209F00010001000300065B0001002300013Q00044B3Q00230001001290000100043Q00200400023Q00052Q0001000200034Q003B00013Q000300044B3Q002000010020040006000500062Q000C000800023Q001255000900073Q001255000A00084Q00140008000A4Q002800063Q000200065B0006002000013Q00044B3Q0020000100209F00060005000900065B0006002000013Q00044B3Q002000012Q000C000600033Q00201000060005000A00305C00050009000B00067C000100120001000200044B3Q0012000100044B3Q003C00010012900001000C4Q000C000200034Q001B00010002000200267D0001003C0001000D00044B3Q003C00010012900001000E4Q000C000200034Q004E00010002000300044B3Q0036000100065B0004003500013Q00044B3Q0035000100209F00050004000F00065B0005003500013Q00044B3Q00350001001290000500103Q00065900063Q000100012Q00873Q00044Q006E0005000200012Q008200045Q00067C0001002C0001000100044B3Q002C0001001290000100113Q00209F0001000100122Q000C000200034Q006E0001000200012Q008D3Q00013Q00013Q00023Q00030A3Q0043616E436F2Q6C6964652Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q001C012Q0003073Q0052752Q6E696E6703093Q00497352752Q6E696E67030C3Q0056696577706F727453697A65026Q00E03F03073Q0056697369626C6503073Q0053686F77464F5603093Q0053696C656E7441696D030C3Q0043616D65726141696D626F7403083Q00506F736974696F6E03063Q0052616469757303063Q0041696D464F5603073Q0041696D4D6F646503063Q00C74C040C63C503083Q00CE8620736D1AB68503143Q0049734D6F75736542752Q746F6E5072652Q73656403043Q00456E756D030D3Q0055736572496E70757454797065030C3Q004D6F75736542752Q746F6E3203063Q00434672616D6503063Q006C2Q6F6B417403043Q006D61746803053Q00636C616D702Q033Q006D6178026Q00F03F03093Q0041696D536D2Q6F7468029A5Q99A93F03043Q004C65727003093Q00477261766974794F6E03073Q0047726176697479030A3Q004772617669747956616C025Q00806840026Q003940025Q66866840030D3Q004F7269674869704865696768740003093Q00486970486569676874030B3Q004869704865696768744F6E030C3Q0048697048656967687456616C027Q0040026Q003440030B3Q0057616C6B53702Q65644F6E2Q033Q0053697403093Q0054726176656C696E67030D3Q004D6F7665446972656374696F6E03093Q004D61676E6974756465028Q00030C3Q0057616C6B53702Q656456616C026Q003A4003093Q0057616C6B53702Q656403073Q00566563746F72332Q033Q006E657703013Q005803013Q005A027B14AE47E17A843F03043Q00556E69742Q033Q006D696E02FCA9F1D24D62903F03063Q004E6F636C6970031A3Q0046696C74657244657363656E64616E7473496E7374616E63657303073Q0052617963617374026Q00F83F03083Q00496E7374616E6365030A3Q0043616E436F2Q6C69646503093Q004E6F526167646F2Q6C03083Q00476574537461746503113Q0048756D616E6F696453746174655479706503073Q00526167646F2Q6C030B3Q0046612Q6C696E67446F776E030B3Q004368616E6765537461746503093Q0047652Q74696E675570030C3Q00476574412Q74726962757465030A3Q0018F7E21C4B583BFDC10703063Q003D5698AF733D030C3Q00536574412Q74726962757465030A3Q00870EF13FC7842EC2A71503083Q00A7C961BC50B1E14303153Q004765744C6F63616C56656869636C655061636B657403093Q0050612Q73656E676572030C3Q004F726967566568537461747303113Q00690996AEFB846B0683A6F2847D1881AAF803063Q00E12E68E4CF9C03113Q00476172616765456E67696E6553702Q6564030F3Q009ED2A64B125DB5B6A4C5805E3256B603083Q00DFCAA0D32E5733D2030F3Q0054727565456E67696E6553702Q656403093Q00E2FC087A3EC6EC1F7003053Q006DB6897A1403093Q005475726E53702Q6564030A3Q0061BC01EAE5D9F9755DA703083Q001C32C9729A80B78A030A3Q0053757370656E73696F6E030D3Q0056656853702Q6564422Q6F7374030E3Q00566568456E67696E6553702Q6564026Q00044003073Q0056656854756E65030C3Q005665685475726E53702Q6564030D3Q0056656853757370656E73696F6E030B3Q00416E746954697265506F70030E3Q004172655469726573506F2Q706564010003053Q007063612Q6C03083Q00496E664E6974726F03043Q0074797065030A3Q006E6974726F537461746503053Q00BE871BFEAF03043Q0092CAE67903053Q004E6974726F026Q00594003053Q004D6F64656C030E3Q0046696E6446697273744368696C6403063Q00CBE1E917C9B703083Q005E8E8F8E7EA7D2C0030B3Q005072696D6172795061727403063Q00566568466C7903063Q00506172656E74030F3Q0024D714F7C221D109E0C408C818EFD303053Q00A760A57D8103153Q0046696E6446697273744368696C644F66436C612Q73030A3Q0026C20247412E468D09C203083Q00E867B6762622462B030A3Q0014433BE23379385221F703063Q001155374F8350030E3Q00E48CB7A93EDAB3BCA030CB8CADB503053Q005FA8E5D9CC030B3Q00412Q746163686D656E743003083Q004D6178466F726365024Q00652QCD41030A3Q0052656C6174697665546F03123Q004163747561746F7252656C6174697665546F03053Q00576F726C6403043Q007A65726F03113Q00476574466F637573656454657874426F7803093Q0049734B6579446F776E03073Q004B6579436F646503013Q0057030A3Q004C2Q6F6B566563746F7203013Q005303013Q0044030B3Q005269676874566563746F7203013Q004103053Q005370616365030B3Q004C656674436F6E74726F6C030E3Q00566563746F7256656C6F63697479030B3Q00566568466C7953702Q6564029A5Q99C93F030A3Q0046752Q6C627269676874030A3Q004272696768746E652Q7303093Q00436C6F636B54696D65026Q002C40030D3Q00476C6F62616C536861646F777303073Q00416D6269656E7403063Q00436F6C6F723303073Q0066726F6D524742025Q00C06740030E3Q004F7574642Q6F72416D6269656E7403113Q0046752Q6C627269676874412Q706C6965642Q0103053Q004E6F466F6703063Q00466F67456E64025Q006AF84003083Q00466F675374617274030C3Q004E6F466F67412Q706C69656403083Q00457370426F78657303073Q00457370496E666F030A3Q0045737054726163657273030B3Q004573705465787453697A65026Q003240026Q002840026Q003C4003063Q00697061697273030A3Q00476574506C6179657273030E3Q00457370456E656D6965734F6E6C7903093Q0043686172616374657203083Q00A22E8B8884348F8D03043Q00E9EA5BE603063Q004865616C746803143Q00576F726C64546F56696577706F7274506F696E7402CD5QCC0C40026Q0038402Q033Q0061627303013Q0059026Q00304002D7A3703D0AD7E33F03063Q00434F4C4F525303053Q00576869746503053Q00666C2Q6F722Q033Q00426F7803043Q0053697A6503073Q00566563746F723203053Q00436F6C6F72030C3Q004573704865616C746842617203043Q004850426703063Q00485046692Q6C03093Q004D61784865616C7468026Q001840026Q001040026Q001440025Q00E06F40025Q00606D40026Q00544003043Q005465787403093Q00426F756E74794D617003043Q004E616D6503063Q00737472696E6703063Q00666F726D617403063Q00117AC636A36C03053Q00C73121E213034Q0003093Q007B55751ACF5B584F1A03053Q00A7323B237F03063Q00082871CD9A7503053Q00C82873328C03113Q00B63E3724B63E4A5AE068645FBB687312BA03043Q007F934D172Q033Q0073756203063Q0054726163657203043Q0046726F6D03023Q00546F030E3Q00506C6179657244726177696E677303053Q00706169727303023Q006F7303053Q00636C6F636B029A5Q99D93F030C3Q00457370526F2Q626572696573030E3Q00B9E9F7767599FFD8756280E3E76703053Q0010EB869514030C3Q00444154415F524F2Q42455259030A3Q006D61726B65724E616D652Q033Q0049734103083Q00F84A5DA33C861ECE03073Q006CBA2B2EC66CE703073Q0077ACB5493921F603053Q001C52DF956103043Q006E616D6503043Q008205687003043Q003ECD552D03063Q00542F958034AC03073Q0069156CC1C962E903073Q00526F2Q6265727903073Q0041697244726F7003043Q00649714EE03073Q00BA20E57B9EA35E03083Q00262262CF29A4251003073Q0057644311AA79C503163Q0046696E6446697273744368696C64576869636849734103083Q00CC8AA98567B4FC9F03063Q00D58EEBDAE037030D3Q00298BCBE13A8DC9852B90D8F12D03043Q00A568C29903073Q004573704E50437303083Q00A025D8B9FD73BDA403073Q00EDE750B9CB993D030E3Q0088318E614CAA3EA27D56B61EB05103053Q0025C550E01203093Q0047657454612Q67656403103Q0031574147BA164B4874BB16567C47A60D03053Q00D479222C2603083Q0098BB39004EACE04A03083Q003E2QDA4A651ECD9203083Q006ABC74F0D3314D2B03083Q004F22C91991BD5E2403093Q00053FAA310550681CD703063Q0034204C8A6A2003053Q004775617264030B3Q0045737056656869636C657303083Q008EFF38CF79B4FF2303053Q001AD89A50A6030B3Q004765744368696C6472656E03043Q00FFCCEC5703063Q004CACA98D231D03083Q00FED8EB06ECD8EA1703043Q0063BCB99803073Q0056656869636C65030F3Q00486967686C6967687454617267657403103Q0053656C65637465644372696D4E616D6503043Q00FC1BB80B03053Q00C3B274D66E03043Q002DF2877103063Q00866597E615A103103Q00819F37552D3DE9ADB8355B3702E1BB9E03073Q0080C9EA5A34435203153Q00906C0C53EF90177E31D9E4057A31CEE80D7B70C7ED03053Q00AAC42D5E14030F3Q00576F726C6442692Q6C626F617264730190053Q000C00015Q00209F00010001000100065B0001000900013Q00044B3Q000900012Q000C000100013Q0020040001000100022Q001B0001000200020006740001000A0001000100044B3Q000A00012Q008D3Q00014Q000C000100024Q00290001000100020006740001000F0001000100044B3Q000F00012Q008D3Q00013Q00209F00020001000300206F0002000200042Q000C000300034Q000C000400044Q004E0003000200052Q000C000600053Q00065B0006002D00013Q00044B3Q002D00012Q000C000600054Q000C00075Q00209F00070007000600065B0007002200013Q00044B3Q002200012Q000C00075Q00209F000700070007000674000700220001000100044B3Q002200012Q000C00075Q00209F0007000700080010770006000500072Q000C000600053Q00209F00060006000500065B0006002D00013Q00044B3Q002D00012Q000C000600053Q0010770006000900022Q000C000600054Q000C00075Q00209F00070007000B0010770006000A00072Q000C00065Q00209F00060006000800065B0006006400013Q00044B3Q006400012Q000C00065Q00209F00060006000C2Q000C000700063Q0012550008000D3Q0012550009000E4Q0021000700090002000661000600450001000700044B3Q004500012Q000C000600074Q0029000600010002000674000600460001000100044B3Q004600012Q000C000600083Q00200400060006000F001290000800103Q00209F00080008001100209F0008000800122Q002100060008000200044B3Q004600012Q009E00066Q007E000600013Q00065B0006006400013Q00044B3Q006400012Q000C000700094Q002900070001000200065B0007006400013Q00044B3Q00640001001290000800133Q00209F00080008001400209F00090001001300209F0009000900092Q009B000A00074Q00210008000A0002001290000900153Q00209F000900090016001290000A00153Q00209F000A000A0017001255000B00184Q000C000C5Q00209F000C000C00192Q0021000A000C0002001071000A0018000A001255000B001A3Q001255000C00184Q00210009000C000200209F000A00010013002004000A000A001B2Q009B000C00084Q009B000D00094Q0021000A000D000200107700010013000A2Q000C00065Q00209F00060006001C00065B0006007400013Q00044B3Q007400012Q000C0006000A3Q001290000700153Q00209F0007000700162Q000C00085Q00209F00080008001E000674000800700001000100044B3Q007000010012550008001F3Q001255000900203Q001255000A00214Q00210007000A00020010770006001D000700065B000500FC00013Q00044B3Q00FC00012Q000C0006000B3Q00209F0006000600220026970006007D0001002300044B3Q007D00012Q000C0006000B3Q00209F0007000500240010770006002200072Q000C00065Q00209F00060006002500065B0006008C00013Q00044B3Q008C0001001290000600153Q00209F0006000600162Q000C00075Q00209F000700070026000674000700880001000100044B3Q00880001001255000700273Q001255000800043Q001255000900284Q00210006000900020010770005002400062Q000C00065Q00209F00060006002900065B000600E700013Q00044B3Q00E7000100065B000400E700013Q00044B3Q00E7000100209F00060005002A000674000600E70001000100044B3Q00E700012Q000C0006000B3Q00209F00060006002B000674000600E70001000100044B3Q00E7000100209F00060005002C00209F00060006002D000E7B001A00E70001000600044B3Q00E70001001290000600153Q00209F0006000600170012550007002E4Q000C00085Q00209F00080008002F000674000800A50001000100044B3Q00A50001001255000800303Q00209F0009000500312Q00750008000800092Q0021000600080002000E7B002E00E70001000600044B3Q00E70001001290000700323Q00209F00070007003300209F00080005002C00209F0008000800340012550009002E3Q00209F000A0005002C00209F000A000A00352Q00210007000A000200209F00080007002D000E7B003600E70001000800044B3Q00E7000100209F000700070037001290000800153Q00209F00080008003800063A000900BB00013Q00044B3Q00BB0001001255000900393Q001255000A001A4Q00210008000A00022Q00810008000600082Q007E00096Q000C000A5Q00209F000A000A003A000674000A00E10001000100044B3Q00E100012Q000C000A000C3Q00065B000300CC00013Q00044B3Q00CC00012Q002F000B00024Q009B000C00034Q009B000D00014Q0018000B00020001000674000B00CF0001000100044B3Q00CF00012Q002F000B00014Q009B000C00014Q0018000B00010001001077000A003B000B2Q000C000A000A3Q002004000A000A003C00209F000C00040009002060000D0008003D2Q0081000D0007000D2Q000C000E000C4Q0021000A000E000200065B000A00E100013Q00044B3Q00E1000100209F000B000A003E00065B000B00E100013Q00044B3Q00E1000100209F000B000A003E00209F000B000B003F00065B000B00E100013Q00044B3Q00E100012Q007E000900013Q000674000900E70001000100044B3Q00E7000100209F000A000400132Q0081000B000700082Q0083000A000A000B00107700040013000A2Q000C00065Q00209F00060006004000065B000600FC00013Q00044B3Q00FC00010020040006000500412Q001B000600020002001290000700103Q00209F00070007004200209F000700070043000661000600F70001000700044B3Q00F70001001290000700103Q00209F00070007004200209F000700070044000680000600FC0001000700044B3Q00FC0001002004000700050045001290000900103Q00209F00090009004200209F0009000900462Q004700070009000100065B000300112Q013Q00044B3Q00112Q012Q000C00065Q00209F00060006004000065B000600112Q013Q00044B3Q00112Q010020040006000300472Q000C000800063Q001255000900483Q001255000A00494Q00140008000A4Q002800063Q000200065B000600112Q013Q00044B3Q00112Q0100200400060003004A2Q000C000800063Q0012550009004B3Q001255000A004C4Q00210008000A00022Q007E00096Q00470006000900012Q000C0006000D3Q00065B000600172Q013Q00044B3Q00172Q012Q000C0006000D3Q00209F00060006004D2Q002900060001000200065B0006004202013Q00044B3Q0042020100209F00070006004E000674000700420201000100044B3Q004202012Q000C0007000B3Q00209F00070007004F2Q00220007000700060006740007003D2Q01000100044B3Q003D2Q012Q000C0007000B3Q00209F00070007004F2Q002F00083Q00042Q000C000900063Q001255000A00503Q001255000B00514Q00210009000B000200209F000A000600522Q008A00080009000A2Q000C000900063Q001255000A00533Q001255000B00544Q00210009000B000200209F000A000600552Q008A00080009000A2Q000C000900063Q001255000A00563Q001255000B00574Q00210009000B000200209F000A000600582Q008A00080009000A2Q000C000900063Q001255000A00593Q001255000B005A4Q00210009000B000200209F000A0006005B2Q008A00080009000A2Q008A0007000600082Q000C00075Q00209F00070007005C00065B000700492Q013Q00044B3Q00492Q012Q000C00075Q00209F00070007005D0010770006005200072Q000C00075Q00209F00070007005D00206F00070007005E00107700060055000700044B3Q004E2Q012Q000C0007000E4Q009B000800064Q007E000900014Q007E000A6Q00470007000A00012Q000C00075Q00209F00070007005F00065B000700592Q013Q00044B3Q00592Q012Q000C00075Q00209F0007000700600010770006005800072Q000C00075Q00209F0007000700610010770006005B000700044B3Q005E2Q012Q000C0007000E4Q009B000800064Q007E00096Q007E000A00014Q00470007000A00012Q000C00075Q00209F00070007006200065B000700682Q013Q00044B3Q00682Q0100305C000600630064001290000700653Q00065900083Q000100022Q00733Q000D4Q00873Q00064Q006E0007000200012Q000C00075Q00209F00070007006600065B000700792Q013Q00044B3Q00792Q01001290000700674Q000C0008000D3Q00209F0008000800682Q001B0007000200022Q000C000800063Q001255000900693Q001255000A006A4Q00210008000A0002000680000700792Q01000800044B3Q00792Q012Q000C0007000D3Q00209F00070007006800305C0007006B006C00209F00070006006D00065B000700872Q013Q00044B3Q00872Q0100209F00070006006D00200400070007006E2Q000C000900063Q001255000A006F3Q001255000B00704Q00140009000B4Q002800073Q0002000674000700872Q01000100044B3Q00872Q0100209F00070006006D00209F0007000700712Q000C00085Q00209F00080008007200065B0008003802013Q00044B3Q003802012Q000C0008000B3Q00209F00080008002B000674000800380201000100044B3Q0038020100065B0007003802013Q00044B3Q003802012Q000C0008000F3Q00065B000800982Q013Q00044B3Q00982Q012Q000C0008000F3Q00209F000800080073000661000800CA2Q01000700044B3Q00CA2Q012Q000C0008000F3Q00065B0008009F2Q013Q00044B3Q009F2Q01001290000800653Q00065900090001000100012Q00733Q000F4Q006E00080002000100200400080007006E2Q000C000A00063Q001255000B00743Q001255000C00754Q0014000A000C4Q002800083Q0002000674000800B72Q01000100044B3Q00B72Q010020040008000700762Q000C000A00063Q001255000B00773Q001255000C00784Q0014000A000C4Q002800083Q0002000674000800B72Q01000100044B3Q00B72Q010012900008003E3Q00209F0008000800332Q000C000900063Q001255000A00793Q001255000B007A4Q00210009000B00022Q009B000A00074Q00210008000A00020012900009003E3Q00209F0009000900332Q000C000A00063Q001255000B007B3Q001255000C007C4Q0014000A000C4Q002800093Q00022Q004D0009000F4Q000C0009000F3Q0010770009007D00082Q000C0009000F3Q00305C0009007E007F2Q000C0009000F3Q001290000A00103Q00209F000A000A008100209F000A000A008200107700090080000A2Q000C0009000F3Q001077000900730007001290000800323Q00209F0008000800832Q000C000900083Q0020040009000900842Q001B000900020002000674000900260201000100044B3Q002602012Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B00872Q00210009000B000200065B000900DC2Q013Q00044B3Q00DC2Q0100209F00090001001300209F0009000900882Q00830008000800092Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B00892Q00210009000B000200065B000900E72Q013Q00044B3Q00E72Q0100209F00090001001300209F0009000900882Q00750008000800092Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B008A2Q00210009000B000200065B000900F22Q013Q00044B3Q00F22Q0100209F00090001001300209F00090009008B2Q00830008000800092Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B008C2Q00210009000B000200065B000900FD2Q013Q00044B3Q00FD2Q0100209F00090001001300209F00090009008B2Q00750008000800092Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B008D2Q00210009000B000200065B0009000C02013Q00044B3Q000C0201001290000900323Q00209F000900090033001255000A002E3Q001255000B00183Q001255000C002E4Q00210009000C00022Q00830008000800092Q000C000900083Q002004000900090085001290000B00103Q00209F000B000B008600209F000B000B008E2Q00210009000B000200065B0009001B02013Q00044B3Q001B0201001290000900323Q00209F000900090033001255000A002E3Q001255000B00183Q001255000C002E4Q00210009000C00022Q0075000800080009001290000900323Q00209F000900090083000680000800260201000900044B3Q0026020100065B0005002602013Q00044B3Q0026020100209F00090005002C00209F00090009002D000E7B001A00260201000900044B3Q0026020100209F00080005002C2Q000C0009000F3Q00209F000A0008002D000E7B002E00300201000A00044B3Q0030020100209F000A000800372Q000C000B5Q00209F000B000B00902Q0081000A000A000B000674000A00360201000100044B3Q00360201001290000A00323Q00209F000A000A0033001255000B002E3Q001255000C00913Q001255000D002E4Q0021000A000D00020010770009008F000A00044B3Q004B02012Q000C0008000F3Q00065B0008004B02013Q00044B3Q004B0201001290000800653Q00065900090002000100012Q00733Q000F4Q006E0008000200012Q0054000800084Q004D0008000F3Q00044B3Q004B02012Q000C0007000F3Q00065B0007004B02013Q00044B3Q004B0201001290000700653Q00065900080003000100012Q00733Q000F4Q006E0007000200012Q0054000700074Q004D0007000F4Q000C00075Q00209F00070007009200065B0007006802013Q00044B3Q006802012Q000C000700103Q00305C0007009300272Q000C000700103Q00305C0007009400952Q000C000700103Q00305C0007009600642Q000C000700103Q001290000800983Q00209F0008000800990012550009009A3Q001255000A009A3Q001255000B009A4Q00210008000B00020010770007009700082Q000C000700103Q001290000800983Q00209F0008000800990012550009009A3Q001255000A009A3Q001255000B009A4Q00210008000B00020010770007009B00082Q000C0007000B3Q00305C0007009C009D00044B3Q006E02012Q000C0007000B3Q00209F00070007009C00065B0007006E02013Q00044B3Q006E02012Q000C000700114Q002D0007000100012Q000C00075Q00209F00070007009E00065B0007007902013Q00044B3Q007902012Q000C000700103Q00305C0007009F00A02Q000C000700103Q00305C000700A100A02Q000C0007000B3Q00305C000700A2009D00044B3Q007F02012Q000C0007000B3Q00209F0007000700A200065B0007007F02013Q00044B3Q007F02012Q000C000700124Q002D0007000100012Q000C00075Q00209F0007000700A3000674000700890201000100044B3Q008902012Q000C00075Q00209F0007000700A4000674000700890201000100044B3Q008902012Q000C00075Q00209F0007000700A500065B0007001D04013Q00044B3Q001D04012Q000C000800134Q002D000800010001001290000800153Q00209F0008000800162Q000C00095Q00209F0009000900A6000674000900940201000100044B3Q00940201001255000900A73Q001255000A00A83Q001255000B00A94Q00210008000B0002001290000900AA4Q000C000A00143Q002004000A000A00AB2Q0001000A000B4Q003B00093Q000B00044B3Q001A04012Q000C000E00043Q000661000D00120401000E00044B3Q001204012Q000C000E5Q00209F000E000E00AC00065B000E00A902013Q00044B3Q00A902012Q000C000E00154Q009B000F000D4Q001B000E0002000200065B000E001204013Q00044B3Q001204012Q000C000E00164Q009B000F000D4Q001B000E0002000200209F000F000D00AD00060E001000B50201000F00044B3Q00B502010020040010000F00762Q000C001200063Q001255001300AE3Q001255001400AF4Q0014001200144Q002800103Q00022Q000C001100174Q009B0012000D4Q001B00110002000200065B001100F603013Q00044B3Q00F6030100065B000E00F603013Q00044B3Q00F6030100065B001000F603013Q00044B3Q00F6030100209F0012001000B0000E7B002E00F60301001200044B3Q00F603010020040012000100B12Q009B0014000E4Q006D00120014001300065B001300DC03013Q00044B3Q00DC030100209F001400120035000E7B002E00DC0301001400044B3Q00DC03010020040014000100B1001290001600323Q00209F0016001600330012550017002E3Q001255001800B23Q0012550019002E4Q00210016001900022Q00830016000E00162Q00210014001600020020040015000100B1001290001700323Q00209F0017001700330012550018002E3Q001255001900B23Q001255001A002E4Q00210017001A00022Q00750017000E00172Q0021001500170002001290001600153Q00209F001600160017001255001700B33Q001290001800153Q00209F0018001800B400209F0019001500B500209F001A001400B52Q007500190019001A2Q0001001800194Q002800163Q0002001290001700153Q00209F001700170017001255001800B63Q00206F0019001600B72Q00210017001900022Q000C001800184Q009B0019000D4Q001B0018000200022Q000C001900193Q00209F0019001900B82Q0022001900190018000674001900F50201000100044B3Q00F502012Q000C001900193Q00209F0019001900B800209F0019001900B900065B000400FF02013Q00044B3Q00FF0201001290001A00153Q00209F001A001A00BA00209F001B000400092Q0075001B000E001B00209F001B001B002D2Q001B001A00020002000674001A002Q0301000100044B3Q002Q0301001290001A00153Q00209F001A001A00BA00209F001B001200352Q001B001A0002000200209F001B0012003400206F001C001700042Q0075001B001B001C00209F001C001200B500206F001D001600042Q0075001C001C001D00209F001D001100BB00065B001D002403013Q00044B3Q0024030100209F001D001100BB2Q000C001E5Q00209F001E001E00A3001077001D0005001E2Q000C001D5Q00209F001D001D00A300065B001D002403013Q00044B3Q0024030100209F001D001100BB001290001E00BD3Q00209F001E001E00332Q009B001F00174Q009B002000164Q0021001E00200002001077001D00BC001E00209F001D001100BB001290001E00BD3Q00209F001E001E00332Q009B001F001B4Q009B0020001C4Q0021001E00200002001077001D0009001E00209F001D001100BB001077001D00BE00192Q000C001D5Q00209F001D001D00A300065B001D002A03013Q00044B3Q002A03012Q000C001D5Q00209F001D001D00BF00209F001E001100C000065B001E007303013Q00044B3Q0073030100209F001E001100C100065B001E007303013Q00044B3Q0073030100209F001E001100C0001077001E0005001D00209F001E001100C1001077001E0005001D00065B001D007303013Q00044B3Q00730301001290001E00153Q00209F001E001E001600209F001F001000B0001290002000153Q00209F002000200017001255002100183Q00209F0022001000C22Q00210020002200022Q003E001F001F00200012550020002E3Q001255002100184Q0021001E00210002001290001F00153Q00209F001F001F0017001255002000274Q008100210016001E2Q0021001F0021000200209F0020001100C0001290002100BD3Q00209F0021002100330020370022001B00C32Q009B0023001C4Q002100210023000200107700200009002100209F0020001100C0001290002100BD3Q00209F002100210033001255002200C44Q009B002300164Q0021002100230002001077002000BC002100209F0020001100C1001290002100BD3Q00209F0021002100330020370022001B00C52Q007500230016001F2Q00830023001C00232Q002100210023000200107700200009002100209F0020001100C1001290002100BD3Q00209F002100210033001255002200274Q009B0023001F4Q0021002100230002001077002000BC002100209F0020001100C1001290002100983Q00209F002100210099001290002200153Q00209F0022002200BA00103D00230018001E00105F002300C600232Q001B002200020002001290002300153Q00209F0023002300BA00105F002400C7001E2Q001B002300020002001255002400C84Q0021002100240002001077002000BE002100209F001E001100C900065B001E00BF03013Q00044B3Q00BF030100209F001E001100C92Q000C001F5Q00209F001F001F00A4001077001E0005001F2Q000C001E5Q00209F001E001E00A400065B001E00BF03013Q00044B3Q00BF03012Q000C001E000B3Q00209F001E001E00CA00209F001F000D00CB2Q0022001E001E001F00065B001E009003013Q00044B3Q00900301000E7B002E00900301001E00044B3Q00900301001290001F00CC3Q00209F001F001F00CD2Q000C002000063Q001255002100CE3Q001255002200CF4Q00210020002200022Q009B0021001E4Q0021001F00210002000674001F00910301000100044B3Q00910301001255001F00D03Q00065B000F00A103013Q00044B3Q00A103010020040020000F00472Q000C002200063Q001255002300D13Q001255002400D24Q0014002200244Q002800203Q0002002697002000A10301009D00044B3Q00A103012Q000C002000063Q001255002100D33Q001255002200D44Q0021002000220002000674002000A20301000100044B3Q00A20301001255002000D03Q00209F0021001100C9001077002100BC000800209F0021001100C9001290002200CC3Q00209F0022002200CD2Q000C002300063Q001255002400D53Q001255002500D64Q002100230025000200209F0024000D00CB0020040025001800D7001255002700183Q001255002800C44Q00210025002800022Q009B0026001F4Q009B002700204Q009B0028001A4Q0021002200280002001077002100C9002200209F0021001100C9001290002200BD3Q00209F00220022003300209F0023001200342Q00750024001C00080020370024002400C42Q002100220024000200107700210009002200209F0021001100C9001077002100BE001900209F001E001100D800065B001E001A04013Q00044B3Q001A040100209F001E001100D82Q000C001F5Q00209F001F001F00A5001077001E0005001F2Q000C001E5Q00209F001E001E00A500065B001E001A04013Q00044B3Q001A040100209F001E001100D8001290001F00BD3Q00209F001F001F003300209F00200002003400209F00210001000300209F0021002100B52Q0021001F00210002001077001E00D9001F00209F001E001100D8001290001F00BD3Q00209F001F001F003300209F00200012003400209F0021001200B52Q0021001F00210002001077001E00DA001F00209F001E001100D8001077001E00BE001900044B3Q001A040100209F0014001100BB00065B001400E103013Q00044B3Q00E1030100209F0014001100BB00305C00140005006400209F0014001100C900065B001400E603013Q00044B3Q00E6030100209F0014001100C900305C00140005006400209F0014001100D800065B001400EB03013Q00044B3Q00EB030100209F0014001100D800305C00140005006400209F0014001100C000065B001400F003013Q00044B3Q00F0030100209F0014001100C000305C00140005006400209F0014001100C100065B0014001A04013Q00044B3Q001A040100209F0014001100C100305C00140005006400044B3Q001A040100065B0011001A04013Q00044B3Q001A040100209F0012001100BB00065B001200FD03013Q00044B3Q00FD030100209F0012001100BB00305C00120005006400209F0012001100C900065B0012000204013Q00044B3Q0002040100209F0012001100C900305C00120005006400209F0012001100D800065B0012000704013Q00044B3Q0007040100209F0012001100D800305C00120005006400209F0012001100C000065B0012000C04013Q00044B3Q000C040100209F0012001100C000305C00120005006400209F0012001100C100065B0012001A04013Q00044B3Q001A040100209F0012001100C100305C00120005006400044B3Q001A04012Q000C000E000B3Q00209F000E000E00DB2Q0022000E000E000D00065B000E001A04013Q00044B3Q001A04012Q000C000E001A4Q009B000F000D4Q006E000E0002000100067C0009009D0201000200044B3Q009D020100044B3Q00270401001290000800DC4Q000C0009000B3Q00209F0009000900DB2Q004E00080002000A00044B3Q002504012Q000C000C001A4Q009B000D000B4Q006E000C0002000100067C000800220401000100044B3Q00220401001290000800DD3Q00209F0008000800DE2Q00290008000100022Q000C0009001B4Q0075000900080009000E9200DF008F0501000900044B3Q008F05012Q004D0008001B4Q002F00096Q000C000A001C4Q0029000A000100022Q000C000B001D4Q009B000C000A4Q006E000B000200012Q000C000B5Q00209F000B000B00E000065B000B00B104013Q00044B3Q00B104012Q000C000B000A3Q002004000B000B006E2Q000C000D00063Q001255000E00E13Q001255000F00E24Q0014000D000F4Q0028000B3Q000200065B000B008B04013Q00044B3Q008B04012Q000C000C001E3Q00065B000C008B04013Q00044B3Q008B04012Q000C000C001E3Q00209F000C000C00E300065B000C008B04013Q00044B3Q008B0401001290000C00DC4Q000C000D001E3Q00209F000D000D00E32Q004E000C0002000E00044B3Q008904012Q00220011000A000F00267D001100530401001800044B3Q00530401002697001100890401002700044B3Q0089040100209F0012001000E400065B0012005904013Q00044B3Q005904010020040012000B006E00209F0014001000E42Q002100120014000200065B0012008904013Q00044B3Q008904010020040013001200E52Q000C001500063Q001255001600E63Q001255001700E74Q0014001500174Q002800133Q000200065B0013008904013Q00044B3Q0089040100201000090012009D001290001300CC3Q00209F0013001300CD2Q000C001400063Q001255001500E83Q001255001600E94Q002100140016000200209F0015001000EA0006740015006E0401000100044B3Q006E040100209F0015001000E4002697001100760401001800044B3Q007604012Q000C001600063Q001255001700EB3Q001255001800EC4Q00210016001800020006740016007A0401000100044B3Q007A04012Q000C001600063Q001255001700ED3Q001255001800EE4Q00210016001800022Q00210013001600022Q000C0014001F4Q009B001500124Q009B001600133Q002697001100850401001800044B3Q008504012Q000C001700193Q00209F0017001700B800209F0017001700EF000674001700880401000100044B3Q008804012Q000C001700193Q00209F0017001700B800209F0017001700F02Q004700140017000100067C000C004E0401000200044B3Q004E04012Q000C000C000A3Q002004000C000C006E2Q000C000E00063Q001255000F00F13Q001255001000F24Q0014000E00104Q0028000C3Q000200065B000C00B104013Q00044B3Q00B10401002004000D000C00E52Q000C000F00063Q001255001000F33Q001255001100F44Q0014000F00114Q0028000D3Q000200065B000D009E04013Q00044B3Q009E040100063A000D00A40401000C00044B3Q00A40401002004000D000C00F52Q000C000F00063Q001255001000F63Q001255001100F74Q0014000F00114Q0028000D3Q000200065B000D00B104013Q00044B3Q00B104010020100009000D009D2Q000C000E001F4Q009B000F000D4Q000C001000063Q001255001100F83Q001255001200F94Q00210010001200022Q000C001100193Q00209F0011001100B800209F0011001100F02Q0047000E001100012Q000C000B5Q00209F000B000B00FA00065B000B00FE04013Q00044B3Q00FE0401001290000B00AA4Q002F000C00014Q000C000D00063Q001255000E00FB3Q001255000F00FC4Q0021000D000F00022Q000C000E00063Q001255000F00FD3Q001255001000FE4Q0014000E00104Q0005000C3Q00012Q004E000B0002000D00044B3Q00FC0401001290001000AA4Q000C001100203Q0020040011001100FF2Q009B0013000F4Q0014001100134Q003B00103Q001200044B3Q00FA040100200400150014006E2Q000C001700063Q00125500182Q00012Q0012550019002Q013Q0014001700194Q002800153Q0002000674001500D70401000100044B3Q00D704010020040015001400F52Q000C001700063Q00125500180002012Q00125500190003013Q0014001700194Q002800153Q00020020040016001400762Q000C001800063Q00125500190004012Q001255001A0005013Q00140018001A4Q002800163Q000200065B001500FA04013Q00044B3Q00FA040100065B001600FA04013Q00044B3Q00FA040100209F0017001600B00012550018002E3Q000667001800FA0401001700044B3Q00FA04012Q007E001700014Q008A0009001500172Q000C0017001F4Q009B001800153Q001290001900CC3Q00209F0019001900CD2Q000C001A00063Q001255001B0006012Q001255001C0007013Q0021001A001C000200209F001B001400CB001290001C00153Q00209F001C001C00BA00209F001D001600B02Q0001001C001D4Q002800193Q00022Q000C001A00193Q00209F001A001A00B8001255001B0008013Q0022001A001A001B2Q00470017001A000100067C001000C90401000200044B3Q00C9040100067C000B00C20401000200044B3Q00C204012Q000C000B5Q001255000C0009013Q0022000B000B000C00065B000B002E05013Q00044B3Q002E05012Q000C000B000A3Q002004000B000B006E2Q000C000D00063Q001255000E000A012Q001255000F000B013Q0014000D000F4Q0028000B3Q000200065B000B002E05013Q00044B3Q002E0501001290000C00AA3Q001255000F000C013Q00A0000D000B000F2Q0001000D000E4Q003B000C3Q000E00044B3Q002C050100200400110010006E2Q000C001300063Q0012550014000D012Q0012550015000E013Q0014001300154Q002800113Q000200065B0011002C05013Q00044B3Q002C05010020040012001100E52Q000C001400063Q0012550015000F012Q00125500160010013Q0014001400164Q002800123Q000200065B0012002C05013Q00044B3Q002C05012Q007E001200014Q008A0009001100122Q000C0012001F4Q009B001300113Q00209F0014001000CB2Q000C001500193Q00209F0015001500B800125500160011013Q00220015001500162Q004700120015000100067C000C00120501000200044B3Q001205012Q000C000B5Q001255000C0012013Q0022000B000B000C00065B000B008105013Q00044B3Q008105012Q000C000B5Q001255000C0013013Q0022000B000B000C00065B000B008105013Q00044B3Q008105012Q000C000B5Q001255000C0013013Q0022000B000B000C2Q000C000C00063Q001255000D0014012Q001255000E0015013Q0021000C000E0002000661000B00810501000C00044B3Q008105012Q000C000B00143Q002004000B000B006E2Q000C000D5Q001255000E0013013Q0022000D000D000E2Q0021000B000D000200060E000C004A0501000B00044B3Q004A050100209F000C000B00AD00060E000D005A0501000C00044B3Q005A0501002004000D000C006E2Q000C000F00063Q00125500100016012Q00125500110017013Q0014000F00114Q0028000D3Q0002000674000D005A0501000100044B3Q005A0501002004000D000C006E2Q000C000F00063Q00125500100018012Q00125500110019013Q0014000F00114Q0028000D3Q000200065B000D008105013Q00044B3Q008105012Q007E000E00014Q008A0009000D000E2Q000C000E000B3Q00209F000E000E00CA00209F000F000B00CB2Q0022000E000E000F000674000E00650501000100044B3Q00650501001255000E002E3Q00065B0004007005013Q00044B3Q00700501001290000F00153Q00209F000F000F00BA00209F0010000D000900209F0011000400092Q007500100010001100209F00100010002D2Q001B000F00020002000674000F00710501000100044B3Q00710501001255000F002E4Q000C0010001F4Q009B0011000D3Q001290001200CC3Q00209F0012001200CD2Q000C001300063Q0012550014001A012Q0012550015001B013Q002100130015000200209F0014000B00CB2Q009B0015000E4Q009B0016000F4Q00210012001600022Q000C001300193Q00209F0013001300B800209F0013001300F02Q0047001000130001001290000B00DC4Q000C000C000B3Q001255000D001C013Q0022000C000C000D2Q004E000B0002000D00044B3Q008D05012Q0022000F0009000E000674000F008D0501000100044B3Q008D05012Q000C000F00214Q009B0010000E4Q006E000F0002000100067C000B00870501000100044B3Q008705012Q008D3Q00013Q00043Q00033Q00030D3Q00736574546972654865616C746803053Q004D6F64656C026Q00594000074Q000C7Q00209F5Q00012Q000C000100013Q00209F000100010002001255000200034Q00473Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00033Q0003073Q0052752Q6E696E6703073Q00416E746941464B03053Q007063612Q6C00104Q000C7Q00209F5Q000100065B3Q000F00013Q00044B3Q000F00012Q000C7Q00209F5Q000200065B3Q000F00013Q00044B3Q000F00012Q000C3Q00013Q00065B3Q000F00013Q00044B3Q000F00010012903Q00033Q00065900013Q000100012Q00733Q00014Q006E3Q000200012Q008D3Q00013Q00013Q00043Q0003113Q0043617074757265436F6E74726F2Q6C6572030C3Q00436C69636B42752Q746F6E3203073Q00566563746F723203043Q007A65726F00094Q000C7Q0020045Q00012Q006E3Q000200012Q000C7Q0020045Q0002001290000200033Q00209F0002000200042Q00473Q000200012Q008D3Q00017Q00173Q0003043Q007479706503063Q00697366696C6503083Q0078510B37D5293F7003073Q00501E246554A14003083Q007265616466696C6503083Q00A0441741CC32A95F03063Q005BC6317922B803053Q007063612Q6C030B3Q00524553554D455F46494C4503063Q0027D265B0873303053Q00E954A617D903053Q006C79FAEA3303063Q00412Q1898865603023Q006F7303043Q0074696D6503083Q00746F6E756D62657203073Q0053617665644174028Q00025Q0080664003073Q00486F704D6F646503043Q007461736B03043Q0077616974029A5Q99E93F00553Q0012903Q00013Q001290000100024Q001B3Q000200022Q000C00015Q001255000200033Q001255000300044Q00210001000300020006803Q004E0001000100044B3Q004E00010012903Q00013Q001290000100054Q001B3Q000200022Q000C00015Q001255000200063Q001255000300074Q00210001000300020006803Q004E0001000100044B3Q004E00010012903Q00083Q001290000100024Q000C000200013Q00209F0002000200092Q006D3Q0002000100065B3Q004E00013Q00044B3Q004E000100065B0001004E00013Q00044B3Q004E0001001290000200083Q001290000300054Q000C000400013Q00209F0004000400092Q006D00020004000300065B0002004D00013Q00044B3Q004D0001001290000400014Q009B000500034Q001B0004000200022Q000C00055Q0012550006000A3Q0012550007000B4Q00210005000700020006800004004D0001000500044B3Q004D0001001290000400083Q00065900053Q000100022Q00733Q00024Q00873Q00034Q004E00040002000500065B0004004D00013Q00044B3Q004D0001001290000600014Q009B000700054Q001B0006000200022Q000C00075Q0012550008000C3Q0012550009000D4Q00210007000900020006800006004D0001000700044B3Q004D00010012900006000E3Q00209F00060006000F2Q0029000600010002001290000700103Q00209F0008000500112Q001B000700020002000674000700440001000100044B3Q00440001001255000700124Q00750006000600070026330006004D0001001300044B3Q004D000100209F00060005001400065B0006004D00013Q00044B3Q004D00012Q000C000600033Q00209F0007000500140010770006001400072Q008200025Q0012903Q00153Q00209F5Q0016001255000100174Q006E3Q000200012Q000C3Q00044Q002D3Q000100012Q008D3Q00013Q00013Q00013Q00030A3Q004A534F4E4465636F646500064Q000C7Q0020045Q00012Q000C000200014Q00A33Q00024Q00658Q008D3Q00017Q001C3Q0003073Q0052752Q6E696E67010003053Q007063612Q6C03053Q007061697273030E3Q00506C6179657244726177696E6773030F3Q00576F726C6442692Q6C626F6172647303063Q00506172656E74030B3Q0048656973744875644775690003153Q004765744C6F63616C56656869636C655061636B6574030B3Q004F72696747726176697479030D3Q004F726967486970486569676874030C3Q0047756E4F7269674D6F75736503133Q005570646174654D6F757365506F736974696F6E030E3Q0054617365724F7269674D6F757365030E3Q0046696E6446697273744368696C6403043Q009B36E54C03043Q0029DC578803043Q0047616D65030A3Q000C22E6FDEDA42B30EAF703063Q00CB45568390AE030E3Q004F72696747756E436F6E6669677303043Q007479706503053Q00AD1F5155CD03083Q0071D97E3339A83087030F3Q004F72696748617A617264546F756368030D3Q004F726967442Q6F7250726F7073030C3Q004F7269674C69676874696E6700EA4Q000C7Q00305C3Q000100022Q000C3Q00014Q002D3Q000100012Q000C3Q00023Q00065B3Q000D00013Q00044B3Q000D00010012903Q00033Q00065900013Q000100012Q00733Q00024Q006E3Q000200012Q00548Q004D3Q00024Q000C3Q00034Q000C000100044Q006E3Q000200010012903Q00044Q000C000100053Q00209F0001000100052Q004E3Q0002000200044B3Q001800012Q000C000400064Q009B000500034Q006E00040002000100067C3Q00150001000100044B3Q001500010012903Q00044Q000C000100053Q00209F0001000100062Q004E3Q0002000200044B3Q002200012Q000C000400074Q009B000500034Q006E00040002000100067C3Q001F0001000100044B3Q001F00012Q000C3Q00083Q00065B3Q002F00013Q00044B3Q002F00012Q000C3Q00083Q00209F5Q000700065B3Q002F00013Q00044B3Q002F00010012903Q00033Q00065900010001000100012Q00733Q00084Q006E3Q000200012Q000C3Q00053Q00209F5Q000800065B3Q003C00013Q00044B3Q003C00012Q000C3Q00053Q00209F5Q000800209F5Q000700065B3Q003C00013Q00044B3Q003C00010012903Q00033Q00065900010002000100012Q00733Q00054Q006E3Q000200012Q000C3Q00053Q00305C3Q000800092Q000C3Q00093Q00065B3Q004400013Q00044B3Q004400012Q000C3Q00093Q00209F5Q000A2Q00293Q000100022Q000C0001000A4Q009B00026Q007E000300014Q007E000400014Q00470001000400012Q000C000100053Q00209F00010001000B00065B0001005200013Q00044B3Q00520001001290000100033Q00065900020003000100022Q00733Q000B4Q00733Q00054Q006E0001000200012Q000C0001000C4Q000C0002000D4Q004E00010002000300065B0003006000013Q00044B3Q006000012Q000C000400053Q00209F00040004000C00267D000400600001000900044B3Q00600001001290000400033Q00065900050004000100022Q00873Q00034Q00733Q00054Q006E0004000200012Q000C0004000E3Q00065B0004006B00013Q00044B3Q006B00012Q000C000400053Q00209F00040004000D00065B0004006B00013Q00044B3Q006B00012Q000C0004000E4Q000C000500053Q00209F00050005000D0010770004000E00052Q000C0004000F3Q00065B0004007600013Q00044B3Q007600012Q000C000400053Q00209F00040004000F00065B0004007600013Q00044B3Q007600012Q000C0004000F4Q000C000500053Q00209F00050005000F0010770004000E00052Q000C000400103Q0020040004000400102Q000C000600113Q001255000700113Q001255000800124Q0014000600084Q002800043Q000200065B0004008700013Q00044B3Q008700012Q000C000400103Q00209F0004000400130020040004000400102Q000C000600113Q001255000700143Q001255000800154Q0014000600084Q002800043Q000200065B000400A800013Q00044B3Q00A80001001290000500044Q000C000600053Q00209F0006000600162Q004E00050002000700044B3Q00A60001002004000A000400102Q009B000C00084Q0021000A000C000200060E000B00960001000A00044B3Q009600012Q000C000B00124Q009B000C000A4Q001B000B00020002001290000C00174Q009B000D000B4Q001B000C000200022Q000C000D00113Q001255000E00183Q001255000F00194Q0021000D000F0002000680000C00A60001000D00044B3Q00A60001001290000C00044Q009B000D00094Q004E000C0002000E00044B3Q00A400012Q008A000B000F001000067C000C00A30001000200044B3Q00A3000100067C0005008E0001000200044B3Q008E0001001290000500044Q000C000600053Q00209F00060006001A2Q004E00050002000700044B3Q00B7000100065B000800B600013Q00044B3Q00B6000100209F00090008000700065B000900B600013Q00044B3Q00B60001001290000900033Q000659000A0005000100012Q00873Q00084Q006E0009000200012Q008200085Q00067C000500AD0001000100044B3Q00AD0001001290000500044Q000C000600053Q00209F00060006001B2Q004E00050002000700044B3Q00C9000100065B000800C800013Q00044B3Q00C8000100209F000A0008000700065B000A00C800013Q00044B3Q00C80001001290000A00033Q000659000B0006000100022Q00873Q00084Q00873Q00094Q006E000A000200012Q008200085Q00067C000500BE0001000200044B3Q00BE0001001290000500044Q000C000600134Q004E00050002000700044B3Q00D9000100065B000800D800013Q00044B3Q00D8000100209F00090008000700065B000900D800013Q00044B3Q00D80001001290000900033Q000659000A0007000100012Q00873Q00084Q006E0009000200012Q008200085Q00067C000500CF0001000100044B3Q00CF0001001290000500044Q000C000600053Q00209F00060006001C2Q004E00050002000700044B3Q00E70001001290000A00033Q000659000B0008000100032Q00733Q00144Q00873Q00084Q00873Q00094Q006E000A000200012Q008200085Q00067C000500E00001000200044B3Q00E000012Q008D3Q00013Q00093Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00013Q0003073Q0044657374726F7900044Q000C7Q0020045Q00012Q006E3Q000200012Q008D3Q00017Q00023Q00030B3Q00486569737448756447756903073Q0044657374726F7900054Q000C7Q00209F5Q00010020045Q00022Q006E3Q000200012Q008D3Q00017Q00023Q0003073Q0047726176697479030B3Q004F7269674772617669747900054Q000C8Q000C000100013Q00209F0001000100020010773Q000100012Q008D3Q00017Q00023Q0003093Q00486970486569676874030D3Q004F72696748697048656967687400054Q000C8Q000C000100013Q00209F0001000100020010773Q000100012Q008D3Q00017Q00023Q0003083Q0043616E546F7563682Q0100034Q000C7Q00305C3Q000100022Q008D3Q00017Q00043Q00030A3Q0043616E436F2Q6C696465026Q00F03F03193Q004C6F63616C5472616E73706172656E63794D6F646966696572027Q004000094Q000C8Q000C000100013Q00209F0001000100020010773Q000100012Q000C8Q000C000100013Q00209F0001000100040010773Q000300012Q008D3Q00017Q00023Q00030A3Q0043616E436F2Q6C6964652Q0100034Q000C7Q00305C3Q000100022Q008D3Q00019Q003Q00054Q000C8Q000C000100014Q000C000200024Q008A3Q000100022Q008D3Q00017Q00", GetFEnv(), ...);
+task.spawn(function()
+	local nextSlowSync = 0;
+	local function stepUtility()
+		restoreCap();
+		local now = os.clock();
+		local ch, hrp = getCharParts(LP);
+		local myTeam = getMyTeamName();
+		if ((myTeam == LUAOBFUSACTOR_DECRYPT_STR_0("\193\213\80\163\242\244", "\145\145\186\60\202")) and hrp) then
+			local crims = getEligibleCriminals();
+			if (#crims > 0) then
+				local nearest = crims[1];
+				if (S['NearbyEjectAura'] and (nearest['Dist'] <= 25)) then
+					local chN = nearest['Player']['Character'];
+					if (chN and (chN:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\207\222\5\1\238\217\48\8\227", "\100\134\176\83")) == true)) then
+						ejectCriminalFromVehicle(nearest.Player);
+					end
+				end
+				if (S['TaseAura'] and (nearest['Dist'] <= 45) and TaserMod) then
+					equipInventoryItem(LUAOBFUSACTOR_DECRYPT_STR_0("\231\192\81\184\161", "\117\179\161\34\221\211"));
+					local eq = ItemSystem and ItemSystem.GetLocalEquipped();
+					if (eq and (eq['__ClassName'] == LUAOBFUSACTOR_DECRYPT_STR_0("\121\177\233\195\22", "\197\45\208\154\166\100\159")) and (type(eq.Tase) == LUAOBFUSACTOR_DECRYPT_STR_0("\47\225\136\191\39\32\251\136", "\83\73\148\230\220"))) then
+						eq['MousePosition'] = nearest['Pos'];
+						callGame(function()
+							eq:Tase({[LUAOBFUSACTOR_DECRYPT_STR_0("\6\204\243\242\198\135\35\202\226\212\246\153\54", "\233\83\191\150\128\143")]=Enum['UserInputType']['MouseButton1']});
+						end);
+					end
+				end
+				if (S['NearbyArrestAura'] and (nearest['Dist'] <= 16)) then
+					safeSetStatus(modCopGear, LUAOBFUSACTOR_DECRYPT_STR_0("\214\148\221\119\30\227\143\193\117\77", "\109\151\230\175\18") .. nearest['Player']['Name']);
+					arrestPlayer(nearest.Player);
+				elseif (S['NearbyArrestAura'] or S['TaseAura'] or S['NearbyEjectAura']) then
+					safeSetStatus(modCopGear, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\142\255\64\86\133\179\238\27\4\197\179\186\9\1\206\240\252\76\13", "\224\192\154\33\36"), nearest['Player'].Name, nearest.Dist));
+				else
+					safeSetStatus(modCopGear, LUAOBFUSACTOR_DECRYPT_STR_0("\177\81\25\134\154", "\226\227\52\120"));
+				end
+			else
+				safeSetStatus(modCopGear, LUAOBFUSACTOR_DECRYPT_STR_0("\55\238\237\160\83\255\159\233\69\232\254\173\71\172\158", "\217\101\139\140\196\42\223\183"));
+			end
+		else
+			safeSetStatus(modCopGear, ((myTeam == LUAOBFUSACTOR_DECRYPT_STR_0("\42\0\163\19\71\31", "\36\122\111\207\122")) and LUAOBFUSACTOR_DECRYPT_STR_0("\62\13\229\188\161", "\84\108\104\132\216\216")) or (LUAOBFUSACTOR_DECRYPT_STR_0("\248\30\199\85\186\228", "\34\172\123\166\56\128\196") .. tostring(myTeam)));
+		end
+		if (S['AutoEscapePrison'] and not RT['AutoEscapeBusy'] and (myTeam == LUAOBFUSACTOR_DECRYPT_STR_0("\148\187\161\216\69\125\208\6", "\116\196\201\200\171\42\19\181")) and hrp) then
+			RT['AutoEscapeBusy'] = true;
+			safeSetStatus(modCrimUtil, LUAOBFUSACTOR_DECRYPT_STR_0("\83\149\248\92\5\9\18\113\198\235\79\28\19\19\120\200\181\19", "\124\22\230\155\61\117\96"));
+			safeTravelTo(Vector3.new(-1070, 50, -1400), function()
+				return S['AutoEscapePrison'] and (getMyTeamName() == LUAOBFUSACTOR_DECRYPT_STR_0("\245\185\239\248\241\227\240\215", "\149\165\203\134\139\158\141"));
+			end, true);
+			RT['AutoEscapeBusy'] = false;
+		end
+		if ((myTeam == LUAOBFUSACTOR_DECRYPT_STR_0("\16\190\73\43\58\162\65\42", "\70\83\204\32")) and hrp) then
+			local closestCop, closestCopDist = nil, 1000000000;
+			for _, plr in ipairs(Players:GetPlayers()) do
+				if ((plr ~= LP) and (getPlayerTeamName(plr) == LUAOBFUSACTOR_DECRYPT_STR_0("\62\142\7\137\13\132", "\224\110\225\107"))) then
+					local pPos = getServerPosForPlayer(plr);
+					if pPos then
+						local d = (pPos - hrp['Position'])['Magnitude'];
+						if (d < closestCopDist) then
+							closestCopDist = d;
+							closestCop = plr;
+						end
+					end
+				end
+			end
+			if (S['CopAlert'] and closestCop and (closestCopDist <= (S['CopAlertDist'] or 80))) then
+				safeSetStatus(modCrimUtil, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\213\90\248\3\4\158\132\177\101\157\121\117\138\148\242\123\148", "\164\148\22\189\81\80\164"), closestCop.Name, closestCopDist));
+			elseif not RT['AutoEscapeBusy'] then
+				safeSetStatus(modCrimUtil, (closestCop and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\145\140\114\178\53\11\63\247\206\39\181\42\2", "\23\210\224\23\211\71\43"), closestCopDist)) or LUAOBFUSACTOR_DECRYPT_STR_0("\138\138\21\182\71", "\144\201\230\112\215\53\75\188"));
+			end
+			if (S['CopEvade'] and closestCop and (closestCopDist <= (S['CopEvadeDist'] or 55)) and not RT['Traveling']) then
+				local pPos = getServerPosForPlayer(closestCop);
+				if pPos then
+					local away = hrp['Position'] - pPos;
+					local awayFlat = Vector3.new(away.X, 0, away.Z);
+					local dirAway = ((awayFlat['Magnitude'] > 0.5) and awayFlat['Unit']) or Vector3.new(1, 0, 0);
+					stepFootMove(hrp['Position'] + (dirAway * 55), 48, 1.4, function()
+						return S['Running'] and S['CopEvade'];
+					end);
+				end
+			end
+		elseif not RT['AutoEscapeBusy'] then
+			safeSetStatus(modCrimUtil, ((myTeam == LUAOBFUSACTOR_DECRYPT_STR_0("\101\215\16\249\249\171\80\215", "\197\53\165\121\138\150")) and LUAOBFUSACTOR_DECRYPT_STR_0("\221\205\208\51\226\209\220\50", "\64\141\191\185")) or LUAOBFUSACTOR_DECRYPT_STR_0("\32\230\181\219\229", "\198\99\138\208\186\151\169"));
+		end
+		if (S['AutoCollectCash'] and hrp) then
+			local dc = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\41\231\140\78\29\240\135\125\12\230\139", "\62\109\149\227"));
+			if dc then
+				for _, item in ipairs(dc:GetChildren()) do
+					local pos = (item:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\209\137\154\209\48\242\154\157", "\96\147\232\233\180")) and item['Position']) or (item:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\5\55\30\78\129", "\89\72\88\122\43\237")) and item:GetPivot()['Position']);
+					if (pos and ((pos - hrp['Position'])['Magnitude'] <= 30)) then
+						triggerNearbyRobPrompts(pos, 20);
+					end
+				end
+			end
+		end
+		if (CircleAction and CircleAction['Specs'] and hrp) then
+			for _, sp in ipairs(CircleAction.Specs) do
+				if sp['IsPlayer'] then
+					if (S['InstantArrestHold'] and sp['ShouldArrest']) then
+						sp['Duration'] = 0;
+						sp['Timed'] = false;
+					end
+					if ((S['AutoPickpocket'] and sp['ShouldPickpocket']) or (S['AutoBreakout'] and sp['ShouldBreakout'])) then
+						if (sp['Part'] and ((sp['Part']['Position'] - hrp['Position'])['Magnitude'] <= 14) and (type(sp.Callback) == LUAOBFUSACTOR_DECRYPT_STR_0("\42\174\171\53\15\37\180\171", "\123\76\219\197\86"))) then
+							pcall(function()
+								sp.Callback(sp, true);
+							end);
+						end
+					end
+				elseif (S['NoWaitE'] and not sp['IsVehicle']) then
+					if ((type(sp.Duration) == LUAOBFUSACTOR_DECRYPT_STR_0("\86\205\24\14\235\45", "\95\56\184\117\108\142")) and (sp['Duration'] > 0)) then
+						sp['Duration'] = 0;
+						sp['Timed'] = false;
+					end
+				end
+			end
+		end
+		if ((now - nextSlowSync) >= 0.45) then
+			nextSlowSync = now;
+			syncWeaponConfigs();
+			if S['DisableHazards'] then
+				for _, tag in ipairs({LUAOBFUSACTOR_DECRYPT_STR_0("\220\195\53\233\226\246\52\237\224", "\140\144\162\70"),LUAOBFUSACTOR_DECRYPT_STR_0("\242\39\74\97\220\223\39\84\94\239\195\45\75", "\142\176\72\57\18"),LUAOBFUSACTOR_DECRYPT_STR_0("\139\56\28\45\178\48\2\61\138\48\3\33\180\34", "\68\198\81\112"),LUAOBFUSACTOR_DECRYPT_STR_0("\131\0\189\22\127\13\190\4\181", "\125\215\111\208\116\44")}) do
+					for _, inst in ipairs(CollectionService:GetTagged(tag)) do
+						for _, p in ipairs((inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\37\70\92\246\72\93\21\83", "\60\103\39\47\147\24")) and {inst}) or inst:GetDescendants()) do
+							if (p:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\206\11\228\133\230\242\92\248", "\46\140\106\151\224\182\147")) and p['CanTouch']) then
+								if (RT['OrigHazardTouch'][p] == nil) then
+									RT['OrigHazardTouch'][p] = true;
+								end
+								p['CanTouch'] = false;
+							end
+						end
+					end
+				end
+			elseif (next(RT.OrigHazardTouch) ~= nil) then
+				for p in pairs(RT.OrigHazardTouch) do
+					if (p and p['Parent']) then
+						pcall(function()
+							p['CanTouch'] = true;
+						end);
+					end
+				end
+				table.clear(RT.OrigHazardTouch);
+			end
+			if S['UnlockDoors'] then
+				for _, tag in ipairs({LUAOBFUSACTOR_DECRYPT_STR_0("\207\34\114\80", "\34\139\77\29"),LUAOBFUSACTOR_DECRYPT_STR_0("\148\255\18\70\123", "\73\208\144\125\52")}) do
+					for _, inst in ipairs(CollectionService:GetTagged(tag)) do
+						for _, p in ipairs((inst:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\8\237\153\206\247\17\65\223", "\171\74\140\234\171\167\112\51")) and {inst}) or inst:GetDescendants()) do
+							if (p:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\13\15\95\90\193\172\61\26", "\205\79\110\44\63\145")) and not RT['OrigDoorProps'][p]) then
+								RT['OrigDoorProps'][p] = {p['CanCollide'],p['LocalTransparencyModifier']};
+								p['CanCollide'] = false;
+								p['LocalTransparencyModifier'] = 0.55;
+							end
+						end
+					end
+				end
+			elseif (next(RT.OrigDoorProps) ~= nil) then
+				for p, orig in pairs(RT.OrigDoorProps) do
+					if (p and p['Parent']) then
+						p['CanCollide'] = orig[1];
+						p['LocalTransparencyModifier'] = orig[2];
+					end
+				end
+				table.clear(RT.OrigDoorProps);
+			end
+			local crimList = getEligibleCriminals();
+			local topName, topBounty = nil, -1;
+			for _, c in ipairs(crimList) do
+				if (c['Bounty'] > topBounty) then
+					topBounty = c['Bounty'];
+					topName = c['Player']['Name'];
+				end
+			end
+			safeSetStatus(modCopTarget, ((#crimList > 0) and topName and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\226\91\127\235\166\2\169\15\231\67\127\252\187\27\254\92\226\76\127\128\240\78\160\85", "\124\199\63\95\168\212\107\196"), #crimList, topName, topBounty)) or LUAOBFUSACTOR_DECRYPT_STR_0("\86\232\112\40\173\250\128\253\7\164\64", "\147\102\200\51\90\196\151\233"));
+			local rMap = getRobberyStateMap();
+			local openList = {};
+			for id, st in pairs(rMap) do
+				if (st == 1) then
+					local pn = RobberyConsts and RobberyConsts['PRETTY_NAME'] and RobberyConsts['PRETTY_NAME'][id];
+					table.insert(openList, pn or tostring(id));
+				end
+			end
+			local robTxt = ((#openList > 0) and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\126\244\175\226\174\229\53\97\176\170\222", "\91\91\144\143\173\222\128"), #openList, table.concat(openList, LUAOBFUSACTOR_DECRYPT_STR_0("\111\224", "\46\67\192\44\49\203")):sub(1, 34))) or LUAOBFUSACTOR_DECRYPT_STR_0("\84\150\1\178\33\170", "\101\100\182\78\194\68\196");
+			safeSetStatus(modRobAssist, robTxt);
+			safeSetStatus(modRobMonitor, robTxt);
+		end
+	end
+	while S['Running'] and hub:IsRunning() do
+		local okW, errW = pcall(stepUtility);
+		if not okW then
+			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\115\125\36\252\129\66\108\204\117", "\181\40\40\80\149\237\43\24"), errW);
+		end
+		task.wait(0.2);
+	end
+end);
+local function clearPlayerDrawing(plr)
+	local d = RT['PlayerDrawings'][plr];
+	if d then
+		destroyDraw(d.Box);
+		destroyDraw(d.Text);
+		destroyDraw(d.Tracer);
+		destroyDraw(d.HPBg);
+		destroyDraw(d.HPFill);
+		RT['PlayerDrawings'][plr] = nil;
+	end
+end
+local function ensurePlayerDrawing(plr)
+	if not HAS_DRAWING then
+		return nil;
+	end
+	if RT['PlayerDrawings'][plr] then
+		return RT['PlayerDrawings'][plr];
+	end
+	local box = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\38\163\48\51\168\79", "\114\117\210\69\82\218\42"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\114\223\75\122\174\72\211", "\204\36\182\56\19")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\221\67\213\128\118\54\23\250\88", "\114\137\43\188\227\29\88")]=2.2,[LUAOBFUSACTOR_DECRYPT_STR_0("\194\20\164\28\225\25", "\112\132\125\200")]=false});
+	local txt = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\201\189\235\103", "\149\157\216\147\19\58"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\255\143\11\193\203\138\29", "\168\169\230\120")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\207\132\158\18", "\119\156\237\228")]=(S['EspTextSize'] or 18),[LUAOBFUSACTOR_DECRYPT_STR_0("\224\212\14\106\198\195", "\30\163\177\96")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\53\53\65\133\52\37\209", "\180\122\64\53\233\93\75")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\245\24\31\50\196", "\93\182\119\115")]=CONFIG['COLORS']['White']});
+	local line = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\174\22\221\137", "\158\226\127\179\236\215"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\199\201\218\223\243\204\204", "\182\145\160\169")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\13\40\57\21\172\1\60\51\35", "\111\89\64\80\118\199")]=1.8});
+	local hpBg = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\140\166\27\71\173\178", "\38\223\215\110"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\104\210\31\204\169\82\222", "\203\62\187\108\165")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\205\124\65\61\122\240\213\234\103", "\176\153\20\40\94\17\158")]=1,[LUAOBFUSACTOR_DECRYPT_STR_0("\142\58\183\95\192\172", "\165\200\83\219\51")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\228\229\120\116\195", "\132\167\138\20\27\177\213\220")]=Color3.fromRGB(15, 15, 18)});
+	local hpFill = safeDraw(LUAOBFUSACTOR_DECRYPT_STR_0("\193\196\246\77\46\247", "\92\146\181\131\44"), {[LUAOBFUSACTOR_DECRYPT_STR_0("\125\247\82\143\188\76\18", "\189\43\158\33\230\222\32\119")]=false,[LUAOBFUSACTOR_DECRYPT_STR_0("\106\200\68\82\131\80\197\94\66", "\232\62\160\45\49")]=1,[LUAOBFUSACTOR_DECRYPT_STR_0("\82\218\249\160\164\112", "\193\20\179\149\204")]=true,[LUAOBFUSACTOR_DECRYPT_STR_0("\244\14\141\205\197", "\162\183\97\225")]=Color3.fromRGB(70, 235, 110)});
+	RT['PlayerDrawings'][plr] = {[LUAOBFUSACTOR_DECRYPT_STR_0("\11\202\252", "\193\73\165\132\151\124\130")]=box,[LUAOBFUSACTOR_DECRYPT_STR_0("\249\199\177\79", "\214\173\162\201\59\214")]=txt,[LUAOBFUSACTOR_DECRYPT_STR_0("\23\107\171\66\210\50", "\64\67\25\202\33\183")]=line,[LUAOBFUSACTOR_DECRYPT_STR_0("\193\222\83\187", "\35\137\142\17\220\78\178")]=hpBg,[LUAOBFUSACTOR_DECRYPT_STR_0("\5\126\3\8\33\66", "\97\77\46\69")]=hpFill};
+	return RT['PlayerDrawings'][plr];
+end
+local function clearBillboard(inst)
+	local bb = RT['WorldBillboards'][inst];
+	if bb then
+		pcall(function()
+			bb:Destroy();
+		end);
+		RT['WorldBillboards'][inst] = nil;
+	end
+end
+local function ensureBillboard(inst, text, col)
+	if not (inst and inst['Parent']) then
+		return;
+	end
+	local existing = RT['WorldBillboards'][inst];
+	if (existing and existing['Parent']) then
+		local lbl = existing:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\243\221\12", "\197\191\191\96"));
+		if lbl then
+			lbl['Text'] = text;
+			lbl['TextColor3'] = col;
+			lbl['TextSize'] = math.clamp((S['EspTextSize'] or 18) - 1, 13, 26);
+		end
+		return;
+	end
+	local bb = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\232\32\225\66\90\231\76\216\45\202\91\81", "\45\170\73\141\46\56\136"));
+	bb['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\190\37\239\210\160\149\11\133\59\204\226", "\103\225\111\173\133\207\231");
+	bb['AlwaysOnTop'] = true;
+	bb['Size'] = UDim2.fromOffset(260, 44);
+	bb['StudsOffset'] = Vector3.new(0, 4.5, 0);
+	bb['Adornee'] = inst;
+	local lbl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\120\129\237\65\96\133\247\80\64", "\53\44\228\149"));
+	lbl['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\225\217\55", "\68\173\187\91\101\171");
+	lbl['BackgroundTransparency'] = 1;
+	lbl['Size'] = UDim2.fromScale(1, 1);
+	lbl['Font'] = Enum['Font']['GothamBold'];
+	lbl['TextSize'] = math.clamp((S['EspTextSize'] or 18) - 1, 13, 26);
+	lbl['TextStrokeTransparency'] = 0;
+	lbl['Text'] = text;
+	lbl['TextColor3'] = col;
+	lbl['Parent'] = bb;
+	bb['Parent'] = espFolder;
+	RT['WorldBillboards'][inst] = bb;
+end
+local function fmtTimer(sec)
+	local s = math.max(0, math.floor(tonumber(sec) or 0));
+	return string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\185\95\64\195\19\199\45\139\248", "\185\156\111\114\167\41\226\29"), math.floor(s / 60), s % 60);
+end
+local function ensureHeistHud()
+	if (RT['HeistHudGui'] and RT['HeistHudGui']['Parent']) then
+		return RT['HeistHudGui'];
+	end
+	local hui = ((type(gethui) == LUAOBFUSACTOR_DECRYPT_STR_0("\13\16\24\35\160\234\4\11", "\131\107\101\118\64\212")) and select(2, pcall(gethui))) or CoreGui;
+	local old = hui:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\226\223\41\38\73\217\227\227\254\41\34\84\212\225\244\242", "\169\161\182\76\75\39\160"));
+	if old then
+		pcall(function()
+			old:Destroy();
+		end);
+	end
+	local sg = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\234\81\165\142\30\44\143\204\91", "\200\185\50\215\235\123\66"));
+	sg['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\209\136\220\239\132\111\48\208\169\220\235\153\98\50\199\165", "\122\146\225\185\130\234\22");
+	sg['ResetOnSpawn'] = false;
+	sg['IgnoreGuiInset'] = true;
+	local frame = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\159\240\193\194\234", "\219\217\130\160\175\143"));
+	frame['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\14\189\76\56\50", "\93\94\220\34");
+	frame['Size'] = UDim2.fromOffset(275, 190);
+	frame['Position'] = UDim2.new(1, -295, 0, 90);
+	frame['BackgroundColor3'] = Color3.fromRGB(12, 12, 16);
+	frame['BackgroundTransparency'] = 0.16;
+	frame['BorderSizePixel'] = 0;
+	frame['Active'] = true;
+	frame['Draggable'] = true;
+	frame['Parent'] = sg;
+	Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\58\225\226\133\200\249\248\29", "\157\111\168\161\234\186\151"), frame)['CornerRadius'] = UDim.new(0, 8);
+	local st = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\78\105\70\37\208\182\185\128", "\229\27\32\21\81\162\217\210"));
+	st['Color'] = Color3.fromRGB(115, 125, 255);
+	st['Thickness'] = 1.2;
+	st['Transparency'] = 0.35;
+	st['Parent'] = frame;
+	local title = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\24\201\227\46\102\45\206\254\54", "\42\76\172\155\90"));
+	title['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\198\132\149\37\5", "\96\146\237\225\73");
+	title['Size'] = UDim2.new(1, -16, 0, 24);
+	title['Position'] = UDim2.fromOffset(10, 6);
+	title['BackgroundTransparency'] = 1;
+	title['Font'] = Enum['Font']['GothamBold'];
+	title['TextSize'] = 13;
+	title['TextXAlignment'] = Enum['TextXAlignment']['Left'];
+	title['TextColor3'] = Color3.fromRGB(235, 235, 250);
+	title['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\235\119\13\229\71\99\236\255\106\14\168\85\58\138\237\119\27\252\9\78\171\229\123\26\251", "\194\136\30\104\136\41\26");
+	title['Parent'] = frame;
+	local body = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\232\211\27\92\56\177\171\42\208", "\79\188\182\99\40\116\208\201"));
+	body['Name'] = LUAOBFUSACTOR_DECRYPT_STR_0("\95\204\46\88", "\95\29\163\74\33\67");
+	body['Size'] = UDim2.new(1, -18, 1, -34);
+	body['Position'] = UDim2.fromOffset(10, 30);
+	body['BackgroundTransparency'] = 1;
+	body['Font'] = Enum['Font']['Code'];
+	body['TextSize'] = 13;
+	body['TextXAlignment'] = Enum['TextXAlignment']['Left'];
+	body['TextYAlignment'] = Enum['TextYAlignment']['Top'];
+	body['TextWrapped'] = true;
+	body['TextColor3'] = Color3.fromRGB(215, 225, 240);
+	body['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\79\49\65\57\113\131\10\123\124\14\121", "\100\28\82\32\87\31\234");
+	body['Parent'] = frame;
+	sg['Parent'] = hui;
+	RT['HeistHudGui'] = sg;
+	return sg;
+end
+local function updateHeistTimerHUD(rMap)
+	local nowSrv = Workspace:GetServerTimeNow();
+	local nowClk = os.clock();
+	local lines = {};
+	local casActive = ReplicatedStorage:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\18\83\243\120\245\217\218\49\51\80\229\99\226\247\235\42\56\68\229", "\94\81\50\128\17\155\182\136")) or Workspace:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\168\61\247\48\236\187\46\136\137\62\225\43\251\149\31\147\130\42\225", "\231\235\92\132\89\130\212\124"));
+	local casOpen = ReplicatedStorage:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\221\181\231\54\223\74\204\187\246\61\212\87\231\155\228\58\223", "\37\158\212\148\95\177")) or Workspace:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\87\29\183\142\3\123\46\171\133\15\113\14\189\168\29\113\18", "\109\20\124\196\231"));
+	local casChangedAt = ReplicatedStorage:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\131\188\103\172\63\47\146\178\118\167\52\50\185\156\119\177\56\54\165\158\124\164\63\39\165\185\85\177", "\64\192\221\20\197\81")) or Workspace:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\140\247\241\171\169\160\196\237\160\165\170\228\251\131\164\187\255\244\167\132\167\247\236\165\162\171\215\246", "\199\207\150\130\194"));
+	local casCode = nil;
+	local casModel = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\150\75\104\225\77\186", "\35\213\42\27\136"));
+	if casModel then
+		local rd = casModel:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\146\136\57\189\221\224\185\163\52\176\202", "\146\192\231\91\223\184"));
+		local codes = rd and rd:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\121\254\242\44\194", "\110\58\145\150\73\177\212\103"));
+		if codes then
+			for _, c in ipairs(codes:GetDescendants()) do
+				if (c:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\192\49\210\230\103\202\235\241\56", "\137\148\84\170\146\43\171")) and (type(c.Text) == LUAOBFUSACTOR_DECRYPT_STR_0("\18\203\109\244\121\6", "\23\97\191\31\157")) and (#c['Text'] >= 4) and c['Text']:match(LUAOBFUSACTOR_DECRYPT_STR_0("\184\199\3\78\153", "\82\230\226\103\101\189"))) then
+					casCode = c['Text'];
+					break;
+				end
+			end
+		end
+	end
+	local casStr = LUAOBFUSACTOR_DECRYPT_STR_0("\168\43\160\184\26\132\112\243\146\56\164\25\150\149", "\116\235\74\211\209");
+	if casActive then
+		local rem = (casChangedAt and (210 - (nowSrv - casChangedAt))) or nil;
+		casStr = (rem and (LUAOBFUSACTOR_DECRYPT_STR_0("\11\61\205\44\38\51\132\101\9\31\234\12\30\25\158\109", "\69\72\92\190") .. fmtTimer(rem) .. LUAOBFUSACTOR_DECRYPT_STR_0("\118\55\225\210\191\225", "\215\86\91\132\180\203\200\118"))) or LUAOBFUSACTOR_DECRYPT_STR_0("\16\239\149\218\61\225\220\147\18\205\178\250\5\203", "\179\83\142\230");
+	elseif casOpen then
+		casStr = LUAOBFUSACTOR_DECRYPT_STR_0("\249\46\238\60\55\16\173\159\245\31\216\27", "\191\186\79\157\85\89\127\151");
+	elseif casChangedAt then
+		local cdRem = 360 - (nowSrv - casChangedAt);
+		if (cdRem > 0) then
+			casStr = LUAOBFUSACTOR_DECRYPT_STR_0("\213\123\183\199\138\74\172\58\135\234\196\13", "\37\150\26\196\174\228") .. fmtTimer(cdRem) .. ")";
+		end
+	end
+	if casCode then
+		casStr = casStr .. LUAOBFUSACTOR_DECRYPT_STR_0("\137\203\145\90\51\140\147\176", "\233\169\144\210\53\87") .. casCode .. "]";
+	end
+	table.insert(lines, casStr);
+	if (RobberyConsts and RobberyConsts['DATA_ROBBERY']) then
+		for id, data in pairs(RobberyConsts.DATA_ROBBERY) do
+			local st = rMap[id];
+			if (RT['RobberyPrevState'][id] ~= st) then
+				RT['RobberyPrevState'][id] = st;
+				RT['RobberyStateAt'][id] = nowClk;
+			end
+			local name = data['name'] or data['markerName'] or tostring(id);
+			if ((name ~= LUAOBFUSACTOR_DECRYPT_STR_0("\1\71\254\213\44\73", "\188\66\38\141")) and ((st == 1) or (st == 2))) then
+				local el = nowClk - (RT['RobberyStateAt'][id] or nowClk);
+				if (st == 2) then
+					local rem = math.max(0, 240 - el);
+					table.insert(lines, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\164\67\87\113\82\97\60\225\215\117\77\121\54\81\72\196\228\86\25\120", "\168\129\48\109\81\19\34\104"), name, fmtTimer(rem)));
+				else
+					table.insert(lines, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\50\7\86\112\240\21\158\215\55\92\73\35\150", "\153\23\116\108\80\191\69\219"), name, fmtTimer(el)));
+				end
+			end
+		end
+	end
+	if (#lines == 1) then
+		table.insert(lines, LUAOBFUSACTOR_DECRYPT_STR_0("\103\16\189\215\236\131\115\91\95\242\200\253\133\54\65\26\244\203\236\152", "\22\41\127\157\184\152\235"));
+	end
+	if S['HeistTimerHUD'] then
+		local sg = ensureHeistHud();
+		sg['Enabled'] = true;
+		local pnl = sg:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\39\198\239\207\27", "\170\119\167\129"));
+		local bdy = pnl and pnl:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\248\255\184\106", "\62\186\144\220\19\227"));
+		if bdy then
+			bdy['Text'] = table.concat(lines, "\n");
+		end
+		if pnl then
+			pnl['Size'] = UDim2.fromOffset(285, math.clamp(38 + (#lines * 18), 90, 320));
+		end
+	elseif RT['HeistHudGui'] then
+		RT['HeistHudGui']['Enabled'] = false;
+	end
+end
+hub:TrackConn(Players['PlayerRemoving']:Connect(clearPlayerDrawing));
+hub:TrackConn(UserInputService['JumpRequest']:Connect(function()
+	if not S['Running'] then
+		return;
+	end
+	local _, hrp, hum = getCharParts(LP);
+	if not (hrp and hum and not hum['Sit']) then
+		return;
+	end
+	local isAir = hum:GetState() == Enum['HumanoidStateType']['Freefall'];
+	if S['InfJump'] then
+		pcall(function()
+			hum:ChangeState(Enum['HumanoidStateType'].Jumping);
+		end);
+	end
+	if (S['JumpBoostOn'] and (S['InfJump'] or not isAir)) then
+		task.defer(function()
+			if (hrp and hrp['Parent']) then
+				local v = hrp['AssemblyLinearVelocity'];
+				hrp['AssemblyLinearVelocity'] = Vector3.new(v.X, math.clamp(S['JumpPowerVal'] or 75, 50, 120), v.Z);
+			end
+		end);
+	end
+end));
+local function teleportAtScreenPos(sx, sy)
+	local cam = getCam();
+	local ch, hrp = getCharParts(LP);
+	if not (cam and hrp) then
+		return;
+	end
+	local ray = cam:ViewportPointToRay(sx, sy);
+	WallRayParams['FilterDescendantsInstances'] = (ch and {ch,cam}) or {cam};
+	local hit = Workspace:Raycast(ray.Origin, ray['Direction'] * 1200, WallRayParams);
+	if hit then
+		task.spawn(function()
+			safeTravelTo(hit['Position'] + Vector3.new(0, 4, 0), nil, false);
+		end);
+	end
+end
+hub:TrackConn(UserInputService['InputBegan']:Connect(function(input, gp)
+	if (gp or not S['Running']) then
+		return;
+	end
+	if (S['ClickTp'] and (input['UserInputType'] == Enum['UserInputType']['MouseButton1'])) then
+		if (UserInputService:IsKeyDown(Enum['KeyCode'].LeftControl) or UserInputService:IsKeyDown(Enum['KeyCode'].RightControl)) then
+			local mPos = UserInputService:GetMouseLocation();
+			teleportAtScreenPos(mPos.X, mPos.Y);
+		end
+	end
+end));
+hub:TrackConn(UserInputService['TouchTapInWorld']:Connect(function(pos, gp)
+	if (gp or not S['Running']) then
+		return;
+	end
+	if (S['ClickTp'] and isMobileDevice()) then
+		teleportAtScreenPos(pos.X, pos.Y);
+	end
+end));
+local vehFlyBV = nil;
+local origCharCollide = {};
+hub:TrackConn(RunService['Stepped']:Connect(function()
+	if not S['Running'] then
+		return;
+	end
+	local ch = LP['Character'];
+	if ch then
+		if S['Noclip'] then
+			for _, p in ipairs(ch:GetDescendants()) do
+				if (p:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\131\253\255\211\145\253\254\194", "\182\193\156\140")) and p['CanCollide']) then
+					origCharCollide[p] = true;
+					p['CanCollide'] = false;
+				end
+			end
+		elseif (next(origCharCollide) ~= nil) then
+			for p in pairs(origCharCollide) do
+				if (p and p['Parent']) then
+					pcall(function()
+						p['CanCollide'] = true;
+					end);
+				end
+			end
+			table.clear(origCharCollide);
+		end
+	end
+end));
+local nextWorldEspAt = 0;
+hub:TrackConn(RunService['RenderStepped']:Connect(function(dt)
+	if (not S['Running'] or not hub:IsRunning()) then
+		return;
+	end
+	local cam = getCam();
+	if not cam then
+		return;
+	end
+	local center = cam['ViewportSize'] * 0.5;
+	local ch, hrp, hum = getCharParts(LP);
+	if fovCircle then
+		fovCircle['Visible'] = S['ShowFOV'] and (S['SilentAim'] or S['CameraAimbot']);
+		if fovCircle['Visible'] then
+			fovCircle['Position'] = center;
+			fovCircle['Radius'] = S['AimFOV'];
+		end
+	end
+	if S['CameraAimbot'] then
+		local active = (S['AimMode'] == LUAOBFUSACTOR_DECRYPT_STR_0("\224\64\1\179\255\44", "\95\161\44\118\210\134")) or isMobileDevice() or UserInputService:IsMouseButtonPressed(Enum['UserInputType'].MouseButton2);
+		if active then
+			local pos = findBestAimTarget();
+			if pos then
+				local goal = CFrame.lookAt(cam['CFrame'].Position, pos);
+				local alpha = math.clamp(1 / math.max(1, S.AimSmooth), 0.05, 1);
+				cam['CFrame'] = cam['CFrame']:Lerp(goal, alpha);
+			end
+		end
+	end
+	if S['GravityOn'] then
+		Workspace['Gravity'] = math.clamp(S['GravityVal'] or 196, 25, 196.2);
+	end
+	if hum then
+		if (RT['OrigHipHeight'] == nil) then
+			RT['OrigHipHeight'] = hum['HipHeight'];
+		end
+		if S['HipHeightOn'] then
+			hum['HipHeight'] = math.clamp(S['HipHeightVal'] or 2, 0.5, 20);
+		end
+		if (S['WalkSpeedOn'] and hrp and not hum['Sit'] and not RT['Traveling'] and (hum['MoveDirection']['Magnitude'] > 0.05)) then
+			local extra = math.max(0, (S['WalkSpeedVal'] or 26) - hum['WalkSpeed']);
+			if (extra > 0) then
+				local dir = Vector3.new(hum['MoveDirection'].X, 0, hum['MoveDirection'].Z);
+				if (dir['Magnitude'] > 0.01) then
+					dir = dir['Unit'];
+					local stepDist = extra * math.min(dt or 0.016, 0.05);
+					local blocked = false;
+					if not S['Noclip'] then
+						WallRayParams['FilterDescendantsInstances'] = (ch and {ch,cam}) or {cam};
+						local hit = Workspace:Raycast(hrp.Position, dir * (stepDist + 1.5), WallRayParams);
+						if (hit and hit['Instance'] and hit['Instance']['CanCollide']) then
+							blocked = true;
+						end
+					end
+					if not blocked then
+						hrp['CFrame'] = hrp['CFrame'] + (dir * stepDist);
+					end
+				end
+			end
+		end
+		if S['NoRagdoll'] then
+			local st = hum:GetState();
+			if ((st == Enum['HumanoidStateType']['Ragdoll']) or (st == Enum['HumanoidStateType']['FallingDown'])) then
+				hum:ChangeState(Enum['HumanoidStateType'].GettingUp);
+			end
+		end
+	end
+	if (ch and S['NoRagdoll']) then
+		if ch:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\200\79\62\2\108\211\232\171\232\84", "\206\134\32\115\109\26\182\133")) then
+			ch:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\24\247\226\28\75\88\59\253\193\7", "\61\86\152\175\115\61"), false);
+		end
+	end
+	local pkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+	if (pkt and not pkt['Passenger']) then
+		if not RT['OrigVehStats'][pkt] then
+			RT['OrigVehStats'][pkt] = {[LUAOBFUSACTOR_DECRYPT_STR_0("\142\0\206\49\214\132\6\201\174\8\210\53\226\145\38\194\173", "\167\201\97\188\80\177\225\67")]=pkt['GarageEngineSpeed'],[LUAOBFUSACTOR_DECRYPT_STR_0("\122\26\145\170\217\143\73\1\138\170\207\145\75\13\128", "\225\46\104\228\207\156")]=pkt['TrueEngineSpeed'],[LUAOBFUSACTOR_DECRYPT_STR_0("\158\213\161\64\4\67\183\186\174", "\223\202\160\211\46\87\51\210")]=pkt['TurnSpeed'],[LUAOBFUSACTOR_DECRYPT_STR_0("\229\252\9\100\8\216\250\19\123\3", "\109\182\137\122\20")]=pkt['Suspension']};
+		end
+		if S['VehSpeedBoost'] then
+			pkt['GarageEngineSpeed'] = S['VehEngineSpeed'];
+			pkt['TrueEngineSpeed'] = S['VehEngineSpeed'] * 2.5;
+		else
+			restoreVehiclePacketStats(pkt, true, false);
+		end
+		if S['VehTune'] then
+			pkt['TurnSpeed'] = S['VehTurnSpeed'];
+			pkt['Suspension'] = S['VehSuspension'];
+		else
+			restoreVehiclePacketStats(pkt, false, true);
+		end
+		if S['AntiTirePop'] then
+			pkt['AreTiresPopped'] = false;
+			pcall(function()
+				VehicleUtils.setTireHealth(pkt.Model, 100);
+			end);
+		end
+		if (S['InfNitro'] and (type(VehicleUtils.nitroState) == LUAOBFUSACTOR_DECRYPT_STR_0("\70\168\16\246\229", "\28\50\201\114\154\128\183\138"))) then
+			VehicleUtils['nitroState']['Nitro'] = 100;
+		end
+		local eng = pkt['Model'] and (pkt['Model']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\143\136\30\251\164\131", "\146\202\230\121")) or pkt['Model']['PrimaryPart']);
+		if (S['VehFly'] and not RT['Traveling'] and eng) then
+			if (not vehFlyBV or (vehFlyBV['Parent'] ~= eng)) then
+				if vehFlyBV then
+					pcall(function()
+						vehFlyBV:Destroy();
+					end);
+				end
+				local att = eng:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\202\253\231\8\194\147\180\42\239\236\230\19\194\188\180", "\94\142\143\142\126\167\210\192")) or eng:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\33\209\9\224\196\8\200\24\239\211", "\167\96\165\125\129")) or Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\38\194\2\71\65\46\70\141\9\194", "\232\103\182\118\38\34\70\43"), eng);
+				vehFlyBV = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\25\94\33\230\49\99\3\82\35\236\51\120\33\78", "\17\85\55\79\131\80"));
+				vehFlyBV['Attachment0'] = att;
+				vehFlyBV['MaxForce'] = 1000000000;
+				vehFlyBV['RelativeTo'] = Enum['ActuatorRelativeTo']['World'];
+				vehFlyBV['Parent'] = eng;
+			end
+			local dir = Vector3['zero'];
+			if not UserInputService:GetFocusedTextBox() then
+				if UserInputService:IsKeyDown(Enum['KeyCode'].W) then
+					dir = dir + cam['CFrame']['LookVector'];
+				end
+				if UserInputService:IsKeyDown(Enum['KeyCode'].S) then
+					dir = dir - cam['CFrame']['LookVector'];
+				end
+				if UserInputService:IsKeyDown(Enum['KeyCode'].D) then
+					dir = dir + cam['CFrame']['RightVector'];
+				end
+				if UserInputService:IsKeyDown(Enum['KeyCode'].A) then
+					dir = dir - cam['CFrame']['RightVector'];
+				end
+				if UserInputService:IsKeyDown(Enum['KeyCode'].Space) then
+					dir = dir + Vector3.new(0, 1, 0);
+				end
+				if UserInputService:IsKeyDown(Enum['KeyCode'].LeftControl) then
+					dir = dir - Vector3.new(0, 1, 0);
+				end
+				if ((dir == Vector3['zero']) and hum and (hum['MoveDirection']['Magnitude'] > 0.05)) then
+					dir = hum['MoveDirection'];
+				end
+			end
+			vehFlyBV['VectorVelocity'] = ((dir['Magnitude'] > 0) and (dir['Unit'] * S['VehFlySpeed'])) or Vector3.new(0, 0.2, 0);
+		elseif vehFlyBV then
+			pcall(function()
+				vehFlyBV:Destroy();
+			end);
+			vehFlyBV = nil;
+		end
+	elseif vehFlyBV then
+		pcall(function()
+			vehFlyBV:Destroy();
+		end);
+		vehFlyBV = nil;
+	end
+	if S['Fullbright'] then
+		Lighting['Brightness'] = 2;
+		Lighting['ClockTime'] = 14;
+		Lighting['GlobalShadows'] = false;
+		Lighting['Ambient'] = Color3.fromRGB(190, 190, 190);
+		Lighting['OutdoorAmbient'] = Color3.fromRGB(190, 190, 190);
+		RT['FullbrightApplied'] = true;
+	elseif RT['FullbrightApplied'] then
+		restoreFullbrightNow();
+	end
+	if S['NoFog'] then
+		Lighting['FogEnd'] = 100000;
+		Lighting['FogStart'] = 100000;
+		RT['NoFogApplied'] = true;
+	elseif RT['NoFogApplied'] then
+		restoreNoFogNow();
+	end
+	local showPlrEsp = S['EspBoxes'] or S['EspInfo'] or S['EspTracers'];
+	if showPlrEsp then
+		parseBountyData();
+		local txtSz = math.clamp(S['EspTextSize'] or 18, 12, 28);
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if ((plr ~= LP) and (not S['EspEnemiesOnly'] or isEnemyTarget(plr))) then
+				local pos = getServerPosForPlayer(plr);
+				local pCh = plr['Character'];
+				local pHum = pCh and pCh:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\224\144\180\173\49\199\140\189", "\95\168\229\217\204"));
+				local d = ensurePlayerDrawing(plr);
+				if (d and pos and pHum and (pHum['Health'] > 0)) then
+					local sp, onScr = cam:WorldToViewportPoint(pos);
+					if (onScr and (sp['Z'] > 0)) then
+						local top = cam:WorldToViewportPoint(pos + Vector3.new(0, 3.6, 0));
+						local bot = cam:WorldToViewportPoint(pos - Vector3.new(0, 3.6, 0));
+						local h = math.max(24, math.abs(bot['Y'] - top['Y']));
+						local w = math.max(16, h * 0.62);
+						local tm = getPlayerTeamName(plr);
+						local col = CONFIG['COLORS'][tm] or CONFIG['COLORS']['White'];
+						local dist = (hrp and math.floor((pos - hrp['Position']).Magnitude)) or math.floor(sp.Z);
+						local boxX = sp['X'] - (w * 0.5);
+						local boxY = sp['Y'] - (h * 0.5);
+						if d['Box'] then
+							d['Box']['Visible'] = S['EspBoxes'];
+							if S['EspBoxes'] then
+								d['Box']['Size'] = Vector2.new(w, h);
+								d['Box']['Position'] = Vector2.new(boxX, boxY);
+								d['Box']['Color'] = col;
+							end
+						end
+						local showHP = S['EspBoxes'] and S['EspHealthBar'];
+						if (d['HPBg'] and d['HPFill']) then
+							d['HPBg']['Visible'] = showHP;
+							d['HPFill']['Visible'] = showHP;
+							if showHP then
+								local hpRatio = math.clamp(pHum['Health'] / math.max(1, pHum.MaxHealth), 0, 1);
+								local barH = math.max(2, h * hpRatio);
+								d['HPBg']['Position'] = Vector2.new(boxX - 6, boxY);
+								d['HPBg']['Size'] = Vector2.new(4, h);
+								d['HPFill']['Position'] = Vector2.new(boxX - 5, boxY + (h - barH));
+								d['HPFill']['Size'] = Vector2.new(2, barH);
+								d['HPFill']['Color'] = Color3.fromRGB(math.floor(255 * (1 - hpRatio)), math.floor(235 * hpRatio), 80);
+							end
+						end
+						if d['Text'] then
+							d['Text']['Visible'] = S['EspInfo'];
+							if S['EspInfo'] then
+								local b = RT['BountyMap'][plr['Name']];
+								local bTxt = (b and (b > 0) and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\202\0\194\204\142\6", "\233\234\91\230"), b)) or "";
+								local carTxt = (pCh and (pCh:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\120\79\180\118\175\88\66\142\118", "\199\49\33\226\19")) == true) and LUAOBFUSACTOR_DECRYPT_STR_0("\18\96\96\62\245\111", "\167\50\59\35\127")) or "";
+								d['Text']['Size'] = txtSz;
+								d['Text']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\13\0\18\215\237\91\46\23\255\237\91\83\26\169\172\69\90", "\200\40\115\50\140"), plr.Name, tm:sub(1, 4), bTxt, carTxt, dist);
+								d['Text']['Position'] = Vector2.new(sp.X, (boxY - txtSz) - 4);
+								d['Text']['Color'] = col;
+							end
+						end
+						if d['Tracer'] then
+							d['Tracer']['Visible'] = S['EspTracers'];
+							if S['EspTracers'] then
+								d['Tracer']['From'] = Vector2.new(center.X, cam['ViewportSize'].Y);
+								d['Tracer']['To'] = Vector2.new(sp.X, sp.Y);
+								d['Tracer']['Color'] = col;
+							end
+						end
+					else
+						if d['Box'] then
+							d['Box']['Visible'] = false;
+						end
+						if d['Text'] then
+							d['Text']['Visible'] = false;
+						end
+						if d['Tracer'] then
+							d['Tracer']['Visible'] = false;
+						end
+						if d['HPBg'] then
+							d['HPBg']['Visible'] = false;
+						end
+						if d['HPFill'] then
+							d['HPFill']['Visible'] = false;
+						end
+					end
+				elseif d then
+					if d['Box'] then
+						d['Box']['Visible'] = false;
+					end
+					if d['Text'] then
+						d['Text']['Visible'] = false;
+					end
+					if d['Tracer'] then
+						d['Tracer']['Visible'] = false;
+					end
+					if d['HPBg'] then
+						d['HPBg']['Visible'] = false;
+					end
+					if d['HPFill'] then
+						d['HPFill']['Visible'] = false;
+					end
+				end
+			elseif RT['PlayerDrawings'][plr] then
+				clearPlayerDrawing(plr);
+			end
+		end
+	else
+		for plr in pairs(RT.PlayerDrawings) do
+			clearPlayerDrawing(plr);
+		end
+	end
+	local now = os.clock();
+	if ((now - nextWorldEspAt) >= 0.4) then
+		nextWorldEspAt = now;
+		local keep = {};
+		local rMap = getRobberyStateMap();
+		updateHeistTimerHUD(rMap);
+		if S['EspRobberies'] then
+			local rm = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\193\34\117\29\246\63\110\50\242\63\124\26\225\62", "\127\147\77\23"));
+			if (rm and RobberyConsts and RobberyConsts['DATA_ROBBERY']) then
+				for id, data in pairs(RobberyConsts.DATA_ROBBERY) do
+					local st = rMap[id];
+					if ((st == 1) or (st == 2)) then
+						local part = data['markerName'] and rm:FindFirstChild(data.markerName);
+						if (part and part:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\169\231\230\113\64\138\244\225", "\16\235\134\149\20"))) then
+							keep[part] = true;
+							local lbl = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\159\88\14\238\73\148\69", "\108\186\43\46\198\108\231"), data['name'] or data['markerName'], ((st == 1) and LUAOBFUSACTOR_DECRYPT_STR_0("\29\143\208\47", "\28\82\223\149\97")) or LUAOBFUSACTOR_DECRYPT_STR_0("\140\22\121\119\155\16", "\62\205\85\45"));
+							ensureBillboard(part, lbl, ((st == 1) and CONFIG['COLORS']['Robbery']) or CONFIG['COLORS']['AirDrop']);
+						end
+					end
+				end
+			end
+			local drop = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\81\30\174\185", "\105\21\108\193\201\98\233"));
+			if drop then
+				local dp = (drop:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\98\132\8\251\243\63\200\84", "\186\32\229\123\158\163\94")) and drop) or drop:FindFirstChildWhichIsA(LUAOBFUSACTOR_DECRYPT_STR_0("\38\34\98\207\41\164\37\16", "\87\100\67\17\170\121\197"));
+				if dp then
+					keep[dp] = true;
+					ensureBillboard(dp, LUAOBFUSACTOR_DECRYPT_STR_0("\207\162\136\164\101\154\222\203\153\178\118\129\203", "\213\142\235\218\224\55"), CONFIG['COLORS'].AirDrop);
+				end
+			end
+		end
+		if S['EspNPCs'] then
+			for _, tag in ipairs({LUAOBFUSACTOR_DECRYPT_STR_0("\47\183\248\215\12\140\201\230", "\165\104\194\153"),LUAOBFUSACTOR_DECRYPT_STR_0("\170\49\215\184\240\82\131\165\63\202\184\215\109\174", "\237\231\80\185\203\153\61")}) do
+				for _, npc in ipairs(CollectionService:GetTagged(tag)) do
+					local p = npc:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\141\37\141\115\75\170\57\132\64\74\170\36\176\115\87\177", "\37\197\80\224\18")) or npc:FindFirstChildWhichIsA(LUAOBFUSACTOR_DECRYPT_STR_0("\59\67\95\67\132\24\80\88", "\212\121\34\44\38"));
+					local nh = npc:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\146\175\39\4\112\162\251\90", "\62\218\218\74\101\30\205\146"));
+					if (p and nh and (nh['Health'] > 0)) then
+						keep[p] = true;
+						ensureBillboard(p, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\7\186\57\202\152\58\108\31\127", "\79\34\201\25\145\189\94\36"), npc.Name, math.floor(nh.Health)), CONFIG['COLORS'].Guard);
+					end
+				end
+			end
+		end
+		if S['EspVehicles'] then
+			local vf = Workspace:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\118\41\226\3\67\88\69\63", "\52\32\76\138\106\32"));
+			if vf then
+				for _, v in ipairs(vf:GetChildren()) do
+					local seat = v:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\139\255\49\210", "\26\216\154\80\166"));
+					if (seat and seat:IsA(LUAOBFUSACTOR_DECRYPT_STR_0("\238\200\254\70\77\45\222\221", "\76\172\169\141\35\29"))) then
+						keep[seat] = true;
+						ensureBillboard(seat, v.Name, CONFIG['COLORS'].Vehicle);
+					end
+				end
+			end
+		end
+		if (S['HighlightTarget'] and S['SelectedCrimName'] and (S['SelectedCrimName'] ~= LUAOBFUSACTOR_DECRYPT_STR_0("\242\214\246\6", "\99\188\185\152"))) then
+			local tgt = Players:FindFirstChild(S.SelectedCrimName);
+			local tCh = tgt and tgt['Character'];
+			local tPart = tCh and (tCh:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\250\17\183\10", "\195\178\116\214\110")) or tCh:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\45\226\139\116\207\233\12\243\180\122\206\242\53\246\148\97", "\134\101\151\230\21\161")));
+			if tPart then
+				keep[tPart] = true;
+				local b = RT['BountyMap'][tgt['Name']] or 0;
+				local d = (hrp and math.floor((tPart['Position'] - hrp['Position']).Magnitude)) or 0;
+				ensureBillboard(tPart, string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\157\171\8\115\6\6\186\233\207\41\20\107\118\165\173\198\122\17\39\63\169", "\128\201\234\90\52\67\82"), tgt.Name, b, d), CONFIG['COLORS'].AirDrop);
+			end
+		end
+		for inst in pairs(RT.WorldBillboards) do
+			if not keep[inst] then
+				clearBillboard(inst);
+			end
+		end
+	end
+end));
+hub:TrackConn(LP['Idled']:Connect(function()
+	if (S['Running'] and S['AntiAFK'] and VirtualUser) then
+		pcall(function()
+			VirtualUser:CaptureController();
+			VirtualUser:ClickButton2(Vector2.zero);
+		end);
+	end
+end));
+task.spawn(function()
+	if ((type(isfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\162\88\48\119\222\173\66\48", "\170\196\45\94\20")) and (type(readfile) == LUAOBFUSACTOR_DECRYPT_STR_0("\120\81\11\55\213\41\63\112", "\80\30\36\101\84\161\64"))) then
+		local okE, exists = pcall(isfile, CONFIG.RESUME_FILE);
+		if (okE and exists) then
+			local okR, raw = pcall(readfile, CONFIG.RESUME_FILE);
+			if (okR and (type(raw) == LUAOBFUSACTOR_DECRYPT_STR_0("\181\69\11\75\214\60", "\91\198\49\121\34\184"))) then
+				local okJ, saved = pcall(function()
+					return HttpService:JSONDecode(raw);
+				end);
+				if (okJ and (type(saved) == LUAOBFUSACTOR_DECRYPT_STR_0("\32\199\117\181\140", "\233\84\166\23\217")) and ((os.time() - (tonumber(saved.SavedAt) or 0)) < 180)) then
+					if saved['HopMode'] then
+						S['HopMode'] = saved['HopMode'];
+					end
+				end
+			end
+		end
+	end
+	task.wait(0.8);
+	refreshCrimList();
+end);
+hub:OnUnload(function()
+	S['Running'] = false;
+	cancelTravel();
+	if vehFlyBV then
+		pcall(function()
+			vehFlyBV:Destroy();
+		end);
+		vehFlyBV = nil;
+	end
+	destroyDraw(fovCircle);
+	for plr in pairs(RT.PlayerDrawings) do
+		clearPlayerDrawing(plr);
+	end
+	for inst in pairs(RT.WorldBillboards) do
+		clearBillboard(inst);
+	end
+	if (espFolder and espFolder['Parent']) then
+		pcall(function()
+			espFolder:Destroy();
+		end);
+	end
+	if (RT['HeistHudGui'] and RT['HeistHudGui']['Parent']) then
+		pcall(function()
+			RT['HeistHudGui']:Destroy();
+		end);
+	end
+	RT['HeistHudGui'] = nil;
+	local uPkt = VehicleUtils and VehicleUtils.GetLocalVehiclePacket();
+	restoreVehiclePacketStats(uPkt, true, true);
+	if RT['OrigGravity'] then
+		pcall(function()
+			Workspace['Gravity'] = RT['OrigGravity'];
+		end);
+	end
+	local _, _, uHum = getCharParts(LP);
+	if (uHum and (RT['OrigHipHeight'] ~= nil)) then
+		pcall(function()
+			uHum['HipHeight'] = RT['OrigHipHeight'];
+		end);
+	end
+	if (GunMod and RT['GunOrigMouse']) then
+		GunMod['UpdateMousePosition'] = RT['GunOrigMouse'];
+	end
+	if (TaserMod and RT['TaserOrigMouse']) then
+		TaserMod['UpdateMousePosition'] = RT['TaserOrigMouse'];
+	end
+	local icFolder = ReplicatedStorage:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\95\121\245\227", "\65\24\24\152\134\86")) and ReplicatedStorage['Game']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\149\35\237\68\159\56\230\79\181\48", "\41\220\87\136"));
+	if icFolder then
+		for name, orig in pairs(RT.OrigGunConfigs) do
+			local m = icFolder:FindFirstChild(name);
+			local cfg = m and safeReq(m);
+			if (type(cfg) == LUAOBFUSACTOR_DECRYPT_STR_0("\49\55\225\252\203", "\203\69\86\131\144\174")) then
+				for k, v in pairs(orig) do
+					cfg[k] = v;
+				end
+			end
+		end
+	end
+	for p in pairs(RT.OrigHazardTouch) do
+		if (p and p['Parent']) then
+			pcall(function()
+				p['CanTouch'] = true;
+			end);
+		end
+	end
+	for p, orig in pairs(RT.OrigDoorProps) do
+		if (p and p['Parent']) then
+			pcall(function()
+				p['CanCollide'] = orig[1];
+				p['LocalTransparencyModifier'] = orig[2];
+			end);
+		end
+	end
+	for p in pairs(origCharCollide) do
+		if (p and p['Parent']) then
+			pcall(function()
+				p['CanCollide'] = true;
+			end);
+		end
+	end
+	for k, v in pairs(RT.OrigLighting) do
+		pcall(function()
+			Lighting[k] = v;
+		end);
+	end
+end);
