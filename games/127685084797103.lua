@@ -798,29 +798,34 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 	if not hub:IsRunning() then
 		return;
 	end
-	local okStep, errStep = pcall(function()
+	local stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\11\87\226\216\18", "\43\120\35\131\170\102\54");
+	local okStep, errStep = xpcall(function()
 		local now = os.clock();
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\87\14\134\164", "\228\52\102\231\214\197\208");
 		local _, hrp, hum = getCharParts();
-		local inMatch = LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\49\77\206\203\18\85\67", "\43\120\35\131\170\102\54")) == true;
+		local inMatch = LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\55\238\88\203\254\136\17", "\182\126\128\21\170\138\235\121")) == true;
 		local teamDir, teamName = getTeamDir();
 		local facing = (Controls and Controls['Facing']) or teamDir;
 		local grounded = (Controls and Controls['Grounded']) ~= false;
 		local keyDir = (Controls and Controls['Axis']) or 0;
-		local onCool = Controls and (type(Controls.CooldownUntil) == LUAOBFUSACTOR_DECRYPT_STR_0("\90\19\138\180\160\162", "\228\52\102\231\214\197\208")) and (now < Controls['CooldownUntil']);
+		local onCool = Controls and (type(Controls.CooldownUntil) == LUAOBFUSACTOR_DECRYPT_STR_0("\133\207\56\228\131\1", "\102\235\186\85\134\230\115\80")) and (now < Controls['CooldownUntil']);
 		local courtZ = getCourtZ();
 		local ballPos = getLiveBallPos();
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\64\13\50\84\77\210\45\65", "\66\55\108\94\63\18\180");
 		if (state['tuneOn'] and state['walkSpeedOn'] and hum and hrp) then
 			hum['WalkSpeed'] = tonumber(state.walkSpeedVal) or 28;
 		end
 		if (state['fovOverride'] and Workspace['CurrentCamera']) then
 			Workspace['CurrentCamera']['FieldOfView'] = tonumber(state.fovValue) or 45;
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\0\152\139\50\24\85\22\129", "\57\116\237\229\87\71");
 		if tuneCard['StatusLabel'] then
-			tuneCard['StatusLabel']['Text'] = (state['tuneOn'] and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\45\208\81\144\175\143\89\252\51\208\47\143\238\206\92\150\61\196\47\143\238\206\92\150\44\197\84\233\194\209\92\210\91\165", "\182\126\128\21\170\138\235\121"), state.walkSpeedVal, state.jumpScalePct, state.cooldownPct, state.reachScalePct)) or LUAOBFUSACTOR_DECRYPT_STR_0("\184\206\58\229\141\83\3\18\138\206\38", "\102\235\186\85\134\230\115\80");
+			tuneCard['StatusLabel']['Text'] = (state['tuneOn'] and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\153\129\201\189\50\234\7\128\156\221\189\50\234\2\239\241\206\195\45\171\67\239\244\173\213\82\207\100\130\235\168\227\50\171", "\39\202\209\141\135\23\142"), state.walkSpeedVal, state.jumpScalePct, state.cooldownPct, state.reachScalePct)) or LUAOBFUSACTOR_DECRYPT_STR_0("\204\39\6\9\57\184\204\39\8\30\33", "\152\159\83\105\106\82");
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\145\212\84\246\246\95\128\202\82", "\60\225\166\49\146\169");
 		if (currentSeg and not currentSeg['static'] and not currentHeldBy and ((now - lastBallSegAt) < 6)) then
 			local okL, lx, lt = pcall(BallMath.predictLanding, currentSeg, getBallNowTime());
-			if (okL and (type(lx) == LUAOBFUSACTOR_DECRYPT_STR_0("\89\25\51\93\119\198", "\66\55\108\94\63\18\180"))) then
+			if (okL and (type(lx) == LUAOBFUSACTOR_DECRYPT_STR_0("\33\11\34\40\4\21", "\103\79\126\79\74\97"))) then
 				predLandX = lx;
 				predLandTime = tonumber(lt);
 			end
@@ -828,6 +833,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 			predLandX = nil;
 			predLandTime = nil;
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\170\109\214\119\97\12\179\108", "\122\218\31\179\19\62");
 		if (state['ballPredictor'] and predLandX and currentSeg and not currentSeg['static'] and not currentHeldBy) then
 			local halfC = (Config and tonumber(Config.COURT_HALF)) or 54.76;
 			local inBounds = math.abs(predLandX) <= halfC;
@@ -842,7 +848,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					local ds = BallMath.drawSeg(currentSeg, st);
 					return BallMath.posAt(ds, st);
 				end);
-				if (okP and (typeof(sp) == LUAOBFUSACTOR_DECRYPT_STR_0("\34\136\134\35\40\75\71", "\57\116\237\229\87\71"))) then
+				if (okP and (typeof(sp) == LUAOBFUSACTOR_DECRYPT_STR_0("\133\211\206\213\198\179\22", "\37\211\182\173\161\169\193"))) then
 					arcDots[i]['Color'] = col;
 					arcDots[i]['CFrame'] = CFrame.new(sp.X, math.max(sp.Y, Config['BALL_RADIUS'] or 1.2), courtZ);
 				else
@@ -852,18 +858,20 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 		else
 			hidePredictorParts();
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\231\51\65\213\23\115\172\243", "\217\151\90\45\185\72\27");
 		if (inMatch and state['courtHud'] and ballPos and hrp) then
 			hudPill['Visible'] = true;
 			local eta = (predLandTime and math.max(0, predLandTime - getBallNowTime())) or 0;
-			local landStr = (predLandX and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\134\144\195\195\45\174\2\228\224\235\167\63\171\84\234\244\163\181\113\253\14", "\39\202\209\141\135\23\142"), predLandX, ((math.abs(predLandX) <= (Config['COURT_HALF'] or 54.76)) and LUAOBFUSACTOR_DECRYPT_STR_0("\214\29", "\152\159\83\105\106\82")) or LUAOBFUSACTOR_DECRYPT_STR_0("\174\243\101", "\60\225\166\49\146\169"), eta)) or LUAOBFUSACTOR_DECRYPT_STR_0("\3\63\1\14\91\71\98\83", "\103\79\126\79\74\97");
-			local phase = (MatchState and tostring(MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\138\119\210\96\91", "\122\218\31\179\19\62")) or "")) or "";
-			pillLabel['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\246\197\141\221\137\131\100\159\250\151\137\140\239\20\181\154\136\143\152\167\12\243\202\141\132\218\225\89\243\226\151\132\205", "\37\211\182\173\161\169\193"), phase, ballPos.X, ballPos.Y, landStr, (Config['NextTouchNumber'] and Config.NextTouchNumber(MatchState, teamName)) or 1);
+			local landStr = (predLandX and string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\239\93\201\54\12\131\57\169\67\80\131\52\162\1\22\134\50\181\20\69\138", "\54\163\28\135\114"), predLandX, ((math.abs(predLandX) <= (Config['COURT_HALF'] or 54.76)) and LUAOBFUSACTOR_DECRYPT_STR_0("\1\245", "\31\72\187\61\226\46")) or LUAOBFUSACTOR_DECRYPT_STR_0("\236\51\119", "\68\163\102\35\178\39\30"), eta)) or LUAOBFUSACTOR_DECRYPT_STR_0("\146\81\244\227\89\245\206\92", "\113\222\16\186\167\99\213\227");
+			local phase = (MatchState and tostring(MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\30\6\250\229\43", "\150\78\110\155")) or "")) or "";
+			pillLabel['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\192\214\103\253\228\60\158\108\169\159\111\164\234\79\185\12\192\139\118\231\237\94\163\0\192\214\103\253\228\42\229\5\129", "\32\229\165\71\129\196\126\223"), phase, ballPos.X, ballPos.Y, landStr, (Config['NextTouchNumber'] and Config.NextTouchNumber(MatchState, teamName)) or 1);
 		else
 			hudPill['Visible'] = false;
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\194\156\208\142\190\216\202\154\199", "\181\163\233\164\225\225");
 		if (state['autoReady'] and not inMatch and ((now - lastReadyAt) > 2)) then
 			lastReadyAt = now;
-			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\197\63\76\221\49", "\217\151\90\45\185\72\27"))) then
+			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\98\142\63\115\73", "\23\48\235\94"))) then
 				pcall(function()
 					Remotes['Ready']:FireServer(nil);
 				end);
@@ -871,33 +879,35 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 		end
 		if (state['antiAfk'] and ((now - lastAfkPingAt) > 6)) then
 			lastAfkPingAt = now;
-			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\239\121\241\23\90\226\127\243\27\64\202\104\254", "\54\163\28\135\114"))) then
+			if (Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\80\223\206\88\91\18\209\104\211\206\84\67\42", "\178\28\186\184\61\55\83"))) then
 				pcall(function()
 					Remotes['LevelActivity']:FireServer();
 				end);
 			end
 		end
 		if (state['autoAbility'] and inMatch and ((now - lastAbilityAt) > 1)) then
-			local charges = tonumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\9\217\84\142\71\107\49\248\85\131\92\120\45\200", "\31\72\187\61\226\46"))) or 0;
-			if ((charges > 0) and Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\246\21\70\243\69\119\40\202\18\90", "\68\163\102\35\178\39\30"))) then
+			local charges = tonumber(LocalPlayer:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\229\207\78\48\251\26\236\231\197\70\46\245\11\230", "\149\164\173\39\92\146\110"))) or 0;
+			if ((charges > 0) and Remotes and Remotes:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\198\52\21\62\24\18\255\46\4\6", "\123\147\71\112\127\122"))) then
 				lastAbilityAt = now;
 				pcall(function()
 					Remotes['UseAbility']:FireServer();
 				end);
 			end
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\193\204\150\114\78\243\202\131\101\67", "\38\172\173\226\17");
 		if not (inMatch and hrp and hum and (hum['Health'] > 0)) then
 			releaseAiMovement();
 			if botCard['StatusLabel'] then
-				botCard['StatusLabel']['Text'] = (state['autoPlay'] and LUAOBFUSACTOR_DECRYPT_STR_0("\137\113\211\211\10\187\132\81\184\127\200\135\14\180\151\18\182\62\148\137", "\113\222\16\186\167\99\213\227")) or LUAOBFUSACTOR_DECRYPT_STR_0("\7\10\247\243", "\150\78\110\155");
+				botCard['StatusLabel']['Text'] = (state['autoPlay'] and LUAOBFUSACTOR_DECRYPT_STR_0("\122\16\37\251\68\31\43\175\75\30\62\175\64\16\56\236\69\95\98\161", "\143\45\113\76")) or LUAOBFUSACTOR_DECRYPT_STR_0("\145\188\16\57", "\92\216\216\124");
 			end
 			return;
 		end
 		local serving = Controls['IsServing'] and (Controls.IsServing() == true);
 		local holding = Controls['IsHolding'] and (Controls.IsHolding() == true);
-		local touchSide = MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\177\202\50\226\172\45\182\68\128", "\32\229\165\71\129\196\126\223"));
+		local touchSide = MatchState and MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\111\61\185\67\245\104\59\168\69", "\157\59\82\204\32"));
 		local nextTouch = (Config['NextTouchNumber'] and Config.NextTouchNumber(MatchState, teamName)) or 1;
 		local oppOnSide = (ballPos and ((ballPos['X'] * teamDir) > 0)) or (predLandX and ((predLandX * teamDir) > 0));
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\57\55\220\234\229\235\202", "\209\88\94\131\154\137\138\179");
 		if state['autoPlay'] then
 			local userBusy = state['manualOverride'] and isUserHoldingMove();
 			if serving then
@@ -908,20 +918,20 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					if (((now - lastServeTossAt) > 1.5) and ((now - lastActionPressAt) > 0.45)) then
 						lastServeTossAt = now;
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\240\140\214\151\132", "\181\163\233\164\225\225")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\27\164\214\106\27", "\66\72\193\164\28\126\67\81")});
 					end
 				elseif (ballPos and not onCool and ((now - lastActionPressAt) > 0.16)) then
 					local useJumpServe = state['serveIdx'] == 2;
 					if (useJumpServe and grounded and ((ballPos['Y'] > 9) or ((now - lastServeTossAt) > 0.25)) and ((now - lastJumpPressAt) > 0.8)) then
 						lastJumpPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\122\158\51\103", "\23\48\235\94")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\205\57\165\72", "\22\135\76\200\56\70")});
 					elseif ((math.abs(ballPos['X'] - hrp['Position']['X']) <= 8.5) and (math.abs(ballPos['Y'] - (hrp['Position']['Y'] + 3.2)) <= 6.5)) then
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\79\223\202\75\82", "\178\28\186\184\61\55\83")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\190\53\234\50\88", "\129\237\80\152\68\61")});
 					end
 				end
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\229\228\29\124\193\11\231\210\196\73\59", "\149\164\173\39\92\146\110");
+					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\112\129\94\179\47\18\74\71\161\10\244", "\56\49\200\100\147\124\119");
 				end
 			elseif ballPos then
 				local mySideSign = -teamDir;
@@ -929,7 +939,7 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 				local targetX = mySideSign * 22;
 				if (predLandX and ((predLandX * mySideSign) > 0)) then
 					targetX = math.clamp(predLandX * mySideSign, 2.2, halfW) * mySideSign;
-					if (((nextTouch >= 2) or (MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\195\47\17\12\31", "\123\147\71\112\127\122")) == LUAOBFUSACTOR_DECRYPT_STR_0("\254\204\142\125\95", "\38\172\173\226\17")))) and ((ballPos['Y'] > 11) or (predLandTime and ((predLandTime - getBallNowTime()) > 0.6)))) then
+					if (((nextTouch >= 2) or (MatchState and (MatchState:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\252\54\190\227\201", "\144\172\94\223")) == LUAOBFUSACTOR_DECRYPT_STR_0("\22\14\174\75\61", "\39\68\111\194")))) and ((ballPos['Y'] > 11) or (predLandTime and ((predLandTime - getBallNowTime()) > 0.6)))) then
 						local adj = math.clamp(targetX - (teamDir * 1.4), -halfW, halfW);
 						if ((adj * mySideSign) > 1.8) then
 							targetX = adj;
@@ -957,67 +967,72 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 					local wantBlockJump = state['autoBlockDef'] and oppOnSide and (math.abs(hrp['Position'].X) <= 8.5) and (math.abs(ballPos.X) <= 9.5) and (ballPos['Y'] >= 7.5) and (ballPos['Y'] <= 18) and (touchSide ~= teamName);
 					if (wantSpikeJump or wantBlockJump) then
 						lastJumpPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\103\4\33\255", "\143\45\113\76")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\252\179\234\215", "\215\182\198\135\167\25")});
 					end
 				end
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\153\145\70\124\140\185\14\59\189\172\92\4\229\253\82\109\190\248\84\56\160\229\89\114\233\190\85\124\164\248\40\121\188", "\92\216\216\124"), targetX, dx, nextTouch);
+					botCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\172\96\176\8\185\72\248\79\136\93\170\112\208\12\164\25\139\9\162\76\149\20\175\6\220\79\163\8\145\9\222\13\137", "\40\237\41\138"), targetX, dx, nextTouch);
 				end
 			else
 				if not userBusy then
 					setTouchMoveDir(0);
 				end
 				if botCard['StatusLabel'] then
-					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\122\27\246\0\201\73\51\175\75\244\85\53\226\14\179", "\157\59\82\204\32");
+					botCard['StatusLabel']['Text'] = LUAOBFUSACTOR_DECRYPT_STR_0("\230\93\160\184\126\213\117\249\243\67\201\115\180\182\4", "\42\167\20\154\152");
 				end
 			end
 		else
 			releaseAiMovement();
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\75\235\182\77\78\41\67\234", "\65\42\158\194\34\17");
 		if ((state['autoPlay'] or state['autoHitOn']) and ballPos and not serving and not onCool and ((now - lastActionPressAt) > 0.14)) then
 			local thresh = math.clamp((tonumber(state.perfectTightness) or 75) / 100, 0.35, 1);
 			local pos = hrp['Position'];
 			local mySideSign = -teamDir;
 			if not grounded then
-				local dBlock = ((state['autoHitBlock'] or (state['autoPlay'] and state['autoBlockDef'])) and (math.abs(pos.X) <= ((Config['Actions'] and Config['Actions']['Block'] and Config['Actions']['Block']['NetRange']) or 9)) and ((ballPos['X'] * teamDir) >= -1.5) and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\26\50\236\249\226", "\209\88\94\131\154\137\138\179"), pos, ballPos, facing, keyDir)) or math['huge'];
-				local dSpike = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\27\177\205\119\27", "\66\72\193\164\28\126\67\81"), pos, ballPos, facing, keyDir)) or math['huge'];
-				local dTip = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\211\37\184", "\22\135\76\200\56\70"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dBlock = ((state['autoHitBlock'] or (state['autoPlay'] and state['autoBlockDef'])) and (math.abs(pos.X) <= ((Config['Actions'] and Config['Actions']['Block'] and Config['Actions']['Block']['NetRange']) or 9)) and ((ballPos['X'] * teamDir) >= -1.5) and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\56\43\93\15\38", "\142\122\71\50\108\77\141\123"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dSpike = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\38\178\246\19\62", "\91\117\194\159\120"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dTip = (state['autoHitSpike'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\46\20\46", "\68\122\125\94\120\85\145"), pos, ballPos, facing, keyDir)) or math['huge'];
 				if (dBlock <= math.min(0.95, thresh + 0.15)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\175\60\247\39\86", "\129\237\80\152\68\61")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\53\16\192\93\195", "\218\119\124\175\62\168\185")});
 				elseif (state['autoPlay'] and (state['attackIdx'] == 2) and (dTip <= math.min(0.92, thresh + 0.1))) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\101\161\20", "\56\49\200\100\147\124\119")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\145\249\88", "\164\197\144\40")});
 				elseif (state['autoPlay'] and (state['attackIdx'] == 3) and ((ballPos['X'] * mySideSign) < 4.5) and (math.abs(pos.X) < 6.5) and (dTip <= 0.7) and (math.random() < 0.3)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\248\55\175", "\144\172\94\223")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\183\249\186", "\214\227\144\202\235\189")});
 				elseif (dSpike <= thresh) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\23\31\171\76\33", "\39\68\111\194")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\222\181\142\112\21", "\92\141\197\231\27\112\211\51")});
 				end
 			else
-				local dPass = (state['autoHitBump'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\230\167\244\212", "\215\182\198\135\167\25"), pos, ballPos, facing, keyDir)) or math['huge'];
+				local dPass = (state['autoHitBump'] and computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\214\254\153\176", "\177\134\159\234\195"), pos, ballPos, facing, keyDir)) or math['huge'];
 				if (dPass <= math.min(0.92, thresh + 0.12)) then
 					lastActionPressAt = now;
-					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\175\92\231\88", "\40\237\41\138")});
+					safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\159\254\50\176", "\169\221\139\95\192")});
 				elseif (state['autoHitDive'] and (ballPos['Y'] <= 4.6) and ((ballPos['X'] * mySideSign) > 0.5)) then
-					local dSlide = computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\244\120\243\252\79", "\42\167\20\154\152"), pos, ballPos, facing, keyDir);
+					local dSlide = computeActionDistNorm(LUAOBFUSACTOR_DECRYPT_STR_0("\237\135\118\59\39", "\70\190\235\31\95\66"), pos, ballPos, facing, keyDir);
 					if (dSlide <= 0.96) then
 						lastActionPressAt = now;
-						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\110\247\180\71", "\65\42\158\194\34\17")});
+						safeTouchPress({LUAOBFUSACTOR_DECRYPT_STR_0("\158\235\12\227", "\133\218\130\122\134")});
 					end
 				end
 			end
 		end
+		stepStage = LUAOBFUSACTOR_DECRYPT_STR_0("\52\246\247\251\208\161\52", "\88\92\159\131\164\188\195");
 		if hitCard['StatusLabel'] then
-			hitCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\95\52\18\16\109\217\18\233\18\51\92\9\62\254\65\174\95\35\23\73\109\241\91\171\9", "\142\122\71\50\108\77\141\123"), (state['autoHitOn'] and LUAOBFUSACTOR_DECRYPT_STR_0("\52\176\242\29\63", "\91\117\194\159\120")) or LUAOBFUSACTOR_DECRYPT_STR_0("\53\27\56", "\68\122\125\94\120\85\145"), state.perfectTightness, (grounded and LUAOBFUSACTOR_DECRYPT_STR_0("\48\14\192\75\198\221\250\95\62\218\83\216\150\158\30\10\202\23", "\218\119\124\175\62\168\185")) or LUAOBFUSACTOR_DECRYPT_STR_0("\132\249\90\132\237\195\88\205\174\245\7\230\169\255\75\207\236", "\164\197\144\40"));
+			hitCard['StatusLabel']['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\197\61\255\87\151\223\212\135\38\171\69\210\248\206\218\110\250\79\146\174\157\156\110\250\88", "\189\224\78\223\43\183\139"), (state['autoHitOn'] and LUAOBFUSACTOR_DECRYPT_STR_0("\15\238\135\19\197", "\161\78\156\234\118")) or LUAOBFUSACTOR_DECRYPT_STR_0("\136\177\207", "\188\199\215\169"), state.perfectTightness, (grounded and LUAOBFUSACTOR_DECRYPT_STR_0("\219\27\80\110\230\248\73\23\89\253\241\25\16\95\225\234\12\22", "\136\156\105\63\27")) or LUAOBFUSACTOR_DECRYPT_STR_0("\58\133\107\116\83\191\105\61\16\137\54\22\23\131\122\63\82", "\84\123\236\25"));
 		end
+	end, function(e)
+		local tid = ((type(getthreadidentity) == LUAOBFUSACTOR_DECRYPT_STR_0("\246\158\164\20\184\188\255\133", "\213\144\235\202\119\204")) and select(2, pcall(getthreadidentity))) or -1;
+		return string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\48\12\223\45\45\126\8\48\88\215\46\117\102\94\99\29\204\56\117\102\94", "\45\67\120\190\74\72\67"), tostring(stepStage), tostring(tid), tostring(e));
 	end);
 	if not okStep then
 		releaseAiMovement();
 		if (not sharedTable['_CiemnyVSLastErrAt'] or ((os.clock() - sharedTable['_CiemnyVSLastErrAt']) > 2)) then
 			sharedTable['_CiemnyVSLastErrAt'] = os.clock();
-			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\184\243\163\142\208\184\154\190\189\159\219\246\181\195\234\152\201\179\147\176\175\153\207\185\145\205\234", "\214\227\144\202\235\189") .. tostring(errStep));
+			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\27\33\228\160\244\134\247\167\55\54\235\229\207\187\174\250\52\39\253\229\252\154\252\230\50\31\173", "\137\64\66\141\197\153\232\142") .. tostring(errStep));
 		end
 	end
 end));
@@ -1028,15 +1043,15 @@ task.spawn(function()
 				local _, myHrp = getCharParts();
 				for _, plr in ipairs(Players:GetPlayers()) do
 					if ((plr ~= LocalPlayer) and plr['Character']) then
-						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\197\176\138\122\30\188\90\56\223\170\136\111\32\178\65\40", "\92\141\197\231\27\112\211\51"));
+						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\43\197\47\167\134\12\217\38\148\135\12\196\18\167\154\23", "\232\99\176\66\198"));
 						if tHrp then
 							local b = espTags[plr];
 							if (not b or not b['Parent']) then
-								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\196\246\134\175\211\233\254\152\167\246\243\246", "\177\134\159\234\195"));
+								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\206\40\36\10\121\130\248\62\232\6\61\15", "\76\140\65\72\102\27\237\153"));
 								b['Size'] = UDim2.fromOffset(160, 30);
 								b['StudsOffset'] = Vector3.new(0, 3.6, 0);
 								b['AlwaysOnTop'] = true;
-								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\137\238\39\180\229\188\233\58\172", "\169\221\139\95\192"));
+								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\126\223\14\198\251\0\188\79\214", "\222\42\186\118\178\183\97"));
 								tl['Size'] = UDim2.fromScale(1, 1);
 								tl['BackgroundTransparency'] = 1;
 								tl['Font'] = Enum['Font']['GothamBold'];
@@ -1048,12 +1063,12 @@ task.spawn(function()
 							end
 							b['Adornee'] = tHrp;
 							b['Parent'] = hub['ScreenGui'];
-							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\234\142\103\43\14\39\220\142\115", "\70\190\235\31\95\66"));
+							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\105\233\92\158\113\237\70\143\81", "\234\61\140\36"));
 							if (tl and myHrp) then
 								local dist = math.floor((tHrp['Position'] - myHrp['Position']).Magnitude);
-								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\137\246\3\234\224\145\231\3", "\133\218\130\122\134")) or "");
-								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\8\250\226\201", "\88\92\159\131\164\188\195")) or "");
-								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\197\61\255\112\146\248\152\147\110\250\79\218\214", "\189\224\78\223\43\183\139"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
+								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\18\201\163\126\10\10\216\163", "\111\65\189\218\18")) or "");
+								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\119\78\26\56", "\207\35\43\123\85\107\60")) or "");
+								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\53\185\224\209\60\99\239\179\170\60\116\167\157", "\25\16\202\192\138"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
 							end
 						end
 					end
@@ -1093,7 +1108,7 @@ hub:OnUnload(function()
 		end
 	end
 	pcall(function()
-		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\29\244\133\1\233\39\232\136\25\217\43\239", "\161\78\156\234\118"), origShowHitboxes);
+		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\206\195\162\245\129\253\233\201\162\250\172\231", "\148\157\171\205\130\201"), origShowHitboxes);
 	end);
 	if (predFolder and predFolder['Parent']) then
 		pcall(function()
@@ -1117,4 +1132,4 @@ hub:OnUnload(function()
 		sharedTable['__CiemnyActiveHub'] = nil;
 	end
 end);
-print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\156\180\192\217\170\185\208\146\176\163\207\225\231\155\198\221\163\178\205\156\145\184\197\208\162\174\203\221\171\187\137\239\174\179\204\207\176\190\217\217\231\161\140\207\231\184\199\156\151\187\200\223\162\158\205\156\226\179", "\188\199\215\169"), HUB_VERSION, game.PlaceId));
+print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\24\215\125\44\220\248\58\154\99\61\215\203\99\248\123\40\213\243\39\148\66\38\221\250\38\205\118\40\221\250\99\231\125\45\212\229\52\221\100\44\145\224\102\199\52\38\223\182\19\216\117\42\212\223\39\148\49\45", "\150\67\180\20\73\177"), HUB_VERSION, game.PlaceId));
