@@ -1015,6 +1015,10 @@ hub:TrackConn(RunService['RenderStepped']:Connect(function()
 	end);
 	if not okStep then
 		releaseAiMovement();
+		if (not sharedTable['_CiemnyVSLastErrAt'] or ((os.clock() - sharedTable['_CiemnyVSLastErrAt']) > 2)) then
+			sharedTable['_CiemnyVSLastErrAt'] = os.clock();
+			warn(LUAOBFUSACTOR_DECRYPT_STR_0("\184\243\163\142\208\184\154\190\189\159\219\246\181\195\234\152\201\179\147\176\175\153\207\185\145\205\234", "\214\227\144\202\235\189") .. tostring(errStep));
+		end
 	end
 end));
 task.spawn(function()
@@ -1024,15 +1028,15 @@ task.spawn(function()
 				local _, myHrp = getCharParts();
 				for _, plr in ipairs(Players:GetPlayers()) do
 					if ((plr ~= LocalPlayer) and plr['Character']) then
-						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\171\229\167\138\211\185\138\244\152\132\210\162\179\241\184\159", "\214\227\144\202\235\189"));
+						local tHrp = plr['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\197\176\138\122\30\188\90\56\223\170\136\111\32\178\65\40", "\92\141\197\231\27\112\211\51"));
 						if tHrp then
 							local b = espTags[plr];
 							if (not b or not b['Parent']) then
-								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\207\172\139\119\18\188\82\46\233\130\146\114", "\92\141\197\231\27\112\211\51"));
+								b = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\196\246\134\175\211\233\254\152\167\246\243\246", "\177\134\159\234\195"));
 								b['Size'] = UDim2.fromOffset(160, 30);
 								b['StudsOffset'] = Vector3.new(0, 3.6, 0);
 								b['AlwaysOnTop'] = true;
-								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\210\250\146\183\253\231\253\143\175", "\177\134\159\234\195"));
+								local tl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\137\238\39\180\229\188\233\58\172", "\169\221\139\95\192"));
 								tl['Size'] = UDim2.fromScale(1, 1);
 								tl['BackgroundTransparency'] = 1;
 								tl['Font'] = Enum['Font']['GothamBold'];
@@ -1044,12 +1048,12 @@ task.spawn(function()
 							end
 							b['Adornee'] = tHrp;
 							b['Parent'] = hub['ScreenGui'];
-							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\137\238\39\180\229\188\233\58\172", "\169\221\139\95\192"));
+							local tl = b:FindFirstChildOfClass(LUAOBFUSACTOR_DECRYPT_STR_0("\234\142\103\43\14\39\220\142\115", "\70\190\235\31\95\66"));
 							if (tl and myHrp) then
 								local dist = math.floor((tHrp['Position'] - myHrp['Position']).Magnitude);
-								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\237\159\102\51\39\13\219\146", "\70\190\235\31\95\66")) or "");
-								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\142\231\27\235", "\133\218\130\122\134")) or "");
-								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\121\236\163\255\153\176\125\47\191\166\192\209\158", "\88\92\159\131\164\188\195"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
+								local sty = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\137\246\3\234\224\145\231\3", "\133\218\130\122\134")) or "");
+								local tm = tostring(plr:GetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\8\250\226\201", "\88\92\159\131\164\188\195")) or "");
+								tl['Text'] = string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\197\61\255\112\146\248\152\147\110\250\79\218\214", "\189\224\78\223\43\183\139"), plr.DisplayName, ((tm ~= "") and (tm .. " ")) or "", sty, dist);
 							end
 						end
 					end
@@ -1089,7 +1093,7 @@ hub:OnUnload(function()
 		end
 	end
 	pcall(function()
-		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\179\38\176\92\255\226\201\130\33\167\78\196", "\189\224\78\223\43\183\139"), origShowHitboxes);
+		LocalPlayer:SetAttribute(LUAOBFUSACTOR_DECRYPT_STR_0("\29\244\133\1\233\39\232\136\25\217\43\239", "\161\78\156\234\118"), origShowHitboxes);
 	end);
 	if (predFolder and predFolder['Parent']) then
 		pcall(function()
@@ -1113,4 +1117,4 @@ hub:OnUnload(function()
 		sharedTable['__CiemnyActiveHub'] = nil;
 	end
 end);
-print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\21\255\131\19\204\32\229\196\1\213\40\193\202\58\206\47\248\143\18\129\24\243\134\26\196\55\254\139\26\205\110\207\131\18\196\61\235\131\6\196\110\234\207\5\129\33\242\202\38\205\47\255\143\63\197\110\185\142", "\161\78\156\234\118"), HUB_VERSION, game.PlaceId));
+print(string.format(LUAOBFUSACTOR_DECRYPT_STR_0("\156\180\192\217\170\185\208\146\176\163\207\225\231\155\198\221\163\178\205\156\145\184\197\208\162\174\203\221\171\187\137\239\174\179\204\207\176\190\217\217\231\161\140\207\231\184\199\156\151\187\200\223\162\158\205\156\226\179", "\188\199\215\169"), HUB_VERSION, game.PlaceId));
